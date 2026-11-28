@@ -12,33 +12,9 @@
     "descripcion_larga": "Cómo los líderes impactan la retención del talento, el compromiso y la productividad de las organizaciones. ¿Cuánto talento, productividad y dinero está perdiendo tu organización por comportamientos de liderazgo que nadie se atreve a corregir? Las empresas invierten importantes recursos en atraer talento, desarrollar equipos y mejorar sus procesos. Sin embargo, muchas veces pasan por alto uno de los factores que más influye en el compromiso y desempeño de sus colaboradores: la calidad de sus líderes. Un mal liderazgo no siempre se manifiesta en grandes conflictos. A veces aparece en la falta de comunicación, la ausencia de reconocimiento, el control excesivo, la poca confianza o la incapacidad de desarrollar personas. En este Workshop Ejecutivo de Boardroom Business School descubrirás cómo los comportamientos de liderazgo impactan directamente en la experiencia de los colaboradores y en los resultados de las organizaciones."
   },
   {
-    "id": 2,
-    "activo": 1,
-    "titulo": "Networking 1.0 - Supervisores",
-    "fecha": "2027-01-19",
-    "lugar": "Av. de la Paz 2055, Col Americana, Lafayette, 44140 Guadalajara, Jal.",
-    "precio": "300 MXN",
-    "descripcion": "Exhibición de libros, firmas de autores y talleres de lectura.",
-    "imagen": "assets/images/networking.webp",
-    "url": "networking.html",
-    "descripcion_larga": "Únete a nuestro evento de networking exclusivo para supervisores, donde podrás conectar con profesionales de tu industria, compartir experiencias y establecer relaciones valiosas. Disfruta de una exhibición de libros, firmas de autores y talleres de lectura que enriquecerán tu perspectiva profesional. <br><br><b>Incluido Coffee Break, Cena, Demo Clase con metodo de caso estilo Harvard y Networking.</b>"
-  },
-  {
-    "id": 3,
-    "activo": 1,
-    "titulo": "Networking 1.1 - Mandos Medios",
-    "fecha": "2027-01-20",
-    "lugar": "Av. de la Paz 2055, Col Americana, Lafayette, 44140 Guadalajara, Jal.",
-    "precio": "300 MXN",
-    "descripcion": "Exhibición de libros, firmas de autores y talleres de lectura.",
-    "imagen": "assets/images/meeting-01.jpg",
-    "url": "networking.html",
-    "descripcion_larga": "Participa en nuestro evento de networking diseñado para mandos medios, donde tendrás la oportunidad de interactuar con colegas de tu sector, intercambiar ideas y fortalecer tu red profesional. Aprovecha la exhibición de libros, firmas de autores y talleres de lectura para enriquecer tu conocimiento y habilidades. <br><br><b>Incluido Coffee Break, Cena, Demo Clase con metodo de caso estilo Harvard y Networking.</b>"
-  },
-  {
     "id": 4,
     "activo": 1,
-    "titulo": "Networking 1.2 - Directivos & C-Level",
+    "titulo": "Networking 1.0 - Directivos & C-Level",
     "fecha": "2027-01-21",
     "lugar": "Av. de la Paz 2055, Col Americana, Lafayette, 44140 Guadalajara, Jal.",
     "precio": "300 MXN",
@@ -46,30 +22,6 @@
     "imagen": "assets/images/meeting-02.jpg",
     "url": "networking.html",
     "descripcion_larga": "Asiste a nuestro evento de networking exclusivo para directivos y C-Level, donde podrás establecer conexiones estratégicas con líderes de la industria, compartir conocimientos y explorar oportunidades de colaboración. Disfruta de la exhibición de libros, firmas de autores y talleres de lectura que complementarán tu experiencia profesional. <br><br><b>Incluido Coffee Break, Cena, Demo Clase con metodo de caso estilo Harvard y Networking.</b>"
-  },
-  {
-    "id": 5,
-    "activo": 0,
-    "titulo": "Cohorte Cero de Supervisores",
-    "fecha": "2027-01-26",
-    "lugar": "Online",
-    "precio": "3,000 MXN",
-    "descripcion": "Exhibición de libros, firmas de autores y talleres de lectura.",
-    "imagen": "assets/images/programas/program-bfle.webp",
-    "url": "cohorte-cero-supervisores.html",
-    "descripcion_larga": "Forma parte del grupo fundador de supervisores y líderes operativos que participará en la edición cero de Boardroom Business School. Esta experiencia intensiva de 2 clases ejecutivas está enfocada en la resolución de problemas reales en tiempo real mediante la vivencia práctica del Método del Caso adaptada al liderazgo de primera línea.</b>"
-  },
-  {
-    "id": 6,
-    "activo": 0,
-    "titulo": "Cohorte Cero de Mandos Medios",
-    "fecha": "2027-01-27",
-    "lugar": "Online",
-    "precio": "3,000 MXN",
-    "descripcion": "Exhibición de libros, firmas de autores y talleres de lectura.",
-    "imagen": "assets/images/programas/program-sepl.webp",
-    "url": "cohorte-cero-mandos-medios.html",
-    "descripcion_larga": "Se parte del grupo fundador de gerentes y jefes de área que participará en la edición cero del programa de Mandos Medios. Esta experiencia intensiva de 2 clases ejecutivas está enfocada en cerrar la brecha entre la estrategia directiva y la ejecución de equipos mediante el Método del Caso."
   },
   {
     "id": 7,
