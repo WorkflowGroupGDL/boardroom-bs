@@ -56,15 +56,13 @@ fetch(URL_WORKSHOPS)
     const descripcionCorta = recortarTexto(workshop.descripcion_larga, 100);
     const card = document.createElement('div');
     card.className = 'card-evento';
-    card.innerHTML = `
+        card.innerHTML = `
+        <a href="${workshop.url}?id=${workshop.id}">
         <img src="${workshop.imagen}" alt="${workshop.titulo}" style="width:100%; height:150px; object-fit:cover; border-radius: 4px;">
         <h2>${workshop.titulo}</h2>
         <p><strong>Fecha:</strong> <strong class="text-danger">${formatoFecha(workshop.fecha)}</strong></p>
-        
-        <p><strong>Descripción:</strong> ${descripcionCorta}</p>
-        <p class="main-button-red pt-5 text-center text-white">
-            <a target="_self" href="${workshop.url}?id=${workshop.id}">más información</a>
-        </p>
+        <p>Evento/Workshop: ${workshop.lugar}</p>
+        </a>
         `;
     contenedorWorkshops.appendChild(card);
     });

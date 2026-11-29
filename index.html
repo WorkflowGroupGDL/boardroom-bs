@@ -600,7 +600,7 @@
                     </div>
                     <div class="down-content h-100">
                       <div class="date">
-                        <h6>Cupos<span><i class="fas fa-users fa-1x"></i> 20</span></h6>
+                        <h6>Cupos<span><i class="fas fa-users fa-1x"></i> 30</span></h6>
                       </div>
                       <a target="_self" href="#apply">
                         <h4>Programa Cohorte-Cero para Fundadores</h4>
@@ -944,15 +944,14 @@
       <section class="upcoming-meetings" id="eventos">
         <div class="container pt-5 bg-light">
           <div class="row">
-            <h3>Próximos Workshops / Networkings</h3>
-            <div id="lista-eventos" class="grid-eventos"></div>
+            <h3>¡Fechas importantes por venir!</h3>
             <div id="lista-eventos" class="grid-eventos"></div>
           </div>
         </div>
       </section>
 
       <!-- SECCION DE PROGRAMAS, DIPLOMADOS Y CURSOS -->
-      <section class="upcoming-meetings" id="programas">
+      <!-- <section class="upcoming-meetings" id="programas">
         <div class="container pt-7 bg-light">
           <div class="row">
             <h3>Próximos Programas / Diplomados / Cursos</h3>
@@ -960,7 +959,7 @@
             <div class="text-center py-3 text-muted"></div>
           </div>
         </div>
-      </section>
+      </section> -->
 
       <!-- ***** Section: Postulacion a Cohorte Cero ***** -->
       <section class="apply-now" id="apply">
@@ -1077,6 +1076,7 @@
         </div>
       </section>
 
+      <!-- SECCION DE METRICAS Y IMPACTO -->
       <!-- ***** Section: Métricas e Impacto ***** -->
       <!-- <section class="our-facts"> -->
       <section class="our-facts" id="impacto">
@@ -1131,6 +1131,7 @@
         </div>
       </section>
 
+      <!-- SECCION DE ADMISION -->
       <!-- ***** Section: Contacto y Postulación ***** -->
       <section class="contact-us" id="contact">
         <div class="container bg-light">
@@ -2008,7 +2009,7 @@
               <li class="nav-item mt-3">
                 <div class="input-group input-group-outline mb-4">
                   <select class="form-control text-white" name="language-button" id="language-button"
-                    placeholder="Language">
+                    placeholder="Language" disabled>
                     <option value="Choice 1" selected>Español</option>
                     <option value="Choice 2">Ingles</option>
                     <option value="Choice 3">Aleman</option>
@@ -2019,7 +2020,7 @@
               <li class="nav-item mt-3">
                 <div class="input-group input-group-outline mb-4">
                   <select class="form-control text-white" name="currency-button" id="currency-button"
-                    placeholder="Currency">
+                    placeholder="Currency" disabled>
                     <option value="Choice 1" selected>MXN</option>
                     <option value="Choice 2">USD</option>
                     <option value="Choice 3">EUR</option>
@@ -2237,7 +2238,7 @@
 
           <!-- Cuerpo del mensaje -->
           <div class="modal-body">
-            <a href="workshops.html"><img src="assets/images/flyer/workshop1.webp" class="img-fluid rounded mb-4"
+            <a href="workshops.html"><img src="assets/images/flyer/workshop2.webp" class="img-fluid rounded mb-4"
                 alt="Flyer Workshop Boardroom Business School" target="_self"></a>
             </p>
           </div>
@@ -2257,7 +2258,7 @@
 
         // Creamos la instancia de Bootstrap Modal y la mostramos
         const miModal = new bootstrap.Modal(modalElemento);
-        //miModal.show();
+        miModal.show();
       });
     </script>
 

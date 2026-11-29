@@ -4,7 +4,7 @@
     "activo": 1,
     "titulo": "EL COSTO INVISIBLE DEL MAL LIDERAZGO",
     "fecha": "2026-12-08",
-    "lugar": "Online",
+    "lugar": "Online Zoom",
     "precio": "Gratis",
     "descripcion": "​Cómo los líderes impactan la retención del talento, el compromiso y la productividad de las organizaciones. ¿Cuánto talento, productividad y dinero está perdiendo tu organización por comportamientos de liderazgo que nadie se atreve a corregir?",
     "imagen": "assets/images/flyer/workshop2.webp",
@@ -14,7 +14,7 @@
   {
     "id": 4,
     "activo": 1,
-    "titulo": "Networking 1.0 - Directivos & C-Level",
+    "titulo": "Networking Presencial GDL 1.0 - Directivos & C-Level",
     "fecha": "2027-01-21",
     "lugar": "Av. de la Paz 2055, Col Americana, Lafayette, 44140 Guadalajara, Jal.",
     "precio": "300 MXN",
@@ -24,15 +24,27 @@
     "descripcion_larga": "Asiste a nuestro evento de networking exclusivo para directivos y C-Level, donde podrás establecer conexiones estratégicas con líderes de la industria, compartir conocimientos y explorar oportunidades de colaboración. Disfruta de la exhibición de libros, firmas de autores y talleres de lectura que complementarán tu experiencia profesional. <br><br><b>Incluido Coffee Break, Cena, Demo Clase con metodo de caso estilo Harvard y Networking.</b>"
   },
   {
-    "id": 7,
-    "activo": 0,
+    "id": 2,
+    "activo": 1,
     "titulo": "Cohorte Cero de Directores",
     "fecha": "2027-01-28",
-    "lugar": "Online",
+    "lugar": "Online Programa",
     "precio": "3,000 MXN",
-    "descripcion": "Exhibición de libros, firmas de autores y talleres de lectura.",
+    "descripcion": "Visión integral de negocio (Business Acumen): Finanzas estratégicas, gobierno corporativo, evaluación de riesgos, escenarios y crecimiento sostenible. Criterio directivo bajo presión:</strong>Discusión rigurosa de casos empresariales donde defiendes tus decisiones frente a pares y mentores con experiencia real en dirección. Transformación cultural y organizacional: Diseño de cultura de alto desempeño y liderazgo humano sin perder foco en resultados económicos.",
     "imagen": "assets/images/programas/program-bslp.webp",
     "url": "cohorte-cero-directores.html",
-    "descripcion_larga": "Forma parte del selecto grupo de veinte directivos y consejeros que integrará la edición cero oficial de Boardroom Business School. Esta experiencia exclusiva de 2 clases ejecutivas está centrada en decisiones estratégicas de alto nivel mediante el análisis riguroso con el Método del Caso."
+    "descripcion_larga": "Visión integral de negocio (Business Acumen): Finanzas estratégicas, gobierno corporativo, evaluación de riesgos, escenarios y crecimiento sostenible. Criterio directivo bajo presión:</strong>Discusión rigurosa de casos empresariales donde defiendes tus decisiones frente a pares y mentores con experiencia real en dirección. Transformación cultural y organizacional: Diseño de cultura de alto desempeño y liderazgo humano sin perder foco en resultados económicos."
+  },
+  {
+    "id": 3,
+    "activo": 1,
+    "titulo": "Strategic Leadership Program (Directores)",
+    "fecha": "2027-02-11",
+    "lugar": "Online Diplomado",
+    "precio": "3,000 MXN",
+    "descripcion": "Visión integral de negocio (Business Acumen): Finanzas estratégicas, gobierno corporativo, evaluación de riesgos, escenarios y crecimiento sostenible. Criterio directivo bajo presión:</strong>Discusión rigurosa de casos empresariales donde defiendes tus decisiones frente a pares y mentores con experiencia real en dirección. Transformación cultural y organizacional: Diseño de cultura de alto desempeño y liderazgo humano sin perder foco en resultados económicos.",
+    "imagen": "assets/images/programas/program-bslp.webp",
+    "url": "strategic-leadership-program.html",
+    "descripcion_larga": "Visión integral de negocio (Business Acumen): Finanzas estratégicas, gobierno corporativo, evaluación de riesgos, escenarios y crecimiento sostenible. Criterio directivo bajo presión:</strong>Discusión rigurosa de casos empresariales donde defiendes tus decisiones frente a pares y mentores con experiencia real en dirección. Transformación cultural y organizacional: Diseño de cultura de alto desempeño y liderazgo humano sin perder foco en resultados económicos."
   }
 ]
