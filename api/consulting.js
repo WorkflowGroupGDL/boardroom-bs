@@ -46,11 +46,11 @@ function corsDiagnostico(req, res, next) {
   next();
 }
 
-app.options("/api/diagnostico", corsDiagnostico, (req, res) => {
+app.options("/api/consulting", corsDiagnostico, (req, res) => {
   res.sendStatus(204);
 });
 
-app.post("/api/diagnostico", corsDiagnostico, async (req, res) => {
+app.post("/api/consulting", corsDiagnostico, async (req, res) => {
   const token = process.env.HUBSPOT_TOKEN;
 
   if (!token) {
