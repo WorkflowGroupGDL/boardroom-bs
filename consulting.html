@@ -1159,29 +1159,32 @@
                                         </div>
                                     </form>
                                     <script>
-                                        document.getElementById('consultingForm').addEventListener('submit', function (event) {
-                                            event.preventDefault(); // Evita que el formulario se envíe de forma tradicional
-
-                                            const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
-                                            const portalId = '44884955'; // Reemplaza con tu ID de portal
-                                            const formGuid = '39c26695-6fd4-40e2-96a1-bb29cbc3c2aa'; // Reemplaza con el GUID de tu formulario
-                                            const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
-
-                                            const formData = new FormData(this);
-                                            const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
-
-                                            const jsonPayload = {
-                                                fields: data,
-                                                context: {
-                                                    pageUri: window.location.href,
-                                                    pageName: document.title,
-                                                    hutk: getCookie('hubspotutk') // Obtiene el valor del cookie hubspotutk
-                                                }
-                                            };
-
+                                        (() => {
+                                            const form = document.getElementById("consultingForm");
+                                            const boton = document.getElementById("btnSubmitRegistro");
                                             const alerta = document.getElementById("registroStatusAlert");
 
-                                            function mostrarEstado(mensaje, tipo) {
+                                            if (!form || !boton || !alerta) return;
+
+                                            const SUBMIT_URL =
+                                                "https://api.hsforms.com/submissions/v3/integration/submit/" +
+                                                "44884955/39c26695-6fd4-40e2-96a1-bb29cbc3c2aa";
+
+                                            // Sustituye null por el ID numérico real del tipo de suscripción
+                                            // correspondiente a la casilla de comunicaciones comerciales.
+                                            const MARKETING_SUBSCRIPTION_ID = null;
+
+                                            const telefono = document.getElementById("mobilephone");
+
+                                            if (telefono) {
+                                                telefono.type = "tel";
+                                                telefono.inputMode = "tel";
+                                                telefono.autocomplete = "tel";
+                                            }
+
+                                            let enviando = false;
+
+                                            function mostrar(mensaje, tipo) {
                                                 alerta.classList.remove(
                                                     "d-none",
                                                     "alert-success",
@@ -1192,71 +1195,182 @@
                                                 alerta.textContent = mensaje;
                                             }
 
-                                            mostrarEstado("Enviando solicitud…", "info");
+                                            function textoCasilla(id) {
+                                                return form
+                                                    .querySelector(`label[for="${id}"]`)
+                                                    ?.textContent.trim();
+                                            }
 
-                                            fetch(submitURL, {
-                                                method: "POST",
-                                                headers: {
-                                                    "Content-Type": "application/json"
-                                                },
-                                                body: JSON.stringify(jsonPayload)
-                                            })
-                                                .then(async response => {
-                                                    const texto = await response.text();
+                                            form.addEventListener("submit", async event => {
+                                                event.preventDefault();
 
+                                                if (enviando || !form.reportValidity()) return;
+
+                                                const consentimientoDatos =
+                                                    document.getElementById("consentimientoDatos");
+                                                const consentimientoMarketing =
+                                                    document.getElementById("consentimientoMarketing");
+
+                                                if (!consentimientoDatos?.checked) {
+                                                    mostrar(
+                                                        "Debes autorizar el tratamiento de tus datos para continuar.",
+                                                        "danger"
+                                                    );
+                                                    return;
+                                                }
+
+                                                const textoDatos = textoCasilla("consentimientoDatos");
+                                                const textoMarketing = textoCasilla("consentimientoMarketing");
+
+                                                if (!textoDatos) {
+                                                    mostrar("Falta el texto del consentimiento de datos.", "danger");
+                                                    return;
+                                                }
+
+                                                const aceptaMarketing = consentimientoMarketing?.checked === true;
+
+                                                if (
+                                                    aceptaMarketing &&
+                                                    (
+                                                        !Number.isInteger(MARKETING_SUBSCRIPTION_ID) ||
+                                                        MARKETING_SUBSCRIPTION_ID <= 0 ||
+                                                        !textoMarketing
+                                                    )
+                                                ) {
+                                                    mostrar(
+                                                        "Falta configurar el tipo de suscripción de comunicaciones comerciales.",
+                                                        "danger"
+                                                    );
+                                                    return;
+                                                }
+
+                                                // Estos nombres deben existir y estar incluidos en el
+                                                // formulario receptor de HubSpot.
+                                                // Si son listas desplegables, sus valores deben coincidir
+                                                // con los valores internos definidos en HubSpot.
+                                                const nombresCampos = [
+                                                    "firstname",
+                                                    "lastname",
+                                                    "email",
+                                                    "mobilephone",
+                                                    "city",
+                                                    "state",
+                                                    "country",
+                                                    "cual_es_su_objetivo_",
+                                                    "message"
+                                                ];
+
+                                                const fields = [];
+
+                                                for (const name of nombresCampos) {
+                                                    const campo = form.elements.namedItem(name);
+
+                                                    if (!campo || typeof campo.value !== "string") {
+                                                        mostrar(`No se encontró el campo "${name}".`, "danger");
+                                                        return;
+                                                    }
+
+                                                    const value = campo.value.trim();
+
+                                                    if (value) {
+                                                        fields.push({
+                                                            objectTypeId: "0-1",
+                                                            name,
+                                                            value
+                                                        });
+                                                    }
+                                                }
+
+                                                const communications = [];
+
+                                                // Solo registra una aceptación cuando la persona la selecciona.
+                                                // No desuscribe a contactos existentes cuando queda sin marcar.
+                                                if (aceptaMarketing) {
+                                                    communications.push({
+                                                        value: true,
+                                                        subscriptionTypeId: MARKETING_SUBSCRIPTION_ID,
+                                                        text: textoMarketing
+                                                    });
+                                                }
+
+                                                const payload = {
+                                                    fields,
+                                                    context: {
+                                                        pageUri: location.origin + location.pathname,
+                                                        pageName: document.title
+                                                    },
+                                                    legalConsentOptions: {
+                                                        consent: {
+                                                            consentToProcess: consentimientoDatos.checked,
+                                                            text: textoDatos,
+                                                            communications
+                                                        }
+                                                    }
+                                                };
+
+                                                enviando = true;
+                                                boton.disabled = true;
+                                                form.setAttribute("aria-busy", "true");
+                                                mostrar("Enviando solicitud…", "info");
+
+                                                try {
+                                                    const respuesta = await fetch(SUBMIT_URL, {
+                                                        method: "POST",
+                                                        headers: {
+                                                            "Content-Type": "application/json"
+                                                        },
+                                                        body: JSON.stringify(payload)
+                                                    });
+
+                                                    const textoRespuesta = await respuesta.text();
                                                     let resultado;
 
                                                     try {
-                                                        resultado = JSON.parse(texto);
+                                                        resultado = JSON.parse(textoRespuesta);
                                                     } catch {
-                                                        throw new Error(
-                                                            `El servidor respondió con HTTP ${response.status}, pero no devolvió JSON.`
+                                                        mostrar(
+                                                            `Respuesta inesperada del servidor (HTTP ${respuesta.status}). No se pudo confirmar el guardado.`,
+                                                            "danger"
                                                         );
+                                                        return;
                                                     }
 
-                                                    if (!response.ok) {
+                                                    if (!respuesta.ok) {
                                                         const errores = Array.isArray(resultado.errors)
-                                                            ? resultado.errors
-                                                                .map(error => {
-                                                                    return [error.errorType, error.message]
-                                                                        .filter(Boolean)
-                                                                        .join(": ");
-                                                                })
-                                                                .join(" | ")
+                                                            ? resultado.errors.map(error =>
+                                                                [error.errorType, error.message]
+                                                                    .filter(Boolean)
+                                                                    .join(": ")
+                                                            ).join(" | ")
                                                             : "";
 
-                                                        throw new Error(
-                                                            `HTTP ${response.status}: ${errores ||
+                                                        mostrar(
+                                                            errores ||
                                                             resultado.message ||
-                                                            "HubSpot rechazó la solicitud."
-                                                            }`
+                                                            `HubSpot rechazó el envío (HTTP ${respuesta.status}).`,
+                                                            "danger"
                                                         );
+                                                        return;
                                                     }
 
-                                                    mostrarEstado(
-                                                        "Solicitud recibida correctamente.",
+                                                    mostrar(
+                                                        "Solicitud recibida correctamente. Nos pondremos en contacto contigo.",
                                                         "success"
                                                     );
 
-                                                    // No utiliza el elemento inexistente "thankyou".
-                                                    document.getElementById("consultingForm").reset();
-                                                })
-                                                .catch(error => {
-                                                    console.error("Error del formulario:", error);
-                                                    mostrarEstado(error.message, "danger");
-                                                });
-
-                                            // Función para obtener cookies
-                                            function getCookie(name) {
-                                                let cookieArr = document.cookie.split(";");
-                                                for (let i = 0; i < cookieArr.length; i++) {
-                                                    let cookiePair = cookieArr[i].split("=");
-                                                    if (name === cookiePair[0].trim()) {
-                                                        return decodeURIComponent(cookiePair[1]);
-                                                    }
+                                                    form.reset();
+                                                } catch {
+                                                    mostrar(
+                                                        "No se pudo confirmar el envío. Verifica antes de reenviar para evitar duplicados.",
+                                                        "danger"
+                                                    );
+                                                } finally {
+                                                    enviando = false;
+                                                    boton.disabled = false;
+                                                    form.removeAttribute("aria-busy");
                                                 }
-                                                return null;
-                                            }
+                                            });
+                                        })();
                                     </script>
                                 </div>
                             </div>
@@ -1522,58 +1636,58 @@
                                 </div>
                             </form>
                             <script>
-                                            document.getElementById('custom-form').addEventListener('submit', function (event) {
-                                                event.preventDefault(); // Evita que el formulario se envíe de forma tradicional
+                                document.getElementById('custom-form').addEventListener('submit', function (event) {
+                                    event.preventDefault(); // Evita que el formulario se envíe de forma tradicional
 
 
-                                                const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
-                                                const portalId = '44884955'; // Reemplaza con tu ID de portal
-                                                const formGuid = 'e0cb0ee0-8837-48f6-9ef9-efdff4202720'; // Reemplaza con el GUID de tu formulario
-                                                const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
+                                    const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
+                                    const portalId = '44884955'; // Reemplaza con tu ID de portal
+                                    const formGuid = 'e0cb0ee0-8837-48f6-9ef9-efdff4202720'; // Reemplaza con el GUID de tu formulario
+                                    const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
 
 
-                                                const formData = new FormData(this);
-                                                const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
+                                    const formData = new FormData(this);
+                                    const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
 
 
-                                                const jsonPayload = {
-                                                    fields: data,
-                                                    context: {
-                                                        pageUri: window.location.href,
-                                                        pageName: document.title,
-                                                        hutk: getCookie('hubspotutk') // Obtiene el valor del cookie hubspotutk
-                                                    }
-                                                };
+                                    const jsonPayload = {
+                                        fields: data,
+                                        context: {
+                                            pageUri: window.location.href,
+                                            pageName: document.title,
+                                            hutk: getCookie('hubspotutk') // Obtiene el valor del cookie hubspotutk
+                                        }
+                                    };
 
 
-                                                fetch(submitURL, {
-                                                    method: 'POST',
-                                                    headers: {
-                                                        'Content-Type': 'application/json'
-                                                    },
-                                                    body: JSON.stringify(jsonPayload)
-                                                })
-                                                    .then(response => response.json())
-                                                    .then(data => {
-                                                        if (data.inlineMessage) {
-                                                            document.getElementById('thankyou').innerHTML = data.inlineMessage; // Muestra un mensaje de agradecimiento
-                                                        }
-                                                    })
-                                                    .catch(error => console.error('Error:', error));
-                                            });
-
-
-                                            // Función para obtener cookies
-                                            function getCookie(name) {
-                                                let cookieArr = document.cookie.split(";");
-                                                for (let i = 0; i < cookieArr.length; i++) {
-                                                    let cookiePair = cookieArr[i].split("=");
-                                                    if (name === cookiePair[0].trim()) {
-                                                        return decodeURIComponent(cookiePair[1]);
-                                                    }
-                                                }
-                                                return null;
+                                    fetch(submitURL, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify(jsonPayload)
+                                    })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.inlineMessage) {
+                                                document.getElementById('thankyou').innerHTML = data.inlineMessage; // Muestra un mensaje de agradecimiento
                                             }
+                                        })
+                                        .catch(error => console.error('Error:', error));
+                                });
+
+
+                                // Función para obtener cookies
+                                function getCookie(name) {
+                                    let cookieArr = document.cookie.split(";");
+                                    for (let i = 0; i < cookieArr.length; i++) {
+                                        let cookiePair = cookieArr[i].split("=");
+                                        if (name === cookiePair[0].trim()) {
+                                            return decodeURIComponent(cookiePair[1]);
+                                        }
+                                    }
+                                    return null;
+                                }
                             </script>
                         </div>
                     </div>
