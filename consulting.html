@@ -980,15 +980,12 @@
                                                     </p>
                                                 </div>
 
-                                                <input type="hidden" name="inputMensaje" id="inputMensaje"
-                                                    value="Solicitud de Consultoría Empresarial en Boardroom Business School">
-
                                                 <div class="mb-3">
-                                                    <label for="consultingServiceSelect"
+                                                    <label for="cual_es_su_objetivo_"
                                                         class="form-label small fw-semibold text-muted mb-1">
                                                         Área o modalidad de consultoría de interés
                                                     </label>
-                                                    <select id="consultingServiceSelect" name="servicio_consultoria"
+                                                    <select id="cual_es_su_objetivo_" name="cual_es_su_objetivo_"
                                                         class="form-select rounded-3 bg-light">
                                                         <option value="Planeación Estratégica y Modelo de Negocio"
                                                             selected>
@@ -1026,15 +1023,17 @@
                                                     <div class="col-md-6">
                                                         <div class="form-floating mb-3">
                                                             <input type="text" class="form-control rounded-3 bg-light"
-                                                                id="inputNombre" placeholder="Nombre" required>
-                                                            <label for="inputNombre">Nombre</label>
+                                                                id="firstname" name="firstname" placeholder="Nombre"
+                                                                required>
+                                                            <label for="firstname">Nombre</label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="form-floating mb-3">
                                                             <input type="text" class="form-control rounded-3 bg-light"
-                                                                id="inputApellido" placeholder="Apellido" required>
-                                                            <label for="inputApellido">Apellido</label>
+                                                                id="lastname" name="lastname" placeholder="Apellido"
+                                                                required>
+                                                            <label for="lastname">Apellido</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1043,19 +1042,19 @@
                                                     <div class="col-md-6">
                                                         <div class="form-floating mb-3">
                                                             <input type="email" class="form-control rounded-3 bg-light"
-                                                                id="inputEmail" placeholder="Correo electrónico"
+                                                                id="email" name="email" placeholder="Correo electrónico"
                                                                 required>
-                                                            <label for="inputEmail">Correo electrónico
+                                                            <label for="email">Correo electrónico
                                                                 corporativo</label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="form-floating mb-3">
                                                             <input type="number" class="form-control rounded-3 bg-light"
-                                                                id="inputTelefono"
+                                                                id="mobilephone" name="mobilephone"
                                                                 placeholder="Celular incluye código de área y Pais"
                                                                 required>
-                                                            <label for="inputTelefono">Celular / WhatsApp</label>
+                                                            <label for="mobilephone">Celular / WhatsApp</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1064,20 +1063,20 @@
                                                     <div class="col-md-4">
                                                         <div class="form-floating mb-3">
                                                             <input type="text" class="form-control rounded-3 bg-light"
-                                                                id="inputCity" placeholder="Ciudad" required>
-                                                            <label for="inputCity">Ciudad</label>
+                                                                id="city" name="city" placeholder="Ciudad" required>
+                                                            <label for="city">Ciudad</label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <div class="form-floating mb-3">
                                                             <input type="text" class="form-control rounded-3 bg-light"
-                                                                id="inputState" placeholder="Estado" required>
-                                                            <label for="inputState">Estado</label>
+                                                                id="state" name="state" placeholder="Estado" required>
+                                                            <label for="state">Estado</label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <div class="form-floating mb-3">
-                                                            <select name="inputCountry" id="inputCountry"
+                                                            <select id="country" name="country"
                                                                 class="form-select rounded-3 bg-light" required>
                                                                 <option value="" disabled hidden>SELECCIONA UNA
                                                                     OPCIÓN...*</option>
@@ -1106,7 +1105,7 @@
                                                                 <option value="Uruguay">Uruguay</option>
                                                                 <option value="Venezuela">Venezuela</option>
                                                             </select>
-                                                            <label for="inputCountry">País</label>
+                                                            <label for="country">País</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1115,13 +1114,35 @@
                                                     <div class="form-floating">
                                                         <textarea class="form-control rounded-3 bg-light"
                                                             placeholder="Describe brevemente tu empresa y el reto principal"
-                                                            id="inputContextoConsultoria"
-                                                            style="height: 95px"></textarea>
-                                                        <label for="inputContextoConsultoria">Empresa, cargo y breve
+                                                            id="message" name="message" style="height: 95px"></textarea>
+                                                        <label for="message">Empresa, cargo y breve
                                                             contexto del reto
                                                             (opcional)</label>
                                                     </div>
                                                 </div>
+
+                                                <!-- Texto de ejemplo: reemplázalo por el aprobado para tu organización. -->
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="consentimientoDatos" required>
+                                                    <label class="form-check-label small" for="consentimientoDatos">
+                                                        Autorizo el tratamiento de mis datos para atender mi solicitud
+                                                        de diagnóstico ejecutivo, conforme al aviso de privacidad.
+                                                    </label>
+                                                </div>
+
+                                                <!-- Opcional y sin premarcar. -->
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="consentimientoMarketing">
+                                                    <label class="form-check-label small" for="consentimientoMarketing">
+                                                        Deseo recibir novedades y comunicaciones comerciales
+                                                        de Boardroom Business School por correo electrónico.
+                                                    </label>
+                                                </div>
+
+                                                <div class="cf-turnstile mb-3" data-sitekey="0x4AAAAAAFWExkDzgS2KJft-"
+                                                    data-action="consulting"></div>
 
                                                 <div class="d-grid mt-2">
                                                     <button type="submit" id="btnSubmitRegistro"
@@ -1137,152 +1158,56 @@
                                             </div>
                                         </div>
                                     </form>
+                                    <script charset="utf-8" type="text/javascript"
+                                        src="//js.hsforms.net/forms/embed/v2.js"></script>
                                     <script>
-                                        (() => {
-                                            function iniciarFormulario() {
-                                                const API_URL = "/api/consulting";
+                                        document.getElementById('custom-form').addEventListener('submit', function (event) {
+                                            event.preventDefault(); // Evita que el formulario se envíe de forma tradicional
 
-                                                const form = document.getElementById("consultingForm");
-                                                const boton = document.getElementById("btnSubmitRegistro");
-                                                const alerta = document.getElementById("registroStatusAlert");
+                                            const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
+                                            const portalId = '44884955'; // Reemplaza con tu ID de portal
+                                            const formGuid = '39c26695-6fd4-40e2-96a1-bb29cbc3c2aa'; // Reemplaza con el GUID de tu formulario
+                                            const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
 
-                                                if (!form || !boton || !alerta) {
-                                                    console.error(
-                                                        "No se encontró el formulario, el botón o la alerta de estado."
-                                                    );
-                                                    return;
+                                            const formData = new FormData(this);
+                                            const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
+
+                                            const jsonPayload = {
+                                                fields: data,
+                                                context: {
+                                                    pageUri: window.location.href,
+                                                    pageName: document.title,
+                                                    hutk: getCookie('hubspotutk') // Obtiene el valor del cookie hubspotutk
                                                 }
+                                            };
 
-                                                if (form.dataset.renderDiagnosticoConectado === "true") return;
-                                                form.dataset.renderDiagnosticoConectado = "true";
-
-                                                const telefono = document.getElementById("inputTelefono");
-
-                                                if (telefono) {
-                                                    telefono.type = "tel";
-                                                    telefono.inputMode = "tel";
-                                                    telefono.autocomplete = "tel";
-                                                }
-
-                                                alerta.setAttribute("aria-live", "polite");
-
-                                                let enviando = false;
-
-                                                function mostrarEstado(mensaje, tipo) {
-                                                    alerta.classList.remove(
-                                                        "d-none",
-                                                        "alert-success",
-                                                        "alert-danger",
-                                                        "alert-info"
-                                                    );
-                                                    alerta.classList.add(`alert-${tipo}`);
-                                                    alerta.textContent = mensaje;
-                                                }
-
-                                                function obtenerValor(id) {
-                                                    const campo = document.getElementById(id);
-
-                                                    if (!campo) {
-                                                        throw new Error(`No se encontró el campo "${id}".`);
+                                            fetch(submitURL, {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json'
+                                                },
+                                                body: JSON.stringify(jsonPayload)
+                                            })
+                                                .then(response => response.json())
+                                                .then(data => {
+                                                    if (data.inlineMessage) {
+                                                        document.getElementById('thankyou').innerHTML = data.inlineMessage; // Muestra un mensaje de agradecimiento
                                                     }
+                                                })
+                                                .catch(error => console.error('Error:', error));
+                                        });
 
-                                                    return campo.value.trim();
+                                        // Función para obtener cookies
+                                        function getCookie(name) {
+                                            let cookieArr = document.cookie.split(";");
+                                            for (let i = 0; i < cookieArr.length; i++) {
+                                                let cookiePair = cookieArr[i].split("=");
+                                                if (name === cookiePair[0].trim()) {
+                                                    return decodeURIComponent(cookiePair[1]);
                                                 }
-
-                                                form.addEventListener("submit", async (event) => {
-                                                    event.preventDefault();
-
-                                                    if (enviando || !form.reportValidity()) return;
-
-                                                    let datos;
-
-                                                    try {
-                                                        datos = {
-                                                            firstname: obtenerValor("inputNombre"),
-                                                            lastname: obtenerValor("inputApellido"),
-                                                            email: obtenerValor("inputEmail"),
-                                                            phone: obtenerValor("inputTelefono"),
-                                                            city: obtenerValor("inputCity"),
-                                                            state: obtenerValor("inputState"),
-                                                            country: obtenerValor("inputCountry"),
-                                                            servicio_consultoria: obtenerValor("consultingServiceSelect"),
-                                                            contexto_consultoria: obtenerValor("inputContextoConsultoria")
-                                                        };
-                                                    } catch (error) {
-                                                        mostrarEstado(error.message, "danger");
-                                                        return;
-                                                    }
-
-                                                    enviando = true;
-                                                    boton.disabled = true;
-                                                    form.setAttribute("aria-busy", "true");
-
-                                                    const textoOriginal = boton.textContent;
-                                                    boton.textContent = "Enviando solicitud…";
-                                                    mostrarEstado("Estamos enviando tu solicitud.", "info");
-
-                                                    try {
-                                                        const respuesta = await fetch(API_URL, {
-                                                            method: "POST",
-                                                            headers: {
-                                                                "Content-Type": "application/json"
-                                                            },
-                                                            body: JSON.stringify(datos)
-                                                        });
-
-                                                        const resultado = await respuesta.json().catch(() => null);
-
-                                                        if (!resultado) {
-                                                            mostrarEstado(
-                                                                "El servidor devolvió una respuesta inesperada. No se pudo confirmar el guardado.",
-                                                                "danger"
-                                                            );
-                                                            return;
-                                                        }
-
-                                                        if (!respuesta.ok || resultado.success !== true) {
-                                                            mostrarEstado(
-                                                                resultado.message ||
-                                                                "No se pudo guardar tu solicitud. Inténtalo más tarde.",
-                                                                "danger"
-                                                            );
-                                                            return;
-                                                        }
-
-                                                        mostrarEstado(
-                                                            resultado.message ||
-                                                            "Solicitud recibida correctamente. Nos pondremos en contacto contigo.",
-                                                            "success"
-                                                        );
-
-                                                        // Solo limpia los datos si el servidor confirma el guardado.
-                                                        form.reset();
-                                                    } catch (error) {
-                                                        console.error("Error al enviar el formulario:", error.name);
-
-                                                        mostrarEstado(
-                                                            "No pudimos confirmar el envío. Verifica antes de reenviar para evitar duplicados.",
-                                                            "danger"
-                                                        );
-                                                    } finally {
-                                                        enviando = false;
-                                                        boton.disabled = false;
-                                                        boton.textContent = textoOriginal;
-                                                        form.removeAttribute("aria-busy");
-                                                    }
-                                                });
                                             }
-
-                                            if (document.readyState === "loading") {
-                                                document.addEventListener(
-                                                    "DOMContentLoaded",
-                                                    iniciarFormulario,
-                                                    { once: true }
-                                                );
-                                            } else {
-                                                iniciarFormulario();
-                                            }
-                                        })();
+                                            return null;
+                                        }
                                     </script>
                                 </div>
                             </div>
@@ -1631,9 +1556,20 @@
         <!-- ---- END FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
 
 
+        <!-- Scripts -->
+        <!-- Bootstrap core JavaScript -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+        <script src="assets/js/isotope.min.js"></script>
+        <script src="assets/js/owl-carousel.js"></script>
+        <script src="assets/js/lightbox.js"></script>
+        <script src="assets/js/tabs.js"></script>
+        <script src="assets/js/video.js"></script>
+        <script src="assets/js/slick-slider.js"></script>
         <script src="assets/js/custom.js"></script>
+        <script src="auth-check.js"></script>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     </body>
 
 </html>
