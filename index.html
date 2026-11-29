@@ -1783,69 +1783,185 @@
                     </div>
                   </form>
                   <script>
-                    // 1. Esperamos a que todo el HTML esté cargado en el navegador
-                    document.addEventListener('DOMContentLoaded', function () {
+                    (() => {
+                      function iniciar() {
+                        const form = document.getElementById("custom-form");
 
-                      // 2. Ahora sí podemos buscar el formulario de HubSpot de forma segura
-                      const formElement = document.getElementById('custom-form');
+                        if (!form) {
+                          console.error(
+                            "No se encontró el formulario. Verifica que tenga id=\"custom-form\"."
+                          );
+                          return;
+                        }
 
-                      // Verificación de seguridad por si acaso el ID cambia en el futuro
-                      if (formElement) {
-                        formElement.addEventListener('submit', function (event) {
-                          event.preventDefault(); // Evita que el formulario se envíe de forma tradicional
+                        if (form.dataset.envioHubspotActivo === "true") return;
+                        form.dataset.envioHubspotActivo = "true";
 
-                          const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
-                          const portalId = '44884955'; // Reemplaza con tu ID de portal
-                          const formGuid = 'a7fbb4ee-be4e-4608-8e4a-5e320f24c52d'; // Reemplaza con el GUID de tu formulario
-                          const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
+                        const SUBMIT_URL =
+                          "https://api.hsforms.com/submissions/v3/integration/submit/" +
+                          "44884955/a7fbb4ee-be4e-4608-8e4a-5e320f24c52d";
 
-                          const formData = new FormData(this);
-                          const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
+                        let alerta = document.getElementById("thankyou");
 
-                          const jsonPayload = {
-                            fields: data,
+                        // Crea una zona de mensajes si no existe.
+                        if (!alerta) {
+                          alerta = document.createElement("div");
+                          alerta.id = "thankyou";
+                          alerta.setAttribute("role", "status");
+                          form.appendChild(alerta);
+                        }
+
+                        alerta.setAttribute("aria-live", "polite");
+
+                        let enviando = false;
+
+                        function mostrar(mensaje, error = false) {
+                          alerta.hidden = false;
+                          alerta.classList.remove("d-none");
+                          alerta.textContent = mensaje;
+                          alerta.style.color = error ? "#b42318" : "#166534";
+                        }
+
+                        form.addEventListener("submit", async event => {
+                          event.preventDefault();
+
+                          if (enviando || !form.reportValidity()) return;
+
+                          const fields = [];
+
+                          for (const [name, value] of new FormData(form)) {
+                            // Estos tokens no son propiedades de contacto.
+                            if (
+                              name === "cf-turnstile-response" ||
+                              name === "g-recaptcha-response"
+                            ) {
+                              continue;
+                            }
+
+                            if (typeof value !== "string") {
+                              mostrar(
+                                "Este script no admite archivos adjuntos.",
+                                true
+                              );
+                              return;
+                            }
+
+                            if (value.trim()) {
+                              fields.push({
+                                objectTypeId: "0-1",
+                                name,
+                                value: value.trim()
+                              });
+                            }
+                          }
+
+                          if (!fields.length) {
+                            mostrar(
+                              "No se encontraron datos. Verifica que los campos tengan un atributo name.",
+                              true
+                            );
+                            return;
+                          }
+
+                          const payload = {
+                            fields,
                             context: {
-                              pageUri: window.location.href,
-                              pageName: document.title,
-                              hutk: getCookie('hubspotutk') // Obtiene el valor del cookie hubspotutk
+                              pageUri: location.origin + location.pathname,
+                              pageName: document.title
                             }
                           };
 
-                          fetch(submitURL, {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(jsonPayload)
-                          })
-                            .then(response => response.json())
-                            .then(data => {
-                              if (data.inlineMessage) {
-                                const thankYouElement = document.getElementById('thankyou');
-                                if (thankYouElement) {
-                                  thankYouElement.innerHTML = data.inlineMessage; // Muestra un mensaje de agradecimiento
-                                }
-                              }
-                            })
-                            .catch(error => console.error('Error:', error));
+                          // No se envía una cookie vacía ni se presume consentimiento.
+                          // Si el formulario requiere consentimiento, debe añadirse
+                          // legalConsentOptions a partir de las casillas reales del HTML.
+
+                          const botones = [
+                            ...form.querySelectorAll(
+                              'button[type="submit"], input[type="submit"]'
+                            )
+                          ];
+
+                          const estadosOriginales = botones.map(boton => boton.disabled);
+
+                          enviando = true;
+                          botones.forEach(boton => {
+                            boton.disabled = true;
+                          });
+                          form.setAttribute("aria-busy", "true");
+                          mostrar("Enviando…");
+
+                          try {
+                            const respuesta = await fetch(SUBMIT_URL, {
+                              method: "POST",
+                              headers: {
+                                "Content-Type": "application/json"
+                              },
+                              body: JSON.stringify(payload)
+                            });
+
+                            const texto = await respuesta.text();
+
+                            let resultado;
+
+                            try {
+                              resultado = JSON.parse(texto);
+                            } catch {
+                              mostrar(
+                                `El servidor respondió HTTP ${respuesta.status} sin JSON. No se pudo confirmar el guardado.`,
+                                true
+                              );
+                              return;
+                            }
+
+                            if (!respuesta.ok) {
+                              const detalles = Array.isArray(resultado.errors)
+                                ? resultado.errors.map(error =>
+                                  [error.errorType, error.message]
+                                    .filter(Boolean)
+                                    .join(": ")
+                                ).join(" | ")
+                                : "";
+
+                              mostrar(
+                                `HTTP ${respuesta.status}: ${detalles ||
+                                resultado.message ||
+                                "HubSpot rechazó el envío."
+                                }`,
+                                true
+                              );
+                              return;
+                            }
+
+                            // No depende de que HubSpot devuelva inlineMessage.
+                            mostrar("Formulario enviado correctamente.");
+
+                            // Conserva los valores por ahora para facilitar la revisión.
+                            // No inserta HTML externo en la página.
+                          } catch (error) {
+                            console.error("Error de conexión:", error);
+
+                            mostrar(
+                              "No se pudo confirmar el envío. Verifica antes de reenviar para evitar duplicados.",
+                              true
+                            );
+                          } finally {
+                            enviando = false;
+
+                            botones.forEach((boton, indice) => {
+                              boton.disabled = estadosOriginales[indice];
+                            });
+
+                            form.removeAttribute("aria-busy");
+                          }
                         });
+                      }
+
+                      if (document.readyState === "loading") {
+                        document.addEventListener("DOMContentLoaded", iniciar, { once: true });
                       } else {
-                        console.warn("No se encontró ningún elemento con el ID 'custom-form' en esta página.");
+                        iniciar();
                       }
-
-                    });
-
-                    // Función para obtener cookies (puede quedar afuera del DOMContentLoaded)
-                    function getCookie(name) {
-                      let cookieArr = document.cookie.split(";");
-                      for (let i = 0; i < cookieArr.length; i++) {
-                        let cookiePair = cookieArr[i].split("=");
-                        if (name === cookiePair[0].trim()) {
-                          return decodeURIComponent(cookiePair[1]);
-                        }
-                      }
-                      return null;
-                    }
+                    })();
                   </script>
                 </div>
               </div>
