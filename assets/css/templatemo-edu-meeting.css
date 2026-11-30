@@ -469,7 +469,7 @@ header
 
 .header-area .main-nav .nav li.has-sub ul.sub-menu {
   position: absolute;
-  width: 200px;
+  width: 275px;  /* Ancho del Submenu*/
   box-shadow: 0 2px 28px 0 rgba(0, 0, 0, 0.06);
   /* overflow: hidden; */
   top: 40px;
@@ -482,7 +482,7 @@ header
 
 .header-area .main-nav .nav li.has-sub ul.sub-menu li {
   margin-left: 0px;
-  padding-left: 0px;
+  padding-left: 30px; /* Padding del tercer nivel*/
   padding-right: 0px;
 }
 
