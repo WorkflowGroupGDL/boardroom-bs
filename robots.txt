@@ -58,5 +58,6 @@ User-agent: *
 Disallow: /lp
 Disallow: /feedback
 Disallow: /langtest
+Disallow: su-noticias-admin.html
 
 Sitemap: https://boardroom-business.school/sitemap.xml
