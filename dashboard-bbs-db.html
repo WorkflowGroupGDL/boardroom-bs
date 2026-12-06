@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Panel Operativo — Escuela de Negocios</title>
+        <style>
+            body {
+                font-family: system-ui, -apple-system, sans-serif;
+                max-width: 960px;
+                margin: 2rem auto;
+                padding: 0 1rem;
+                color: #111827;
+            }
+
+            section {
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                padding: 1rem;
+                margin-bottom: 1.25rem;
+                background: #fff;
+            }
+
+            h1,
+            h2 {
+                margin-top: 0;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+
+            label {
+                display: flex;
+                flex-direction: column;
+                font-size: 0.85rem;
+                gap: 0.25rem;
+                font-weight: 500;
+            }
+
+            input,
+            select,
+            textarea,
+            button {
+                padding: 0.55rem 0.7rem;
+                font-size: 0.95rem;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+            }
+
+            button {
+                background: #111827;
+                color: #fff;
+                border: none;
+                cursor: pointer;
+                font-weight: 600;
+            }
+
+            button.secondary {
+                background: #4b5563;
+            }
+
+            .row-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+            }
+
+            pre {
+                background: #0f172a;
+                color: #f8fafc;
+                padding: 1rem;
+                border-radius: 8px;
+                overflow-x: auto;
+                min-height: 160px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h1>Gestión Operativa — Escuela de Negocios (RVOE)</h1>
+        <p>Referido activo: <strong id="ref-activa">Ninguno</strong> <button type="button" id="btn-limpiar-ref"
+                class="secondary">Limpiar referido</button></p>
+
+        <section>
+            <h2>Conexión y Credenciales</h2>
+            <div class="grid">
+                <label>Base URL API <input type="text" id="cfg-base-url" placeholder="http://localhost:3000" /></label>
+                <label>x-api-key <input type="password" id="cfg-api-key" placeholder="Tu API_KEY" /></label>
+                <label>Bearer JWT Token <input type="text" id="cfg-token"
+                        placeholder="Token JWT (si aplica rol)" /></label>
+            </div>
+            <div class="row-actions">
+                <button type="button" id="btn-guardar-cfg">Aplicar conexión</button>
+                <button type="button" id="btn-cargar-rvoe">Cargar Programas RVOE</button>
+                <button type="button" id="btn-aprobar-comisiones" class="secondary">Aprobar Comisiones Vencida
+                    Garantía</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>Admisión / Inscripción</h2>
+            <form id="form-inscripcion">
+                <div class="grid">
+                    <label>Plan de Estudio (RVOE) <select id="select-plan-id" name="plan_id">
+                            <option value="">Cargar RVOE primero...</option>
+                        </select></label>
+                    <label>Ciclo Ingreso ID <input type="number" name="ciclo_ingreso_id" value="1" required /></label>
+                    <label>HubSpot Contact ID <input type="text" name="hubspot_contact_id" required /></label>
+                    <label>HubSpot Deal ID <input type="text" name="hubspot_deal_id" /></label>
+                    <label>Nombre <input type="text" name="nombre" required /></label>
+                    <label>Apellido Paterno <input type="text" name="apellido_paterno" required /></label>
+                    <label>Correo Personal <input type="email" name="email_personal" required /></label>
+                    <label>Matrícula <input type="text" name="matricula" required /></label>
+                    <label>Generación <input type="text" name="generacion" placeholder="Gen 2026-1" /></label>
+                    <label>Estatus <select name="estatus">
+                            <option value="prospecto">prospecto</option>
+                            <option value="admitido">admitido</option>
+                            <option value="activo">activo</option>
+                        </select></label>
+                </div>
+                <button type="submit">Registrar / Sincronizar</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Clases y Docentes</h2>
+            <div class="row-actions">
+                <button type="button" id="btn-listar-docentes">Listar Docentes</button>
+                <button type="button" id="btn-listar-grupos" class="secondary">Listar Grupos</button>
+            </div>
+            <form id="form-crear-grupo" style="margin-top: 0.75rem;">
+                <div class="grid">
+                    <label>Ciclo ID <input type="number" name="ciclo_id" value="1" required /></label>
+                    <label>Materia ID <input type="number" name="materia_id" value="1" required /></label>
+                    <label>Docente ID (UUID) <input type="text" name="docente_id" required /></label>
+                    <label>Clave Grupo <input type="text" name="clave_grupo" placeholder="MBA-101" required /></label>
+                    <label>Horario <input type="text" name="horario_descripcion"
+                            placeholder="Sábados 09:00-13:00" /></label>
+                    <label>Aula / Enlace <input type="text" name="aula_o_enlace"
+                            placeholder="Meet / Aula 201" /></label>
+                </div>
+                <button type="submit">Crear Grupo y Asignar Docente</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Calificaciones y Kárdex</h2>
+            <form id="form-calificacion">
+                <div class="grid">
+                    <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                    <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                    <label>Materia ID <input type="number" name="materia_id" required /></label>
+                    <label>Calificación Final <input type="number" step="0.01" name="calificacion_final"
+                            required /></label>
+                    <label>% Asistencia <input type="number" step="0.01" name="porcentaje_asistencia"
+                            required /></label>
+                    <label>Tipo Acreditación <input type="text" name="tipo_acreditacion" value="Ordinario" /></label>
+                </div>
+                <button type="submit">Asentar Calificación</button>
+            </form>
+            <div class="row-actions" style="margin-top: 0.75rem;">
+                <input type="text" id="kardex-inscripcion-id" placeholder="Inscripción ID (UUID) para ver kárdex"
+                    style="min-width: 280px;" />
+                <button type="button" id="btn-ver-kardex" class="secondary">Consultar Kárdex</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>Votación Estudiantil hacia el Docente</h2>
+            <form id="form-votacion-docente">
+                <div class="grid">
+                    <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                    <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                    <label>Dominio (1-5) <input type="number" step="0.1" min="1" max="5" name="puntaje_dominio"
+                            value="5" required /></label>
+                    <label>Didáctica (1-5) <input type="number" step="0.1" min="1" max="5" name="puntaje_didactica"
+                            value="5" required /></label>
+                    <label>Puntualidad (1-5) <input type="number" step="0.1" min="1" max="5" name="puntaje_puntualidad"
+                            value="5" required /></label>
+                    <label>Retroalimentación (1-5) <input type="number" step="0.1" min="1" max="5"
+                            name="puntaje_retroalimentacion" value="5" required /></label>
+                    <label>NPS (0-10) <input type="number" min="0" max="10" name="nps_recomendacion"
+                            value="10" /></label>
+                    <label>Comentario <input type="text" name="comentario" /></label>
+                </div>
+                <label style="flex-direction: row; align-items: center; margin-bottom: 0.5rem;">
+                    <input type="checkbox" name="anonimo" checked /> Voto anónimo en reportes
+                </label>
+                <div class="row-actions">
+                    <button type="submit">Enviar Voto</button>
+                    <button type="button" id="btn-resumen-votaciones" class="secondary">Ver Resumen Docentes</button>
+                </div>
+            </form>
+        </section>
+
+        <h2>Respuesta del Servidor</h2>
+        <pre id="salida">Listo.</pre>
+
+        <script type="module" src="./main.js"></script>
+    </body>
+
+</html>

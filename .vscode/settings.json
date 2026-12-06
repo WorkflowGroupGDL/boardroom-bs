@@ -1,3 +1,5 @@
 {
     "sitemap-generate.host": "https://boardroom-business.school",
+    "webPreview.mediaScreenOverride": true,
+    "webPreview.schemaPath": "postgres://a354512f63a1a47029e2954546991df6912886851c6b4b9e5fc10194cd0a1da5:sk_oPnsOwJDZG5W8UzH6OP3g@db.prisma.io:5432/postgres?sslmode=require",
 }
