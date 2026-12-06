@@ -470,7 +470,8 @@ header
 .header-area .main-nav .nav li.has-sub ul.sub-menu {
   position: absolute;
   left: 0;
-  width: 220px;  /* Ancho del Submenu*/
+  width: 220px;
+  /* Ancho del Submenu*/
   box-shadow: 0 2px 28px 0 rgba(0, 0, 0, 0.06);
   /* overflow: hidden; */
   top: 40px;
@@ -483,7 +484,8 @@ header
 
 .header-area .main-nav .nav li.has-sub ul.sub-menu li {
   margin-left: 0px;
-  padding-left: 0px; /* Padding del tercer nivel*/
+  padding-left: 0px;
+  /* Padding del tercer nivel*/
   padding-right: 0px;
 }
 
@@ -1161,6 +1163,37 @@ section.apply-now .item p {
   margin-bottom: 20px;
 }
 
+/* TRANTIA */
+section.alianzas {
+  background-image: url(../images/alianzaas.webp);
+  background-position: center center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* padding: 140px 0px; */
+}
+
+section.alianzas .item {
+  background-color: rgba(250, 250, 250, 0.15);
+  padding: 40px;
+  margin-bottom: 30px;
+}
+
+section.alianzas .item h3 {
+  color: #fff;
+  text-transform: uppercase;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+section.alianzas .item p {
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+/* TRANTIA */
+
 .accordions {
   border-radius: 20px;
   padding: 20px;
@@ -1699,6 +1732,35 @@ section.contacto-page h6 {
 }
 
 section.contacto-page h2 {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  font-size: 36px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+section.alianzas-page {
+  background-image: url(../images/alianzas.webp);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  padding-top: 230px;
+  padding-bottom: 110px;
+  text-align: center;
+}
+
+section.alianzas-page h6 {
+  margin-top: 0px;
+  font-size: 15px;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+section.alianzas-page h2 {
   margin-top: 20px;
   margin-bottom: 20px;
   font-size: 36px;
@@ -2854,7 +2916,8 @@ html {
 
 .lista-enlaces a:hover {
   text-decoration: underline;
-  text-underline-offset: 4px; /* Separa la línea del texto */
+  text-underline-offset: 4px;
+  /* Separa la línea del texto */
 }
 
 .lista-enlaces a:hover::after {
@@ -2864,7 +2927,8 @@ html {
   left: 0;
   width: 0;
   height: 2px;
-  background-color: currentColor; /* Toma el mismo color del texto */
+  background-color: currentColor;
+  /* Toma el mismo color del texto */
   transition: width 0.3s ease;
 }
 
@@ -2971,80 +3035,80 @@ body {
 }
 
 #preguntas-frecuentes,
-  #preguntas-frecuentes .container,
-  #preguntas-frecuentes .tab-content,
-  #preguntas-frecuentes .tab-pane,
-  #preguntas-frecuentes .accordion,
-  #preguntas-frecuentes .accordion-item,
-  #preguntas-frecuentes .accordion-collapse,
-  #preguntas-frecuentes .accordion-body {
-    overflow: visible !important;
-    max-height: none !important;
-    height: auto !important;
-  }
+#preguntas-frecuentes .container,
+#preguntas-frecuentes .tab-content,
+#preguntas-frecuentes .tab-pane,
+#preguntas-frecuentes .accordion,
+#preguntas-frecuentes .accordion-item,
+#preguntas-frecuentes .accordion-collapse,
+#preguntas-frecuentes .accordion-body {
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}
 
-  #preguntas-frecuentes .accordion-collapse:not(.show) {
-    display: none !important;
-  }
+#preguntas-frecuentes .accordion-collapse:not(.show) {
+  display: none !important;
+}
 
-  #preguntas-frecuentes .accordion-collapse.show {
-    display: block !important;
-  }
+#preguntas-frecuentes .accordion-collapse.show {
+  display: block !important;
+}
 
-  #preguntas-frecuentes .accordion-button {
-    white-space: normal !important;
-    text-align: left !important;
-    line-height: 1.45 !important;
-    padding: 1rem 1.25rem !important;
-    color: var(--bbs-navy, #0f2342) !important;
-    background-color: #ffffff !important;
-    box-shadow: none !important;
-  }
+#preguntas-frecuentes .accordion-button {
+  white-space: normal !important;
+  text-align: left !important;
+  line-height: 1.45 !important;
+  padding: 1rem 1.25rem !important;
+  color: var(--bbs-navy, #0f2342) !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+}
 
-  #preguntas-frecuentes .accordion-button:not(.collapsed) {
-    background-color: rgba(15, 35, 66, 0.05) !important;
-    color: var(--bbs-navy, #0f2342) !important;
-  }
+#preguntas-frecuentes .accordion-button:not(.collapsed) {
+  background-color: rgba(15, 35, 66, 0.05) !important;
+  color: var(--bbs-navy, #0f2342) !important;
+}
 
-  #preguntas-frecuentes .accordion-body {
-    white-space: normal !important;
-    word-wrap: break-word !important;
-    overflow-wrap: break-word !important;
-    line-height: 1.65 !important;
-    color: #1f2937 !important;
-    padding: 1rem 1.25rem 1.25rem !important;
-  }
+#preguntas-frecuentes .accordion-body {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.65 !important;
+  color: #1f2937 !important;
+  padding: 1rem 1.25rem 1.25rem !important;
+}
 
-  #preguntas-frecuentes .nav-pills {
-    flex-wrap: wrap !important;
-  }
+#preguntas-frecuentes .nav-pills {
+  flex-wrap: wrap !important;
+}
 
-  #preguntas-frecuentes .nav-pills .nav-link {
-    white-space: normal !important;
-    text-align: left !important;
-    line-height: 1.35 !important;
-  }
+#preguntas-frecuentes .nav-pills .nav-link {
+  white-space: normal !important;
+  text-align: left !important;
+  line-height: 1.35 !important;
+}
 
-  .header-area .logo img {
-    transition: opacity 0.2s ease;
-  }
-  
-  /* Estado inicial (arriba, sobre fondo oscuro): muestra logo para fondo oscuro */
-  .header-area .logo .logo-dark-bg {
-    display: inline-block;
-  }
-  
-  .header-area .logo .logo-light-bg {
-    display: none;
-  }
-  
-  /* Al hacer scroll (fondo blanco/sticky): muestra logo para fondo claro */
-  .header-area.is-scrolled .logo .logo-dark-bg,
-  .header-area.background-header .logo .logo-dark-bg {
-    display: none;
-  }
-  
-  .header-area.is-scrolled .logo .logo-light-bg,
-  .header-area.background-header .logo .logo-light-bg {
-    display: inline-block;
-  }
+.header-area .logo img {
+  transition: opacity 0.2s ease;
+}
+
+/* Estado inicial (arriba, sobre fondo oscuro): muestra logo para fondo oscuro */
+.header-area .logo .logo-dark-bg {
+  display: inline-block;
+}
+
+.header-area .logo .logo-light-bg {
+  display: none;
+}
+
+/* Al hacer scroll (fondo blanco/sticky): muestra logo para fondo claro */
+.header-area.is-scrolled .logo .logo-dark-bg,
+.header-area.background-header .logo .logo-dark-bg {
+  display: none;
+}
+
+.header-area.is-scrolled .logo .logo-light-bg,
+.header-area.background-header .logo .logo-light-bg {
+  display: inline-block;
+}
