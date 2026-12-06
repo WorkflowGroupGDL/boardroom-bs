@@ -6,6 +6,7 @@ export function capturarReferido(diasVigencia = 90) {
   const codigo =
     params.get('ref') ||
     params.get('codigo_referido') ||
+    params.get('affiliate_id') ||
     params.get('utm_source') ||
     '';
 
