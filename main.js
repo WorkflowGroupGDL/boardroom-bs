@@ -393,6 +393,27 @@ bind('form-liquidar-comisiones', 'submit', async (e) => {
   }
 });
 
+bind('btn-consultar-referidos-aliado', 'click', async () => {
+  aplicarConfiguracion();
+  const aliadoId = document.getElementById('ref-aliado-id')?.value.trim();
+  const estatusInscripcion = document.getElementById('ref-estatus-inscripcion')?.value || '';
+  const estatusComision = document.getElementById('ref-estatus-comision')?.value || '';
+
+  if (!aliadoId) {
+    return mostrarError('Referidos por aliado', new Error('Ingresa el Aliado ID (UUID)'));
+  }
+
+  try {
+    const res = await api.getReferidosAliado(aliadoId, {
+      estatusInscripcion,
+      estatusComision,
+    });
+    mostrar('Referidos del Aliado', res);
+  } catch (err) {
+    mostrarError('Error al consultar referidos del aliado', err);
+  }
+});
+
 // 6. CLASES, DOCENTES, CALIFICACIONES, KÁRDEX Y VOTACIONES
 bind('btn-listar-docentes', 'click', async () => {
   aplicarConfiguracion();

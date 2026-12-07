@@ -178,4 +178,15 @@ export class EscuelaApi {
   liquidarComisiones(payload) {
     return this.call('/api/alianzas/comisiones/liquidar', { method: 'POST', body: payload });
   }
+
+  getReferidosAliado(aliadoId, { estatusInscripcion = '', estatusComision = '' } = {}) {
+    if (!aliadoId) {
+      throw new Error('Se requiere aliadoId');
+    }
+    const q = new URLSearchParams();
+    if (estatusInscripcion) q.set('estatus_inscripcion', estatusInscripcion);
+    if (estatusComision) q.set('estatus_comision', estatusComision);
+    const query = q.toString() ? `?${q.toString()}` : '';
+    return this.call(`/api/alianzas/${encodeURIComponent(aliadoId)}/referidos${query}`);
+  }
 }

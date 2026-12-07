@@ -476,6 +476,39 @@
                     <button type="submit">Liquidar Comisiones Aprobadas</button>
                 </form>
             </section>
+
+            <section>
+                <h2>Referidos por Aliado</h2>
+                <div class="grid">
+                    <label>Aliado ID (UUID) <input type="text" id="ref-aliado-id"
+                            placeholder="UUID del aliado" /></label>
+                    <label>Estatus Inscripción
+                        <select id="ref-estatus-inscripcion">
+                            <option value="">Todos</option>
+                            <option value="prospecto">prospecto</option>
+                            <option value="admitido">admitido</option>
+                            <option value="activo">activo</option>
+                            <option value="baja_temporal">baja_temporal</option>
+                            <option value="baja_definitiva">baja_definitiva</option>
+                            <option value="egresado">egresado</option>
+                            <option value="titulado">titulado</option>
+                        </select>
+                    </label>
+                    <label>Estatus Comisión
+                        <select id="ref-estatus-comision">
+                            <option value="">Todos</option>
+                            <option value="pendiente_validacion">pendiente_validacion</option>
+                            <option value="en_garantia">en_garantia</option>
+                            <option value="aprobada">aprobada</option>
+                            <option value="pagada">pagada</option>
+                            <option value="anulada">anulada</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="row-actions">
+                    <button type="button" id="btn-consultar-referidos-aliado">Consultar Referidos del Aliado</button>
+                </div>
+            </section>
         </div>
 
         <!-- 6. CLASES, DOCENTES, CALIFICACIONES, KÁRDEX Y VOTACIONES -->
