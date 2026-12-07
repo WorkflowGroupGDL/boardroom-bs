@@ -81,14 +81,6 @@
                 box-sizing: border-box;
             }
 
-            body {
-                font-family: system-ui, -apple-system, sans-serif;
-                max-width: 1120px;
-                margin: 1.5rem auto;
-                padding: 0 1rem;
-                color: #111827;
-                background: #f8fafc;
-            }
 
             h1 {
                 margin: 0 0 0.25rem;
@@ -140,7 +132,7 @@
                 display: block;
             }
 
-            section {
+            section-admin {
                 border: 1px solid #e2e8f0;
                 border-radius: 8px;
                 padding: 1rem;
@@ -376,7 +368,7 @@
             </div>
         </section>
 
-        <section class="meetings-page" id="meetings">
+        <section-admin class="meetings-page" id="meetings">
             <div class="container bg-white rounded-top-4">
                 <div class="row bg-white rounded-top-4">
                     <nav aria-label="breadcrumb text-light">
@@ -397,7 +389,7 @@
                     <button type="button" id="btn-limpiar-ref" class="secondary">Limpiar referido</button>
                 </div>
 
-                <section>
+                <section-admin>
                     <h2>Conexión y Seguridad</h2>
                     <div class="grid">
                         <label>Base URL API <input type="text" id="cfg-base-url" /></label>
@@ -410,7 +402,7 @@
                         <button type="button" id="btn-cargar-rvoe" class="secondary">Cargar Programas / RVOE /
                             Planes</button>
                     </div>
-                </section>
+                </section-admin>
 
                 <nav class="tabs" aria-label="Secciones de la base de datos">
                     <button type="button" class="tab-btn active" data-tab="academico">RVOE y Planes</button>
@@ -423,7 +415,7 @@
 
                 <!-- 1. ACADÉMICO Y RVOE -->
                 <div id="tab-academico" class="tab-panel active">
-                    <section>
+                    <section-admin>
                         <h2>Crear Programa Académico</h2>
                         <form id="form-crear-programa">
                             <div class="grid">
@@ -439,7 +431,7 @@
                             </div>
                             <button type="submit">Guardar Programa</button>
                         </form>
-                    </section>
+                    </section-admin>
 
                     <section>
                         <h2>Registrar Acuerdo RVOE</h2>
@@ -471,424 +463,407 @@
                             </div>
                             <button type="submit">Guardar RVOE</button>
                         </form>
-                    </section>
+        </section-admin>
 
-                    <section>
-                        <h2>Crear Plan de Estudio</h2>
-                        <form id="form-crear-plan">
-                            <div class="grid">
-                                <label>RVOE Cargado <select id="select-rvoe-id" name="rvoe_id_select">
-                                        <option value="">Cargar RVOE primero...</option>
-                                    </select></label>
-                                <label>O RVOE ID Manual <input type="number" name="rvoe_id" placeholder="1" /></label>
-                                <label>Clave Plan <input type="text" name="clave_plan" placeholder="PLAN-MBA-26"
-                                        required /></label>
-                                <label>Nombre Plan <input type="text" name="nombre_plan"
-                                        placeholder="Plan Semestral 2026" required /></label>
-                                <label>Total Créditos <input type="number" step="0.01" name="total_creditos_requeridos"
-                                        value="80" required /></label>
-                                <label>Total Periodos <input type="number" name="total_periodos" value="4"
-                                        required /></label>
-                                <label>Tipo Periodo <input type="text" name="tipo_periodo" value="Semestre"
-                                        required /></label>
-                                <label>Calif. Mínima Aprob. <input type="number" step="0.01"
-                                        name="calificacion_minima_aprobatoria" value="8.00" /></label>
-                                <label>% Asistencia Mínimo <input type="number" step="0.01"
-                                        name="porcentaje_asistencia_minimo" value="80.00" /></label>
-                            </div>
-                            <button type="submit">Guardar Plan de Estudio</button>
-                        </form>
-                    </section>
+        <section-admin>
+            <h2>Crear Plan de Estudio</h2>
+            <form id="form-crear-plan">
+                <div class="grid">
+                    <label>RVOE Cargado <select id="select-rvoe-id" name="rvoe_id_select">
+                            <option value="">Cargar RVOE primero...</option>
+                        </select></label>
+                    <label>O RVOE ID Manual <input type="number" name="rvoe_id" placeholder="1" /></label>
+                    <label>Clave Plan <input type="text" name="clave_plan" placeholder="PLAN-MBA-26" required /></label>
+                    <label>Nombre Plan <input type="text" name="nombre_plan" placeholder="Plan Semestral 2026"
+                            required /></label>
+                    <label>Total Créditos <input type="number" step="0.01" name="total_creditos_requeridos" value="80"
+                            required /></label>
+                    <label>Total Periodos <input type="number" name="total_periodos" value="4" required /></label>
+                    <label>Tipo Periodo <input type="text" name="tipo_periodo" value="Semestre" required /></label>
+                    <label>Calif. Mínima Aprob. <input type="number" step="0.01" name="calificacion_minima_aprobatoria"
+                            value="8.00" /></label>
+                    <label>% Asistencia Mínimo <input type="number" step="0.01" name="porcentaje_asistencia_minimo"
+                            value="80.00" /></label>
+                </div>
+                <button type="submit">Guardar Plan de Estudio</button>
+            </form>
+        </section-admin>
 
-                    <section>
-                        <h2>Crear Materia</h2>
-                        <form id="form-crear-materia">
-                            <div class="grid">
-                                <label>Plan ID <input type="number" name="plan_id" value="1" required /></label>
-                                <label>Clave Materia SEP <input type="text" name="clave_materia_sep"
-                                        placeholder="FIN-101" required /></label>
-                                <label>Nombre Materia <input type="text" name="nombre_materia"
-                                        placeholder="Finanzas Corporativas" required /></label>
-                                <label>Número Periodo <input type="number" name="numero_periodo" value="1"
-                                        required /></label>
-                                <label>Créditos <input type="number" step="0.01" name="creditos" value="8"
-                                        required /></label>
-                                <label>Horas Docente <input type="number" name="horas_docente" value="48" /></label>
-                                <label>Horas Independientes <input type="number" name="horas_independientes"
-                                        value="80" /></label>
-                                <label>Materia Seriación ID <input type="number" name="materia_seriacion_id" /></label>
-                            </div>
-                            <label class="inline"><input type="checkbox" name="es_optativa" /> Materia optativa</label>
-                            <button type="submit">Guardar Materia</button>
-                        </form>
-                    </section>
+        <section-admin>
+            <h2>Crear Materia</h2>
+            <form id="form-crear-materia">
+                <div class="grid">
+                    <label>Plan ID <input type="number" name="plan_id" value="1" required /></label>
+                    <label>Clave Materia SEP <input type="text" name="clave_materia_sep" placeholder="FIN-101"
+                            required /></label>
+                    <label>Nombre Materia <input type="text" name="nombre_materia" placeholder="Finanzas Corporativas"
+                            required /></label>
+                    <label>Número Periodo <input type="number" name="numero_periodo" value="1" required /></label>
+                    <label>Créditos <input type="number" step="0.01" name="creditos" value="8" required /></label>
+                    <label>Horas Docente <input type="number" name="horas_docente" value="48" /></label>
+                    <label>Horas Independientes <input type="number" name="horas_independientes" value="80" /></label>
+                    <label>Materia Seriación ID <input type="number" name="materia_seriacion_id" /></label>
+                </div>
+                <label class="inline"><input type="checkbox" name="es_optativa" /> Materia optativa</label>
+                <button type="submit">Guardar Materia</button>
+            </form>
+        </section-admin>
+        </div>
+
+        <!-- 2. ADMISIONES / HUBSPOT -->
+        <div id="tab-admisiones" class="tab-panel">
+            <section-admin>
+                <h2>Sincronizar Lead / Inscripción (HubSpot ↔ PostgreSQL)</h2>
+                <form id="form-inscripcion">
+                    <div class="grid">
+                        <label>Plan de Estudio (RVOE) <select id="select-plan-id" name="plan_id">
+                                <option value="">Cargar RVOE primero...</option>
+                            </select></label>
+                        <label>Ciclo Ingreso ID <input type="number" name="ciclo_ingreso_id" value="1"
+                                required /></label>
+                        <label>HubSpot Contact ID <input type="text" name="hubspot_contact_id" required /></label>
+                        <label>HubSpot Owner ID <input type="text" name="hubspot_owner_id" /></label>
+                        <label>HubSpot Deal ID <input type="text" name="hubspot_deal_id" /></label>
+                        <label>Pipeline Stage <input type="text" name="hubspot_pipeline_stage" /></label>
+                        <label>Nombre <input type="text" name="nombre" required /></label>
+                        <label>Apellido Paterno <input type="text" name="apellido_paterno" required /></label>
+                        <label>Apellido Materno <input type="text" name="apellido_materno" /></label>
+                        <label>Correo Personal <input type="email" name="email_personal" required /></label>
+                        <label>Teléfono Móvil <input type="text" name="telefono_movil" /></label>
+                        <label>CURP <input type="text" name="curp" maxlength="18" /></label>
+                        <label>Matrícula <input type="text" name="matricula" required /></label>
+                        <label>Generación <input type="text" name="generacion" placeholder="Gen 2026-1" /></label>
+                        <label>Estatus <select name="estatus">
+                                <option value="prospecto">prospecto</option>
+                                <option value="admitido">admitido</option>
+                                <option value="activo">activo</option>
+                                <option value="baja_temporal">baja_temporal</option>
+                                <option value="baja_definitiva">baja_definitiva</option>
+                                <option value="egresado">egresado</option>
+                                <option value="titulado">titulado</option>
+                            </select></label>
+                        <label>Código Referido Manual <input type="text" name="codigo_referido"
+                                placeholder="Opcional si ya viene en URL" /></label>
+                    </div>
+                    <button type="submit">Sincronizar Lead / Inscripción</button>
+                </form>
+            </section-admin>
+
+            <section-admin>
+                <h2>Bitácora de Sincronización HubSpot</h2>
+                <div class="row-actions">
+                    <label>Límite <input type="number" id="hs-logs-limit" value="50" min="1" max="200"
+                            style="width: 90px;" /></label>
+                    <button type="button" id="btn-ver-logs-hs" class="secondary">Consultar Logs HubSpot</button>
+                </div>
+            </section-admin>
+        </div>
+
+        <!-- 3. EXPEDIENTE SEP -->
+        <div id="tab-expediente" class="tab-panel">
+            <section-admin>
+                <h2>Inicializar Expediente Documental SEP</h2>
+                <form id="form-init-expediente">
+                    <div class="grid">
+                        <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                    </div>
+                    <button type="submit">Inicializar Documentos SEP</button>
+                </form>
+            </section-admin>
+
+            <section-admin>
+                <h2>Actualizar / Validar Documento de Expediente</h2>
+                <form id="form-update-documento">
+                    <div class="grid">
+                        <label>Expediente ID (UUID) <input type="text" name="expediente_id" required /></label>
+                        <label>Estatus <select name="estatus">
+                                <option value="pendiente">pendiente</option>
+                                <option value="en_revision">en_revision</option>
+                                <option value="validado">validado</option>
+                                <option value="rechazado">rechazado</option>
+                                <option value="no_aplica">no_aplica</option>
+                            </select></label>
+                        <label>URL / Ruta Archivo Digital <input type="text" name="archivo_digital_url" /></label>
+                        <label>Validado Por <input type="text" name="validado_por" /></label>
+                        <label>Comentarios Rechazo <input type="text" name="comentarios_rechazo" /></label>
+                    </div>
+                    <label class="inline"><input type="checkbox" name="cotejado_fisicamente" /> Cotejado
+                        físicamente</label>
+                    <button type="submit">Actualizar Documento</button>
+                </form>
+            </section-admin>
+        </div>
+
+        <!-- 4. FINANZAS Y PAGOS -->
+        <div id="tab-finanzas" class="tab-panel">
+            <section-admin>
+                <h2>Generar Cargos del Periodo</h2>
+                <form id="form-generar-cargos">
+                    <div class="grid">
+                        <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                        <label>Ciclo ID <input type="number" name="ciclo_id" value="1" required /></label>
+                        <label>Monto Inscripción <input type="number" step="0.01" name="monto_inscripcion"
+                                value="0" /></label>
+                        <label>Colegiatura Mensual <input type="number" step="0.01" name="monto_colegiatura_mensual"
+                                required /></label>
+                        <label>Número Mensualidades <input type="number" name="num_mensualidades" value="6"
+                                required /></label>
+                        <label>Fecha Base <input type="date" name="fecha_base" /></label>
+                    </div>
+                    <button type="submit">Generar Cargos</button>
+                </form>
+            </section-admin>
+
+            <section-admin>
+                <h2>Consultar Cargos de un Alumno</h2>
+                <div class="row-actions">
+                    <input type="text" id="consulta-cargos-inscripcion-id" placeholder="Inscripción ID (UUID)"
+                        style="min-width: 280px;" />
+                    <button type="button" id="btn-ver-cargos" class="secondary">Consultar Cargos</button>
+                </div>
+            </section-admin>
+
+            <section-admin>
+                <h2>Registrar Pago y Evaluar Comisión</h2>
+                <form id="form-registrar-pago">
+                    <div class="grid">
+                        <label>Cargo ID (UUID) <input type="text" name="cargo_id" required /></label>
+                        <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                        <label>Referencia Externa <input type="text" name="referencia_transaccion_externa"
+                                required /></label>
+                        <label>Monto <input type="number" step="0.01" name="monto" required /></label>
+                        <label>Moneda <input type="text" name="moneda" value="MXN" maxlength="3" /></label>
+                        <label>Método Pago <select name="metodo">
+                                <option value="transferencia_spei">transferencia_spei</option>
+                                <option value="tarjeta_credito">tarjeta_credito</option>
+                                <option value="tarjeta_debito">tarjeta_debito</option>
+                                <option value="efectivo">efectivo</option>
+                                <option value="pasarela_online">pasarela_online</option>
+                                <option value="domiciliacion">domiciliacion</option>
+                            </select></label>
+                        <label>UUID CFDI <input type="text" name="uuid_cfdi" /></label>
+                    </div>
+                    <label class="inline"><input type="checkbox" name="requiere_factura" /> Requiere
+                        factura</label>
+                    <button type="submit">Registrar Pago</button>
+                </form>
+            </section-admin>
+        </div>
+
+        <!-- 5. ALIANZAS Y COMISIONES -->
+        <div id="tab-alianzas" class="tab-panel">
+            <section-admin>
+                <h2>Aliados Comerciales</h2>
+                <div class="row-actions" style="margin-bottom: 0.75rem;">
+                    <button type="button" id="btn-listar-aliados" class="secondary">Listar Aliados</button>
+                </div>
+                <form id="form-crear-aliado">
+                    <div class="grid">
+                        <label>Nombre Aliado <input type="text" name="nombre_aliado" required /></label>
+                        <label>Código Referido <input type="text" name="codigo_referido" required /></label>
+                        <label>Email Contacto <input type="email" name="email_contacto" /></label>
+                        <label>Tipo Comisión <select name="tipo_comision">
+                                <option value="porcentaje">porcentaje</option>
+                                <option value="monto_fijo">monto_fijo</option>
+                            </select></label>
+                        <label>Valor Comisión <input type="number" step="0.01" name="valor_comision" required /></label>
+                        <label>Base Cálculo <select name="base_calculo">
+                                <option value="monto_neto">monto_neto</option>
+                                <option value="monto_bruto">monto_bruto</option>
+                            </select></label>
+                        <label>Días Garantía <input type="number" name="dias_garantia" value="15" /></label>
+                    </div>
+                    <button type="submit">Crear Aliado</button>
+                </form>
+            </section-admin>
+
+            <section-admin>
+                <h2>Comisiones: Consulta, Aprobación y Liquidación</h2>
+                <div class="grid">
+                    <label>Filtrar Aliado ID (UUID) <input type="text" id="filtro-comision-aliado" /></label>
+                    <label>Filtrar Estatus <select id="filtro-comision-estatus">
+                            <option value="">Todos</option>
+                            <option value="pendiente_validacion">pendiente_validacion</option>
+                            <option value="en_garantia">en_garantia</option>
+                            <option value="aprobada">aprobada</option>
+                            <option value="pagada">pagada</option>
+                            <option value="anulada">anulada</option>
+                        </select></label>
+                    <label>Fecha Corte Garantía <input type="date" id="fecha-corte-comisiones" /></label>
+                </div>
+                <div class="row-actions" style="margin-bottom: 1rem;">
+                    <button type="button" id="btn-listar-comisiones">Listar Comisiones</button>
+                    <button type="button" id="btn-aprobar-comisiones" class="secondary">Aprobar Comisiones
+                        Elegibles</button>
                 </div>
 
-                <!-- 2. ADMISIONES / HUBSPOT -->
-                <div id="tab-admisiones" class="tab-panel">
-                    <section>
-                        <h2>Sincronizar Lead / Inscripción (HubSpot ↔ PostgreSQL)</h2>
-                        <form id="form-inscripcion">
-                            <div class="grid">
-                                <label>Plan de Estudio (RVOE) <select id="select-plan-id" name="plan_id">
-                                        <option value="">Cargar RVOE primero...</option>
-                                    </select></label>
-                                <label>Ciclo Ingreso ID <input type="number" name="ciclo_ingreso_id" value="1"
-                                        required /></label>
-                                <label>HubSpot Contact ID <input type="text" name="hubspot_contact_id"
-                                        required /></label>
-                                <label>HubSpot Owner ID <input type="text" name="hubspot_owner_id" /></label>
-                                <label>HubSpot Deal ID <input type="text" name="hubspot_deal_id" /></label>
-                                <label>Pipeline Stage <input type="text" name="hubspot_pipeline_stage" /></label>
-                                <label>Nombre <input type="text" name="nombre" required /></label>
-                                <label>Apellido Paterno <input type="text" name="apellido_paterno" required /></label>
-                                <label>Apellido Materno <input type="text" name="apellido_materno" /></label>
-                                <label>Correo Personal <input type="email" name="email_personal" required /></label>
-                                <label>Teléfono Móvil <input type="text" name="telefono_movil" /></label>
-                                <label>CURP <input type="text" name="curp" maxlength="18" /></label>
-                                <label>Matrícula <input type="text" name="matricula" required /></label>
-                                <label>Generación <input type="text" name="generacion"
-                                        placeholder="Gen 2026-1" /></label>
-                                <label>Estatus <select name="estatus">
-                                        <option value="prospecto">prospecto</option>
-                                        <option value="admitido">admitido</option>
-                                        <option value="activo">activo</option>
-                                        <option value="baja_temporal">baja_temporal</option>
-                                        <option value="baja_definitiva">baja_definitiva</option>
-                                        <option value="egresado">egresado</option>
-                                        <option value="titulado">titulado</option>
-                                    </select></label>
-                                <label>Código Referido Manual <input type="text" name="codigo_referido"
-                                        placeholder="Opcional si ya viene en URL" /></label>
-                            </div>
-                            <button type="submit">Sincronizar Lead / Inscripción</button>
-                        </form>
-                    </section>
+                <form id="form-liquidar-comisiones">
+                    <div class="grid">
+                        <label>Aliado ID (UUID) <input type="text" name="aliado_id" required /></label>
+                        <label>Referencia Liquidación <input type="text" name="referencia_liquidacion"
+                                required /></label>
+                        <label>Fecha Liquidación <input type="date" name="fecha_liquidacion" /></label>
+                    </div>
+                    <button type="submit">Liquidar Comisiones Aprobadas</button>
+                </form>
+            </section-admin>
 
-                    <section>
-                        <h2>Bitácora de Sincronización HubSpot</h2>
-                        <div class="row-actions">
-                            <label>Límite <input type="number" id="hs-logs-limit" value="50" min="1" max="200"
-                                    style="width: 90px;" /></label>
-                            <button type="button" id="btn-ver-logs-hs" class="secondary">Consultar Logs HubSpot</button>
-                        </div>
-                    </section>
+            <section-admin>
+                <h2>Referidos por Aliado</h2>
+                <div class="grid">
+                    <label>Aliado ID (UUID) <input type="text" id="ref-aliado-id"
+                            placeholder="UUID del aliado" /></label>
+                    <label>Estatus Inscripción
+                        <select id="ref-estatus-inscripcion">
+                            <option value="">Todos</option>
+                            <option value="prospecto">prospecto</option>
+                            <option value="admitido">admitido</option>
+                            <option value="activo">activo</option>
+                            <option value="baja_temporal">baja_temporal</option>
+                            <option value="baja_definitiva">baja_definitiva</option>
+                            <option value="egresado">egresado</option>
+                            <option value="titulado">titulado</option>
+                        </select>
+                    </label>
+                    <label>Estatus Comisión
+                        <select id="ref-estatus-comision">
+                            <option value="">Todos</option>
+                            <option value="pendiente_validacion">pendiente_validacion</option>
+                            <option value="en_garantia">en_garantia</option>
+                            <option value="aprobada">aprobada</option>
+                            <option value="pagada">pagada</option>
+                            <option value="anulada">anulada</option>
+                        </select>
+                    </label>
                 </div>
-
-                <!-- 3. EXPEDIENTE SEP -->
-                <div id="tab-expediente" class="tab-panel">
-                    <section>
-                        <h2>Inicializar Expediente Documental SEP</h2>
-                        <form id="form-init-expediente">
-                            <div class="grid">
-                                <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                        required /></label>
-                            </div>
-                            <button type="submit">Inicializar Documentos SEP</button>
-                        </form>
-                    </section>
-
-                    <section>
-                        <h2>Actualizar / Validar Documento de Expediente</h2>
-                        <form id="form-update-documento">
-                            <div class="grid">
-                                <label>Expediente ID (UUID) <input type="text" name="expediente_id" required /></label>
-                                <label>Estatus <select name="estatus">
-                                        <option value="pendiente">pendiente</option>
-                                        <option value="en_revision">en_revision</option>
-                                        <option value="validado">validado</option>
-                                        <option value="rechazado">rechazado</option>
-                                        <option value="no_aplica">no_aplica</option>
-                                    </select></label>
-                                <label>URL / Ruta Archivo Digital <input type="text"
-                                        name="archivo_digital_url" /></label>
-                                <label>Validado Por <input type="text" name="validado_por" /></label>
-                                <label>Comentarios Rechazo <input type="text" name="comentarios_rechazo" /></label>
-                            </div>
-                            <label class="inline"><input type="checkbox" name="cotejado_fisicamente" /> Cotejado
-                                físicamente</label>
-                            <button type="submit">Actualizar Documento</button>
-                        </form>
-                    </section>
+                <div class="row-actions">
+                    <button type="button" id="btn-consultar-referidos-aliado">Consultar Referidos del
+                        Aliado</button>
                 </div>
+            </section-admin>
+        </div>
 
-                <!-- 4. FINANZAS Y PAGOS -->
-                <div id="tab-finanzas" class="tab-panel">
-                    <section>
-                        <h2>Generar Cargos del Periodo</h2>
-                        <form id="form-generar-cargos">
-                            <div class="grid">
-                                <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                        required /></label>
-                                <label>Ciclo ID <input type="number" name="ciclo_id" value="1" required /></label>
-                                <label>Monto Inscripción <input type="number" step="0.01" name="monto_inscripcion"
-                                        value="0" /></label>
-                                <label>Colegiatura Mensual <input type="number" step="0.01"
-                                        name="monto_colegiatura_mensual" required /></label>
-                                <label>Número Mensualidades <input type="number" name="num_mensualidades" value="6"
-                                        required /></label>
-                                <label>Fecha Base <input type="date" name="fecha_base" /></label>
-                            </div>
-                            <button type="submit">Generar Cargos</button>
-                        </form>
-                    </section>
-
-                    <section>
-                        <h2>Consultar Cargos de un Alumno</h2>
-                        <div class="row-actions">
-                            <input type="text" id="consulta-cargos-inscripcion-id" placeholder="Inscripción ID (UUID)"
-                                style="min-width: 280px;" />
-                            <button type="button" id="btn-ver-cargos" class="secondary">Consultar Cargos</button>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2>Registrar Pago y Evaluar Comisión</h2>
-                        <form id="form-registrar-pago">
-                            <div class="grid">
-                                <label>Cargo ID (UUID) <input type="text" name="cargo_id" required /></label>
-                                <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                        required /></label>
-                                <label>Referencia Externa <input type="text" name="referencia_transaccion_externa"
-                                        required /></label>
-                                <label>Monto <input type="number" step="0.01" name="monto" required /></label>
-                                <label>Moneda <input type="text" name="moneda" value="MXN" maxlength="3" /></label>
-                                <label>Método Pago <select name="metodo">
-                                        <option value="transferencia_spei">transferencia_spei</option>
-                                        <option value="tarjeta_credito">tarjeta_credito</option>
-                                        <option value="tarjeta_debito">tarjeta_debito</option>
-                                        <option value="efectivo">efectivo</option>
-                                        <option value="pasarela_online">pasarela_online</option>
-                                        <option value="domiciliacion">domiciliacion</option>
-                                    </select></label>
-                                <label>UUID CFDI <input type="text" name="uuid_cfdi" /></label>
-                            </div>
-                            <label class="inline"><input type="checkbox" name="requiere_factura" /> Requiere
-                                factura</label>
-                            <button type="submit">Registrar Pago</button>
-                        </form>
-                    </section>
+        <!-- 6. CLASES, DOCENTES, CALIFICACIONES, KÁRDEX Y VOTACIONES -->
+        <div id="tab-clases" class="tab-panel">
+            <section-admin>
+                <h2>Docentes y Grupos de Clase</h2>
+                <div class="row-actions" style="margin-bottom: 0.75rem;">
+                    <button type="button" id="btn-listar-docentes">Listar Docentes</button>
+                    <button type="button" id="btn-listar-grupos" class="secondary">Listar Grupos</button>
                 </div>
+                <form id="form-crear-grupo">
+                    <div class="grid">
+                        <label>Ciclo ID <input type="number" name="ciclo_id" value="1" required /></label>
+                        <label>Materia ID <input type="number" name="materia_id" value="1" required /></label>
+                        <label>Docente ID (UUID) <input type="text" name="docente_id" required /></label>
+                        <label>Clave Grupo <input type="text" name="clave_grupo" placeholder="MBA-101"
+                                required /></label>
+                        <label>Horario <input type="text" name="horario_descripcion"
+                                placeholder="Sábados 09:00-13:00" /></label>
+                        <label>Aula / Enlace <input type="text" name="aula_o_enlace"
+                                placeholder="Aula 201 / Meet" /></label>
+                        <label>Cupo Máximo <input type="number" name="cupo_maximo" value="30" /></label>
+                        <label>Horas Asignadas <input type="number" step="0.5" name="horas_asignadas"
+                                value="0" /></label>
+                    </div>
+                    <button type="submit">Crear Grupo y Asignar Titular</button>
+                </form>
+            </section-admin>
 
-                <!-- 5. ALIANZAS Y COMISIONES -->
-                <div id="tab-alianzas" class="tab-panel">
-                    <section>
-                        <h2>Aliados Comerciales</h2>
-                        <div class="row-actions" style="margin-bottom: 0.75rem;">
-                            <button type="button" id="btn-listar-aliados" class="secondary">Listar Aliados</button>
-                        </div>
-                        <form id="form-crear-aliado">
-                            <div class="grid">
-                                <label>Nombre Aliado <input type="text" name="nombre_aliado" required /></label>
-                                <label>Código Referido <input type="text" name="codigo_referido" required /></label>
-                                <label>Email Contacto <input type="email" name="email_contacto" /></label>
-                                <label>Tipo Comisión <select name="tipo_comision">
-                                        <option value="porcentaje">porcentaje</option>
-                                        <option value="monto_fijo">monto_fijo</option>
-                                    </select></label>
-                                <label>Valor Comisión <input type="number" step="0.01" name="valor_comision"
-                                        required /></label>
-                                <label>Base Cálculo <select name="base_calculo">
-                                        <option value="monto_neto">monto_neto</option>
-                                        <option value="monto_bruto">monto_bruto</option>
-                                    </select></label>
-                                <label>Días Garantía <input type="number" name="dias_garantia" value="15" /></label>
-                            </div>
-                            <button type="submit">Crear Aliado</button>
-                        </form>
-                    </section>
-
-                    <section>
-                        <h2>Comisiones: Consulta, Aprobación y Liquidación</h2>
+            <section-admin>
+                <h2>Asignar Docente e Inscribir Alumno a Grupo</h2>
+                <div class="grid">
+                    <form id="form-asignar-docente">
                         <div class="grid">
-                            <label>Filtrar Aliado ID (UUID) <input type="text" id="filtro-comision-aliado" /></label>
-                            <label>Filtrar Estatus <select id="filtro-comision-estatus">
-                                    <option value="">Todos</option>
-                                    <option value="pendiente_validacion">pendiente_validacion</option>
-                                    <option value="en_garantia">en_garantia</option>
-                                    <option value="aprobada">aprobada</option>
-                                    <option value="pagada">pagada</option>
-                                    <option value="anulada">anulada</option>
+                            <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                            <label>Docente ID (UUID) <input type="text" name="docente_id" required /></label>
+                            <label>Rol <select name="rol">
+                                    <option value="suplente">suplente</option>
+                                    <option value="cotitular">cotitular</option>
+                                    <option value="titular">titular</option>
+                                    <option value="invitado">invitado</option>
                                 </select></label>
-                            <label>Fecha Corte Garantía <input type="date" id="fecha-corte-comisiones" /></label>
+                            <label>Horas <input type="number" step="0.5" name="horas_asignadas" value="0" /></label>
+                            <label>Notas <input type="text" name="notas" /></label>
                         </div>
-                        <div class="row-actions" style="margin-bottom: 1rem;">
-                            <button type="button" id="btn-listar-comisiones">Listar Comisiones</button>
-                            <button type="button" id="btn-aprobar-comisiones" class="secondary">Aprobar Comisiones
-                                Elegibles</button>
-                        </div>
+                        <button type="submit">Asignar Docente</button>
+                    </form>
 
-                        <form id="form-liquidar-comisiones">
-                            <div class="grid">
-                                <label>Aliado ID (UUID) <input type="text" name="aliado_id" required /></label>
-                                <label>Referencia Liquidación <input type="text" name="referencia_liquidacion"
-                                        required /></label>
-                                <label>Fecha Liquidación <input type="date" name="fecha_liquidacion" /></label>
-                            </div>
-                            <button type="submit">Liquidar Comisiones Aprobadas</button>
-                        </form>
-                    </section>
-
-                    <section>
-                        <h2>Referidos por Aliado</h2>
+                    <form id="form-inscribir-alumno-grupo">
                         <div class="grid">
-                            <label>Aliado ID (UUID) <input type="text" id="ref-aliado-id"
-                                    placeholder="UUID del aliado" /></label>
-                            <label>Estatus Inscripción
-                                <select id="ref-estatus-inscripcion">
-                                    <option value="">Todos</option>
-                                    <option value="prospecto">prospecto</option>
-                                    <option value="admitido">admitido</option>
-                                    <option value="activo">activo</option>
-                                    <option value="baja_temporal">baja_temporal</option>
-                                    <option value="baja_definitiva">baja_definitiva</option>
-                                    <option value="egresado">egresado</option>
-                                    <option value="titulado">titulado</option>
-                                </select>
-                            </label>
-                            <label>Estatus Comisión
-                                <select id="ref-estatus-comision">
-                                    <option value="">Todos</option>
-                                    <option value="pendiente_validacion">pendiente_validacion</option>
-                                    <option value="en_garantia">en_garantia</option>
-                                    <option value="aprobada">aprobada</option>
-                                    <option value="pagada">pagada</option>
-                                    <option value="anulada">anulada</option>
-                                </select>
-                            </label>
+                            <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                            <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
                         </div>
-                        <div class="row-actions">
-                            <button type="button" id="btn-consultar-referidos-aliado">Consultar Referidos del
-                                Aliado</button>
-                        </div>
-                    </section>
+                        <button type="submit" class="secondary">Inscribir Alumno al Grupo</button>
+                    </form>
                 </div>
+            </section-admin>
 
-                <!-- 6. CLASES, DOCENTES, CALIFICACIONES, KÁRDEX Y VOTACIONES -->
-                <div id="tab-clases" class="tab-panel">
-                    <section>
-                        <h2>Docentes y Grupos de Clase</h2>
-                        <div class="row-actions" style="margin-bottom: 0.75rem;">
-                            <button type="button" id="btn-listar-docentes">Listar Docentes</button>
-                            <button type="button" id="btn-listar-grupos" class="secondary">Listar Grupos</button>
-                        </div>
-                        <form id="form-crear-grupo">
-                            <div class="grid">
-                                <label>Ciclo ID <input type="number" name="ciclo_id" value="1" required /></label>
-                                <label>Materia ID <input type="number" name="materia_id" value="1" required /></label>
-                                <label>Docente ID (UUID) <input type="text" name="docente_id" required /></label>
-                                <label>Clave Grupo <input type="text" name="clave_grupo" placeholder="MBA-101"
-                                        required /></label>
-                                <label>Horario <input type="text" name="horario_descripcion"
-                                        placeholder="Sábados 09:00-13:00" /></label>
-                                <label>Aula / Enlace <input type="text" name="aula_o_enlace"
-                                        placeholder="Aula 201 / Meet" /></label>
-                                <label>Cupo Máximo <input type="number" name="cupo_maximo" value="30" /></label>
-                                <label>Horas Asignadas <input type="number" step="0.5" name="horas_asignadas"
-                                        value="0" /></label>
-                            </div>
-                            <button type="submit">Crear Grupo y Asignar Titular</button>
-                        </form>
-                    </section>
-
-                    <section>
-                        <h2>Asignar Docente e Inscribir Alumno a Grupo</h2>
-                        <div class="grid">
-                            <form id="form-asignar-docente">
-                                <div class="grid">
-                                    <label>Grupo ID <input type="number" name="grupo_id" required /></label>
-                                    <label>Docente ID (UUID) <input type="text" name="docente_id" required /></label>
-                                    <label>Rol <select name="rol">
-                                            <option value="suplente">suplente</option>
-                                            <option value="cotitular">cotitular</option>
-                                            <option value="titular">titular</option>
-                                            <option value="invitado">invitado</option>
-                                        </select></label>
-                                    <label>Horas <input type="number" step="0.5" name="horas_asignadas"
-                                            value="0" /></label>
-                                    <label>Notas <input type="text" name="notas" /></label>
-                                </div>
-                                <button type="submit">Asignar Docente</button>
-                            </form>
-
-                            <form id="form-inscribir-alumno-grupo">
-                                <div class="grid">
-                                    <label>Grupo ID <input type="number" name="grupo_id" required /></label>
-                                    <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                            required /></label>
-                                </div>
-                                <button type="submit" class="secondary">Inscribir Alumno al Grupo</button>
-                            </form>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2>Calificaciones y Kárdex</h2>
-                        <form id="form-calificacion">
-                            <div class="grid">
-                                <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                        required /></label>
-                                <label>Grupo ID <input type="number" name="grupo_id" required /></label>
-                                <label>Materia ID <input type="number" name="materia_id" required /></label>
-                                <label>Calificación Final <input type="number" step="0.01" name="calificacion_final"
-                                        required /></label>
-                                <label>% Asistencia <input type="number" step="0.01" name="porcentaje_asistencia"
-                                        required /></label>
-                                <label>Tipo Acreditación <input type="text" name="tipo_acreditacion"
-                                        value="Ordinario" /></label>
-                                <label>Folio Acta SEP <input type="text" name="folio_acta_sep" /></label>
-                            </div>
-                            <button type="submit">Asentar Calificación</button>
-                        </form>
-                        <div class="row-actions" style="margin-top: 0.75rem;">
-                            <input type="text" id="kardex-inscripcion-id"
-                                placeholder="Inscripción ID (UUID) para ver kárdex" style="min-width: 280px;" />
-                            <button type="button" id="btn-ver-kardex" class="secondary">Consultar Kárdex</button>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2>Votación Estudiantil hacia el Docente</h2>
-                        <form id="form-votacion-docente">
-                            <div class="grid">
-                                <label>Grupo ID <input type="number" name="grupo_id" required /></label>
-                                <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id"
-                                        required /></label>
-                                <label>Dominio (1-5) <input type="number" step="0.1" min="1" max="5"
-                                        name="puntaje_dominio" value="5" required /></label>
-                                <label>Didáctica (1-5) <input type="number" step="0.1" min="1" max="5"
-                                        name="puntaje_didactica" value="5" required /></label>
-                                <label>Puntualidad (1-5) <input type="number" step="0.1" min="1" max="5"
-                                        name="puntaje_puntualidad" value="5" required /></label>
-                                <label>Retroalimentación (1-5) <input type="number" step="0.1" min="1" max="5"
-                                        name="puntaje_retroalimentacion" value="5" required /></label>
-                                <label>NPS (0-10) <input type="number" min="0" max="10" name="nps_recomendacion"
-                                        value="10" /></label>
-                                <label>Comentario <input type="text" name="comentario" /></label>
-                            </div>
-                            <label class="inline"><input type="checkbox" name="anonimo" checked /> Voto anónimo en
-                                reportes</label>
-                            <div class="row-actions">
-                                <button type="submit">Enviar Voto</button>
-                                <button type="button" id="btn-resumen-votaciones" class="secondary">Ver Resumen
-                                    Docentes</button>
-                            </div>
-                        </form>
-                    </section>
+            <section-admin>
+                <h2>Calificaciones y Kárdex</h2>
+                <form id="form-calificacion">
+                    <div class="grid">
+                        <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                        <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                        <label>Materia ID <input type="number" name="materia_id" required /></label>
+                        <label>Calificación Final <input type="number" step="0.01" name="calificacion_final"
+                                required /></label>
+                        <label>% Asistencia <input type="number" step="0.01" name="porcentaje_asistencia"
+                                required /></label>
+                        <label>Tipo Acreditación <input type="text" name="tipo_acreditacion"
+                                value="Ordinario" /></label>
+                        <label>Folio Acta SEP <input type="text" name="folio_acta_sep" /></label>
+                    </div>
+                    <button type="submit">Asentar Calificación</button>
+                </form>
+                <div class="row-actions" style="margin-top: 0.75rem;">
+                    <input type="text" id="kardex-inscripcion-id" placeholder="Inscripción ID (UUID) para ver kárdex"
+                        style="min-width: 280px;" />
+                    <button type="button" id="btn-ver-kardex" class="secondary">Consultar Kárdex</button>
                 </div>
+            </section-admin>
 
-                <section>
-                    <h2>Consola de Respuesta API</h2>
-                    <pre id="salida">Listo para operar.</pre>
-                </section>
+            <section-admin>
+                <h2>Votación Estudiantil hacia el Docente</h2>
+                <form id="form-votacion-docente">
+                    <div class="grid">
+                        <label>Grupo ID <input type="number" name="grupo_id" required /></label>
+                        <label>Inscripción ID (UUID) <input type="text" name="inscripcion_id" required /></label>
+                        <label>Dominio (1-5) <input type="number" step="0.1" min="1" max="5" name="puntaje_dominio"
+                                value="5" required /></label>
+                        <label>Didáctica (1-5) <input type="number" step="0.1" min="1" max="5" name="puntaje_didactica"
+                                value="5" required /></label>
+                        <label>Puntualidad (1-5) <input type="number" step="0.1" min="1" max="5"
+                                name="puntaje_puntualidad" value="5" required /></label>
+                        <label>Retroalimentación (1-5) <input type="number" step="0.1" min="1" max="5"
+                                name="puntaje_retroalimentacion" value="5" required /></label>
+                        <label>NPS (0-10) <input type="number" min="0" max="10" name="nps_recomendacion"
+                                value="10" /></label>
+                        <label>Comentario <input type="text" name="comentario" /></label>
+                    </div>
+                    <label class="inline"><input type="checkbox" name="anonimo" checked /> Voto anónimo en
+                        reportes</label>
+                    <div class="row-actions">
+                        <button type="submit">Enviar Voto</button>
+                        <button type="button" id="btn-resumen-votaciones" class="secondary">Ver Resumen
+                            Docentes</button>
+                    </div>
+                </form>
+            </section-admin>
+        </div>
 
-                <!-- Botón Scroll to Top sin JS -->
-                <a target="_self" href="#top" class="btn btn-danger btn-lg rounded-circle" id="btn-back-to-top"
-                    title="Volver arriba">
-                    ↑
-                </a>
+        <section-admin>
+            <h2>Consola de Respuesta API</h2>
+            <pre id="salida">Listo para operar.</pre>
+        </section-admin>
 
-        </section>
+        <!-- Botón Scroll to Top sin JS -->
+        <a target="_self" href="#top" class="btn btn-danger btn-lg rounded-circle" id="btn-back-to-top"
+            title="Volver arriba">
+            ↑
+        </a>
+
+        </section-admin>
 
         <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
         <!-- <section class="contact-us bg-dark" id="contact"> -->
@@ -1131,7 +1106,8 @@
                     <div class="col-lg-6 col-md-6 my-auto">
                         <p class="text-white mb-0 opacity-8">
                             <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
-                                <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
+                                <script>document.write(new Date().getFullYear())</script> Boardroom Business
+                                School ©.
                             </a>Todos los derechos
                             reservados. Boardroom Leadership Group ©.
                         </p>
