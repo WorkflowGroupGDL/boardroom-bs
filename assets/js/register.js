@@ -1,4 +1,7 @@
-const API_BASE_URL = 'https://boardroom-bs-api.onrender.com';
+const REGISTRO_API_URL =
+  typeof API_BASE_URL === 'string' && API_BASE_URL
+    ? API_BASE_URL
+    : 'https://boardroom-bs-api.onrender.com';
 
 async function cargarCatalogosRegistro() {
   const planSelect = document.getElementById('inputPlanEstudio');
@@ -6,7 +9,7 @@ async function cargarCatalogosRegistro() {
   if (!planSelect || !cicloSelect) return;
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/catalogos-registro`);
+    const res = await fetch(`${REGISTRO_API_URL}/api/catalogos-registro`);
     const data = await res.json();
 
     if (!res.ok || !data.ok) {
@@ -100,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const url = `${API_BASE_URL}/api/registro-alumno-db`;
+      const url = `${REGISTRO_API_URL}/api/registro-alumno-db`;
 
       const res = await fetch(url, {
         method: 'POST',
