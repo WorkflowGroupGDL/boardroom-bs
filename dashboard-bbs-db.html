@@ -593,6 +593,58 @@
         </section>
         <script src="auth-check.js"></script>
         <script type="module" src="./main.js"></script>
+        <script>
+            const ESTADOS = {
+                ACTIVO: 'Activo',
+                INACTIVO: 'Inactivo',
+                ESPERA: 'Espera'
+            };
+
+            function actualizarEstatus(estado) {
+                const el = document.getElementById('user-status');
+                const clases = {
+                    Activo: 'bg-success',
+                    Inactivo: 'bg-danger',
+                    Espera: 'bg-warning text-dark'
+                };
+                const finalEstado = clases[estado] ? estado : ESTADOS.ACTIVO;
+                if (el) {
+                    el.textContent = finalEstado;
+                    el.className = `badge ${clases[finalEstado]}`;
+                }
+                return finalEstado;
+            }
+
+            document.addEventListener('DOMContentLoaded', async () => {
+                if (typeof requireAuth !== 'function') return;
+                const user = await requireAuth();
+                if (!user) return;
+
+                const fullName = `${user.firstname || ''} ${user.lastname || ''}`.trim() || user.email;
+                const campos = {
+                    'user-info': `Sesión activa: ${fullName}`,
+                    'user-name': fullName,
+                    'user-email': user.email || 'N/A',
+                    'user-phone': user.phone || 'No registrado',
+                    'user-matricula': user.matricula_escolar || 'Sin Matrícula',
+                    'user-job': user.jobtitle || 'Puesto no registrado',
+                    'user-company': user.empresa || 'Empresa no registrada',
+                    'user-program': user.field_of_study || 'Sin campo de estudio asignado'
+                };
+
+                for (const [id, valor] of Object.entries(campos)) {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = valor;
+                }
+
+                const estadoActual = actualizarEstatus(user.military_status || ESTADOS.ACTIVO);
+                if (estadoActual === ESTADOS.INACTIVO) {
+                    console.warn('Usuario bloqueado o dado de baja.');
+                } else if (estadoActual === ESTADOS.ESPERA) {
+                    console.warn('Usuario pendiente de aprobación.');
+                }
+            });
+        </script>
 
     </body>
 
