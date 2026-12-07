@@ -587,16 +587,18 @@
         errorMsg.innerText = '';
 
         try {
+          // Ejemplo dentro del submit de tu formulario de login
+          // Dentro del submit de tu formulario de login
           const res = await fetch(`${API_BASE_URL}/api/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ email, password }),
           });
+
           const data = await res.json();
 
-          if (data.success) {
+          if (res.ok && data.success && data.token) {
             setToken(data.token);
-            localStorage.setItem('user', JSON.stringify(data.user));
             window.location.href = 'dashboard.html';
           } else {
             errorMsg.innerText = data.message;
