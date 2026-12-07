@@ -41,16 +41,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const res = await fetch('/api/registro-alumno-db', {
+      // Si tu frontend está en otro dominio distinto al backend en Render, pon la URL completa:
+      // const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
+      const url = '/api/registro-alumno-db';
+
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`El servidor respondió sin JSON válido (HTTP ${res.status}): ${rawText.slice(0, 150)}`);
+        }
+      } else {
+        throw new Error(`El servidor devolvió una respuesta vacía (HTTP ${res.status}). Revisa la URL del fetch o los logs del servidor.`);
+      }
 
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'No se pudo completar el registro');
+        throw new Error(data.error || `Error HTTP ${res.status} al registrar`);
       }
 
       alert(`¡Registro listo! Tu matrícula es: ${data.matricula}`);
