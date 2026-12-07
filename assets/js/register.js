@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       // Si tu frontend está en otro dominio distinto al backend en Render, pon la URL completa:
       // const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
-      const url = '/api/registro-alumno-db';
+      const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
 
       const res = await fetch(url, {
         method: 'POST',
