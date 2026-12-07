@@ -35,14 +35,11 @@ document.addEventListener('DOMContentLoaded', () => {
       asunto: document.getElementById('inputAsunto')?.value || '',
       area_estudio: document.getElementById('inputFieldOfStudy')?.value || '',
       linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
-      // Ajusta plan_id según el catálogo de planes de tu base de datos
       plan_id: 1,
       generacion: 'Cohorte Cero'
     };
 
     try {
-      // Si tu frontend está en otro dominio distinto al backend en Render, pon la URL completa:
-      // const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
       const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
 
       const res = await fetch(url, {
@@ -61,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(`El servidor respondió sin JSON válido (HTTP ${res.status}): ${rawText.slice(0, 150)}`);
         }
       } else {
-        throw new Error(`El servidor devolvió una respuesta vacía (HTTP ${res.status}). Revisa la URL del fetch o los logs del servidor.`);
+        throw new Error(`El servidor devolvió una respuesta vacía (HTTP ${res.status}).`);
       }
 
       if (!res.ok || !data.ok) {
