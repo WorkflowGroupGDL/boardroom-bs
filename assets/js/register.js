@@ -1,117 +1,69 @@
-// functions/api/login.js
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('registroForm');
+  if (!form) return;
 
-export async function onRequestPost(context) {
-  const { request, env } = context;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-  // Encabezados CORS para permitir peticiones seguras
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Content-Type': 'application/json'
-  };
+    const errorPasswordEl = document.getElementById('errorPassword');
+    const password = document.getElementById('inputPassword')?.value || '';
+    const confirmPassword = document.getElementById('confirmPassword')?.value || '';
 
-  try {
-    const body = await request.json();
-    const email = body.email ? body.email.trim() : '';
+    if (errorPasswordEl) errorPasswordEl.textContent = '';
 
-    if (!email) {
-      return new Response(
-        JSON.stringify({ success: false, message: 'El correo electrónico es requerido.' }),
-        { status: 400, headers: corsHeaders }
-      );
-    }
-
-    // Obtener la variable de entorno desde la configuración de Cloudflare Pages
-    const token = env.HUBSPOT_TOKEN;
-
-    if (!token) {
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          message: 'Error de configuración: HUBSPOT_TOKEN no definido en Cloudflare.' 
-        }),
-        { status: 500, headers: corsHeaders }
-      );
-    }
-
-    // 1. Definimos las propiedades que queremos traer de vuelta
-    const propertiesNeeded = [
-      'firstname',
-      'lastname',
-      'email',
-      'phone',
-      'jobtitle',
-      'company',
-      'field_of_study',
-      'military_status',
-      'token',
-      'matricula_escolar'
-    ];
-    const propertiesQuery = propertiesNeeded.join(',');
-
-    // 2. CORRECCIÓN: Unimos todo en la URL real del fetch con "&properties="
-    // const hubspotUrl = `https://api.hubapi.com/crm/v3/objects/contacts/${encodeURIComponent(email)}?idProperty=email&properties=${propertiesQuery}`;
-    const hubspotUrl = `https://api.hubapi.com/crm/objects/2026-03/contacts/${encodeURIComponent(email)}?idProperty=email&properties=${propertiesQuery}`;    
-    const hubspotRes = await fetch(hubspotUrl, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+    if (password !== confirmPassword) {
+      if (errorPasswordEl) {
+        errorPasswordEl.textContent = 'Las contraseñas no coinciden.';
       }
-    });
-
-    const data = await hubspotRes.json();
-
-    if (!hubspotRes.ok) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: 'Contacto no encontrado en HubSpot o credenciales inválidas.',
-          details: data
-        }),
-        { status: hubspotRes.status, headers: corsHeaders }
-      );
+      return;
     }
 
-    // Respuesta exitosa al cliente con todas las propiedades solicitadas
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: 'Login exitoso',
-        contact: {
-          id: data.id,
-          firstname: data.properties?.firstname || '',
-          lastname: data.properties?.lastname || '',
-          email: data.properties?.email || email,
-          phone: data.properties?.phone || '',
-          jobtitle: data.properties?.jobtitle || '',
-          company: data.properties?.company || '',
-          field_of_study: data.properties?.field_of_study || '',
-          military_status: data.properties?.military_status || '',
-          token: data.properties?.token || '',
-          matricula_escolar: data.properties?.matricula_escolar || ''
-        }
-      }),
-      { status: 200, headers: corsHeaders }
-    );
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-  } catch (error) {
-    return new Response(
-      JSON.stringify({ success: false, message: `Error del servidor: ${error.message}` }),
-      { status: 500, headers: corsHeaders }
-    );
-  }
-}
+    const payload = {
+      nombre: document.getElementById('inputNombre')?.value.trim() || '',
+      apellido_paterno: document.getElementById('inputApellido')?.value.trim() || '',
+      apellido_materno: '',
+      email: document.getElementById('inputEmail')?.value.trim() || '',
+      telefono: document.getElementById('inputTelefono')?.value.trim() || '',
+      ciudad: document.getElementById('inputCity')?.value.trim() || '',
+      estado: document.getElementById('inputState')?.value.trim() || '',
+      pais: document.getElementById('inputCountry')?.value || '',
+      puesto_actual: document.getElementById('inputJobTitle')?.value.trim() || '',
+      empresa_actual: document.getElementById('inputCompany')?.value.trim() || '',
+      asunto: document.getElementById('inputAsunto')?.value || '',
+      area_estudio: document.getElementById('inputFieldOfStudy')?.value || '',
+      linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
+      // Ajusta plan_id según el catálogo de planes de tu base de datos
+      plan_id: 1,
+      generacion: 'Cohorte Cero'
+    };
 
-// Soporte para peticiones pre-flight CORS (OPTIONS)
-export async function onRequestOptions() {
-  return new Response(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    try {
+      const res = await fetch('/api/registro-alumno-db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'No se pudo completar el registro');
+      }
+
+      alert(`¡Registro listo! Tu matrícula es: ${data.matricula}`);
+      form.reset();
+    } catch (err) {
+      console.error('Error en registro:', err);
+      if (errorPasswordEl) {
+        errorPasswordEl.textContent = err.message;
+      } else {
+        alert(err.message);
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
-}
+});
