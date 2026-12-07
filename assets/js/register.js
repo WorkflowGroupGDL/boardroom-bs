@@ -1,4 +1,48 @@
+const API_BASE_URL = 'https://boardroom-bs-api.onrender.com';
+
+async function cargarCatalogosRegistro() {
+  const planSelect = document.getElementById('inputPlanEstudio');
+  const cicloSelect = document.getElementById('inputCicloEscolar');
+  if (!planSelect || !cicloSelect) return;
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/catalogos-registro`);
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Error al obtener catálogos');
+    }
+
+    planSelect.innerHTML = '<option value="" disabled selected hidden>SELECCIONA UNA OPCIÓN...*</option>';
+    (data.planes || []).forEach((plan) => {
+      const option = document.createElement('option');
+      option.value = String(plan.plan_id);
+      option.textContent = plan.clave_plan
+        ? `${plan.nombre_plan} (${plan.clave_plan})`
+        : plan.nombre_plan;
+      option.dataset.nombrePlan = plan.nombre_plan || '';
+      planSelect.appendChild(option);
+    });
+
+    cicloSelect.innerHTML = '<option value="" disabled selected hidden>SELECCIONA UNA OPCIÓN...*</option>';
+    (data.ciclos || []).forEach((ciclo) => {
+      const option = document.createElement('option');
+      option.value = String(ciclo.ciclo_id);
+      option.textContent = ciclo.nombre_ciclo || ciclo.codigo_ciclo;
+      option.dataset.codigoCiclo = ciclo.codigo_ciclo || '';
+      option.dataset.nombreCiclo = ciclo.nombre_ciclo || '';
+      cicloSelect.appendChild(option);
+    });
+  } catch (err) {
+    console.error('Error cargando catálogos:', err);
+    planSelect.innerHTML = '<option value="" disabled selected>No disponible por el momento</option>';
+    cicloSelect.innerHTML = '<option value="" disabled selected>No disponible por el momento</option>';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  cargarCatalogosRegistro();
+
   const form = document.getElementById('registroForm');
   if (!form) return;
 
@@ -18,6 +62,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const planSelect = document.getElementById('inputPlanEstudio');
+    const cicloSelect = document.getElementById('inputCicloEscolar');
+
+    const planId = Number(planSelect?.value);
+    const cicloIngresoId = Number(cicloSelect?.value);
+
+    if (!planId || !cicloIngresoId) {
+      if (errorPasswordEl) {
+        errorPasswordEl.textContent = 'Selecciona un programa y un ciclo de ingreso válidos.';
+      }
+      return;
+    }
+
+    const selectedCicloOption = cicloSelect.options[cicloSelect.selectedIndex];
+
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
 
@@ -35,13 +94,13 @@ document.addEventListener('DOMContentLoaded', () => {
       asunto: document.getElementById('inputAsunto')?.value || '',
       area_estudio: document.getElementById('inputFieldOfStudy')?.value || '',
       linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
-      plan_id: 2,
-      ciclo_ingreso_id: 1, // <-- cámbialo al ID real de tu ciclo en BD
-      generacion: 'Cohorte Cero'
+      plan_id: planId,
+      ciclo_ingreso_id: cicloIngresoId,
+      generacion: selectedCicloOption?.dataset.nombreCiclo || selectedCicloOption?.textContent || ''
     };
 
     try {
-      const url = 'https://boardroom-bs-api.onrender.com/api/registro-alumno-db';
+      const url = `${API_BASE_URL}/api/registro-alumno-db`;
 
       const res = await fetch(url, {
         method: 'POST',
@@ -68,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       alert(`¡Registro listo! Tu matrícula es: ${data.matricula}`);
       form.reset();
+      await cargarCatalogosRegistro();
     } catch (err) {
       console.error('Error en registro:', err);
       if (errorPasswordEl) {

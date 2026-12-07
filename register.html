@@ -850,6 +850,28 @@
                     </select>
                     <label for="inputFieldOfStudy">Área de Estudio</label>
                   </div>
+                  <!-- Selección académica dinámica desde PostgreSQL (no reemplaza #inputFieldOfStudy de HubSpot) -->
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-floating mb-3">
+                        <select name="inputPlanEstudio" id="inputPlanEstudio" class="form-select rounded-3 bg-light"
+                          required>
+                          <option value="" disabled selected hidden>Cargando programas...</option>
+                        </select>
+                        <label for="inputPlanEstudio">Programa / Plan de Estudios*</label>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <div class="form-floating mb-3">
+                        <select name="inputCicloEscolar" id="inputCicloEscolar" class="form-select rounded-3 bg-light"
+                          required>
+                          <option value="" disabled selected hidden>Cargando ciclos...</option>
+                        </select>
+                        <label for="inputCicloEscolar">Ciclo / Cohorte de Ingreso*</label>
+                      </div>
+                    </div>
+                  </div>
                   <div class="form-floating mb-3">
                     <input type="text" class="form-control rounded-3 bg-light" id="inputLinkedIn"
                       placeholder="URL de tu perfil de LinkedIn">
