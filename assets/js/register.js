@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       area_estudio: document.getElementById('inputFieldOfStudy')?.value || '',
       linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
       plan_id: 1,
+      ciclo_ingreso_id: 1, // <-- cámbialo al ID real de tu ciclo en BD
       generacion: 'Cohorte Cero'
     };
 
