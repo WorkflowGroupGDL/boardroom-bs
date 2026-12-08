@@ -3,6 +3,20 @@ const REGISTRO_API_URL =
     ? API_BASE_URL
     : 'https://boardroom-bs-api.onrender.com';
 
+function sincronizarFieldOfStudyDesdeCiclo() {
+  const cicloSelect = document.getElementById('inputCicloEscolar');
+  const fieldOfStudyInput = document.getElementById('inputFieldOfStudy');
+  if (!cicloSelect || !fieldOfStudyInput) return;
+
+  const selectedOption = cicloSelect.options[cicloSelect.selectedIndex];
+  const valorCiclo =
+    selectedOption?.dataset.nombreCiclo ||
+    selectedOption?.textContent?.trim() ||
+    '';
+
+  fieldOfStudyInput.value = valorCiclo;
+}
+
 async function cargarCatalogosRegistro() {
   const planSelect = document.getElementById('inputPlanEstudio');
   const cicloSelect = document.getElementById('inputCicloEscolar');
@@ -36,14 +50,22 @@ async function cargarCatalogosRegistro() {
       option.dataset.nombreCiclo = ciclo.nombre_ciclo || '';
       cicloSelect.appendChild(option);
     });
+
+    sincronizarFieldOfStudyDesdeCiclo();
   } catch (err) {
     console.error('Error cargando catálogos:', err);
     planSelect.innerHTML = '<option value="" disabled selected>No disponible por el momento</option>';
     cicloSelect.innerHTML = '<option value="" disabled selected>No disponible por el momento</option>';
+    sincronizarFieldOfStudyDesdeCiclo();
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const cicloSelectInit = document.getElementById('inputCicloEscolar');
+  if (cicloSelectInit) {
+    cicloSelectInit.addEventListener('change', sincronizarFieldOfStudyDesdeCiclo);
+  }
+
   cargarCatalogosRegistro();
 
   const form = document.getElementById('registroForm');
@@ -78,7 +100,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    sincronizarFieldOfStudyDesdeCiclo();
+
     const selectedCicloOption = cicloSelect.options[cicloSelect.selectedIndex];
+    const areaEstudioValue = document.getElementById('inputFieldOfStudy')?.value || '';
 
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
@@ -95,7 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
       puesto_actual: document.getElementById('inputJobTitle')?.value.trim() || '',
       empresa_actual: document.getElementById('inputCompany')?.value.trim() || '',
       asunto: document.getElementById('inputAsunto')?.value || '',
-      area_estudio: document.getElementById('inputFieldOfStudy')?.value || '',
+      area_estudio: areaEstudioValue,
+      field_of_study: areaEstudioValue,
       linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
       plan_id: planId,
       ciclo_ingreso_id: cicloIngresoId,

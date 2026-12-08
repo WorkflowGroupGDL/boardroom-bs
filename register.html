@@ -234,6 +234,7 @@
 
               <!-- Formulario Único para Auth -->
               <form id="registroForm" class="justify-content-center">
+                <input type="hidden" name="inputFieldOfStudy" id="inputFieldOfStudy" value="">
                 <!-- Tarjeta del Formulario -->
                 <div class="col-md-12 justify-content-center ">
                   <div class="card border-0 rounded-4" id="card">
@@ -828,7 +829,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="form-floating mb-3">
+                  <!-- <div class="form-floating mb-3">
                     <select name="inputFieldOfStudy" id="inputFieldOfStudy" class="form-control rounded-3 bg-light"
                       required>
                       <option value="" disabled selected hidden>SELECCIONA UNA OPCIÓN...*
@@ -849,7 +850,7 @@
                       <option value="OTRO">OTRO</option>
                     </select>
                     <label for="inputFieldOfStudy">Área de Estudio</label>
-                  </div>
+                  </div> -->
                   <!-- Selección académica dinámica desde PostgreSQL (no reemplaza #inputFieldOfStudy de HubSpot) -->
                   <div class="row">
                     <div class="col-md-6">
