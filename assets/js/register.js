@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       apellido_paterno: document.getElementById('inputApellido')?.value.trim() || '',
       apellido_materno: '',
       email: document.getElementById('inputEmail')?.value.trim() || '',
+      password: document.getElementById('inputPassword')?.value || '',
       telefono: document.getElementById('inputTelefono')?.value.trim() || '',
       ciudad: document.getElementById('inputCity')?.value.trim() || '',
       estado: document.getElementById('inputState')?.value.trim() || '',
