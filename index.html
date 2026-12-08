@@ -973,17 +973,6 @@
         </div>
       </section>
 
-      <!-- SECCION DE PROGRAMAS, DIPLOMADOS Y CURSOS -->
-      <!-- <section class="upcoming-meetings" id="programas">
-        <div class="container pt-7 bg-light">
-          <div class="row">
-            <h3>Próximos Programas / Diplomados / Cursos</h3>
-            <div id="lista-programas" class="grid-eventos"></div>
-            <div class="text-center py-3 text-muted"></div>
-          </div>
-        </div>
-      </section> -->
-
       <!-- ***** Section: Postulacion a Cohorte Cero ***** -->
       <section class="apply-now" id="apply">
         <div class="container bg-light">
@@ -1162,53 +1151,73 @@
             <div class="col-lg-9 align-self-center">
               <div class="row">
                 <div class="col-lg-12">
-                  <form id="contact" action="" method="post">
-                    <div class="row">
-                      <div class="col-lg-12">
-                        <h2>Inicia tu Proceso de Admisión</h2>
-                      </div>
-                      <div class="col-lg-4">
-                        <fieldset>
-                          <input name="name" type="text" id="firstname" placeholder="NOMBRES...*" required>
-                        </fieldset>
-                      </div>
-                      <div class="col-lg-4">
-                        <fieldset>
-                          <input name="name" type="text" id="lastname" placeholder="APELLIDOS...*" required>
-                        </fieldset>
-                      </div>
-                      <div class="col-lg-4">
-                        <fieldset>
-                          <input name="email" type="email" id="email" placeholder="CORREO ELECTRONICO...*" required="">
-                        </fieldset>
-                      </div>
-                      <div class="col-lg-4">
-                        <fieldset>
-                          <input name="telefono" type="text" id="telefono" placeholder="TELEFONO...*" required>
-                        </fieldset>
-                      </div>
-                      <div class="col-lg-4">
-                        <fieldset>
-                          <input name="company" type="text" id="company" placeholder="CARGO / EMPRESA...*" required>
-                        </fieldset>
+                  <form id="registroForm" class="justify-content-center">
+                    <input type="hidden" name="inputFieldOfStudy" id="inputFieldOfStudy" value="">
+                    <!-- Tarjeta del Formulario -->
+                    <div class="col-md-12 justify-content-center ">
+                      <div class="card border-0 rounded-4" id="card">
+                        <div class="card-header text-center bg-transparent border-0 pb-0">
+                          <h2 class="text-center fw-bold text-dark mb-3 h3" id="form-title">
+                            Iniciar tu proceso de Admisión | Boardroom Business School</h2>
+                          <img src="assets/images/logo/icon.png" class="mb-3 rounded-circle"
+                            style="width: 70px; height: 70px; object-fit: cover;" alt="Icono Boardroom" />
+                        </div>
+                        <input type="hidden" name="inputMensaje" id="inputMensaje"
+                          value="Nuevo registro en la página de Boardroom Business School">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputNombre"
+                                placeholder="Nombre" required>
+                              <label for="inputNombre">Nombre</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputApellido"
+                                placeholder="Apellido" required>
+                              <label for="inputApellido">Apellido</label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="email" class="form-control rounded-3 bg-light" id="inputEmail"
+                                placeholder="Correo electrónico" required>
+                              <label for="inputEmail">Correo electrónico</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="number" class="form-control rounded-3 bg-light" id="inputTelefono"
+                                placeholder="Celular incluye código de área y Pais" required>
+                              <label for="inputTelefono">Celular</label>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                       <div class="row">
-                        <div class="col-md-6">
-                          <fieldset>
-                            <input name="city" type="text" id="city" placeholder="CIUDAD...*" required>
-                          </fieldset>
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3 bg-light" id="inputCity"
+                              placeholder="Ciudad" required>
+                            <label for="inputCity">Ciudad</label>
+                          </div>
                         </div>
-                        <div class="col-md-6 ps-2">
-                          <fieldset>
-                            <input name="state" type="text" id="state" placeholder="ESTADO...*" required>
-                          </fieldset>
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3 bg-light" id="inputState"
+                              placeholder="Estado" required>
+                            <label for="inputState">Estado</label>
+                          </div>
                         </div>
-                      </div>
-                      <div class="row">
-                        <div class="col-md-6">
-                          <fieldset>
-                            <select name="country" id="country" class="form-input" required>
-                              <option value="" disabled selected hidden>SELECCIONA TU PAIS...*
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <select name="inputCountry" id="inputCountry" class="form-control rounded-3 bg-light"
+                              required>
+                              <option value="" disabled selected hidden>SELECCIONA UNA
+                                OPCIÓN...*
                               </option>
                               <option value="Afghanistan">Afghanistan</option>
 
@@ -1228,7 +1237,8 @@
 
                               <option value="Antarctica">Antarctica</option>
 
-                              <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+                              <option value="Antigua and Barbuda">Antigua and Barbuda
+                              </option>
 
                               <option value="Argentina">Argentina</option>
 
@@ -1264,8 +1274,8 @@
 
                               <option value="Bolivia">Bolivia</option>
 
-                              <option value="Bosnia and Herzegovina">Bosnia and Herzegovina
-                              </option>
+                              <option value="Bosnia and Herzegovina">Bosnia and
+                                Herzegovina</option>
 
                               <option value="Botswana">Botswana</option>
 
@@ -1273,9 +1283,8 @@
 
                               <option value="Brazil">Brazil</option>
 
-                              <option value="British Indian Ocean Territory">British Indian
-                                Ocean
-                                Territory</option>
+                              <option value="British Indian Ocean Territory">British
+                                Indian Ocean Territory</option>
 
                               <option value="Brunei Darussalam">Brunei Darussalam</option>
 
@@ -1296,8 +1305,7 @@
                               <option value="Cayman Islands">Cayman Islands</option>
 
                               <option value="Central African Republic">Central African
-                                Republic
-                              </option>
+                                Republic</option>
 
                               <option value="Chad">Chad</option>
 
@@ -1307,8 +1315,8 @@
 
                               <option value="Christmas Island">Christmas Island</option>
 
-                              <option value="Cocos (Keeling) Islands">Cocos (Keeling) Islands
-                              </option>
+                              <option value="Cocos (Keeling) Islands">Cocos (Keeling)
+                                Islands</option>
 
                               <option value="Colombia">Colombia</option>
 
@@ -1316,8 +1324,8 @@
 
                               <option value="Congo">Congo</option>
 
-                              <option value="Congo, The Democratic Republic of The">Congo, The
-                                Democratic Republic of The
+                              <option value="Congo, The Democratic Republic of The">Congo,
+                                The Democratic Republic of The
                               </option>
 
                               <option value="Cook Islands">Cook Islands</option>
@@ -1340,7 +1348,8 @@
 
                               <option value="Dominica">Dominica</option>
 
-                              <option value="Dominican Republic">Dominican Republic</option>
+                              <option value="Dominican Republic">Dominican Republic
+                              </option>
 
                               <option value="Ecuador">Ecuador</option>
 
@@ -1408,13 +1417,11 @@
 
                               <option value="Haiti">Haiti</option>
 
-                              <option value="Heard Island and Mcdonald Islands">Heard Island
-                                and
-                                Mcdonald Islands</option>
+                              <option value="Heard Island and Mcdonald Islands">Heard
+                                Island and Mcdonald Islands</option>
 
-                              <option value="Holy See (Vatican City State)">Holy See (Vatican
-                                City
-                                State)</option>
+                              <option value="Holy See (Vatican City State)">Holy See
+                                (Vatican City State)</option>
 
                               <option value="Honduras">Honduras</option>
 
@@ -1428,9 +1435,8 @@
 
                               <option value="Indonesia">Indonesia</option>
 
-                              <option value="Iran, Islamic Republic of">Iran, Islamic Republic
-                                of
-                              </option>
+                              <option value="Iran, Islamic Republic of">Iran, Islamic
+                                Republic of</option>
 
                               <option value="Iraq">Iraq</option>
 
@@ -1456,18 +1462,19 @@
 
                               <option value="Kiribati">Kiribati</option>
 
-                              <option value="Korea, Democratic People's Republic of">Korea,
-                                Democratic People's Republic of
+                              <option value="Korea, Democratic People's Republic of">
+                                Korea, Democratic People's Republic of
                               </option>
 
-                              <option value="Korea, Republic of">Korea, Republic of</option>
+                              <option value="Korea, Republic of">Korea, Republic of
+                              </option>
 
                               <option value="Kuwait">Kuwait</option>
 
                               <option value="Kyrgyzstan">Kyrgyzstan</option>
 
-                              <option value="Lao People's Democratic Republic">Lao People's
-                                Democratic Republic</option>
+                              <option value="Lao People's Democratic Republic">Lao
+                                People's Democratic Republic</option>
 
                               <option value="Latvia">Latvia</option>
 
@@ -1477,8 +1484,8 @@
 
                               <option value="Liberia">Liberia</option>
 
-                              <option value="Libyan Arab Jamahiriya">Libyan Arab Jamahiriya
-                              </option>
+                              <option value="Libyan Arab Jamahiriya">Libyan Arab
+                                Jamahiriya</option>
 
                               <option value="Liechtenstein">Liechtenstein</option>
 
@@ -1563,8 +1570,7 @@
                               <option value="Norfolk Island">Norfolk Island</option>
 
                               <option value="Northern Mariana Islands">Northern Mariana
-                                Islands
-                              </option>
+                                Islands</option>
 
                               <option value="Norway">Norway</option>
 
@@ -1601,7 +1607,8 @@
 
                               <option value="Romania">Romania</option>
 
-                              <option value="Russian Federation">Russian Federation</option>
+                              <option value="Russian Federation">Russian Federation
+                              </option>
 
                               <option value="Rwanda">Rwanda</option>
 
@@ -1613,12 +1620,10 @@
                               <option value="Saint Lucia">Saint Lucia</option>
 
                               <option value="Saint Pierre and Miquelon">Saint Pierre and
-                                Miquelon
-                              </option>
+                                Miquelon</option>
 
-                              <option value="Saint Vincent and The Grenadines">Saint Vincent
-                                and
-                                The Grenadines</option>
+                              <option value="Saint Vincent and The Grenadines">Saint
+                                Vincent and The Grenadines</option>
 
                               <option value="Samoa">Samoa</option>
 
@@ -1650,8 +1655,7 @@
                               <option value="South Africa">South Africa</option>
 
                               <option value="South Georgia and The South Sandwich Islands">
-                                South
-                                Georgia and The South
+                                South Georgia and The South
                                 Sandwich
                                 Islands</option>
 
@@ -1663,8 +1667,8 @@
 
                               <option value="Suriname">Suriname</option>
 
-                              <option value="Svalbard and Jan Mayen">Svalbard and Jan Mayen
-                              </option>
+                              <option value="Svalbard and Jan Mayen">Svalbard and Jan
+                                Mayen</option>
 
                               <option value="Swaziland">Swaziland</option>
 
@@ -1675,14 +1679,13 @@
                               <option value="Syrian Arab Republic">Syrian Arab Republic
                               </option>
 
-                              <option value="Taiwan, Province of China">Taiwan, Province of
-                                China
-                              </option>
+                              <option value="Taiwan, Province of China">Taiwan, Province
+                                of China</option>
 
                               <option value="Tajikistan">Tajikistan</option>
 
-                              <option value="Tanzania, United Republic of">Tanzania, United
-                                Republic of</option>
+                              <option value="Tanzania, United Republic of">Tanzania,
+                                United Republic of</option>
 
                               <option value="Thailand">Thailand</option>
 
@@ -1694,7 +1697,8 @@
 
                               <option value="Tonga">Tonga</option>
 
-                              <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+                              <option value="Trinidad and Tobago">Trinidad and Tobago
+                              </option>
 
                               <option value="Tunisia">Tunisia</option>
 
@@ -1703,8 +1707,7 @@
                               <option value="Turkmenistan">Turkmenistan</option>
 
                               <option value="Turks and Caicos Islands">Turks and Caicos
-                                Islands
-                              </option>
+                                Islands</option>
 
                               <option value="Tuvalu">Tuvalu</option>
 
@@ -1720,8 +1723,7 @@
                               <option value="United States">United States</option>
 
                               <option value="United States Minor Outlying Islands">United
-                                States
-                                Minor Outlying Islands
+                                States Minor Outlying Islands
                               </option>
 
                               <option value="Uruguay">Uruguay</option>
@@ -1734,8 +1736,8 @@
 
                               <option value="Viet Nam">Viet Nam</option>
 
-                              <option value="Virgin Islands, British">Virgin Islands, British
-                              </option>
+                              <option value="Virgin Islands, British">Virgin Islands,
+                                British</option>
 
                               <option value="Virgin Islands, U.S.">Virgin Islands, U.S.
                               </option>
@@ -1751,240 +1753,94 @@
                               <option value="Zimbabwe">Zimbabwe</option>
 
                             </select>
-                          </fieldset>
+                            <label for="inputCountry">País</label>
+                          </div>
                         </div>
-                        <div class="col-md-6">
-                          <fieldset>
-                            <select name="field_of_study" id="field_of_study" class="form-input" required>
-                              <option value="" disabled selected hidden>SELECCIONA UNA OPCIÓN...*</option>
-                              <option value="PROGRAMA COHORTE-CERO PARA FUNDADORES DIRECTORES">PROGRAMA COHORTE-CERO
-                                PARA
-                                FUNDADORES DIRECTORES
-                              </option>
-                              <option value="PROGRAMA COHORTE-CERO PARA FUNDADORES MANDOS MEDIOS">PROGRAMA COHORTE-CERO
-                                PARA
-                                FUNDADORES MANDOS MEDIOS
-                              </option>
-                              <option value="PROGRAMA COHORTE-CERO PARA FUNDADORES SUPERVISORES">PROGRAMA COHORTE-CERO
-                                PARA
-                                FUNDADORES SUPERVISORES
-                              </option>
-                              <option value="STRATEGIC LEADERSHIP PROGRAM -
-                                                                          DIRECTORE">STRATEGIC LEADERSHIP PROGRAM -
-                                DIRECTORES</option>
-                              <option value="STRATEGIC EXECUTION & PEOPLE LEADERSHIP PROGRAM - MANAGEMENT">STRATEGIC
-                                EXECUTION & PEOPLE LEADERSHIP PROGRAM - MANAGEMENT
-                              </option>
-                              <option value="FRONTLINE LEADERSHIP
-                                                                          EXCELLENCE PROGRAM - SUPERVISORES">FRONTLINE
-                                LEADERSHIP
-                                EXCELLENCE PROGRAM - SUPERVISORES</option>
-                            </select>
-                          </fieldset>
-                        </div>
-                      </div>
-
-                      <div class="col-lg-12">
-                        <fieldset>
-                          <textarea name="cual_es_su_objetivo_" type="text" class="form-control"
-                            id="cual_es_su_objetivo_"
-                            placeholder="CUÉNTANOS TU PRINCIPAL RETO Y PORQUE QUIERES PARTICIPAR EN EL PROGRAMA ELEGIDO O DE TU INTERÉS PRINCIPAL..."
-                            required=""></textarea>
-                        </fieldset>
                       </div>
                       <div class="row">
-                        <div class="cf-turnstile" data-sitekey="0x4AAAAAACBm_Bj46zJneKsn" data-theme="light"
-                          data-size="normal" data-callback="onSuccess"></div>
-                        <div class="col-md-12">
-                          <button type="submit" id="form-submit" class="button" value="Enviar">ENVIAR
-                            POSTULACIÓN</button>
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3 bg-light" id="inputJobTitle"
+                              placeholder="Cargo" required>
+                            <label for="inputJobTitle">Cargo</label>
+                          </div>
                         </div>
-                        <div id="thankyou"></div>
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-3 bg-light" id="inputCompany"
+                              placeholder="Empresa" required>
+                            <label for="inputCompany">Empresa</label>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="form-floating mb-3">
+                            <select name="inputAsunto" id="inputAsunto" class="form-control rounded-3 bg-light"
+                              required>
+                              <option value="" disabled selected hidden>SELECCIONA UNA
+                                OPCIÓN...*
+                              </option>
+                              <option value="Admisión">Admisión</option>
+                              <option value="In-House">In-House</option>
+                              <option value="Consultoria">Consultoria</option>
+                              <option value="Alianza">Alianza</option>
+                              <option value="Certificación">Certificación</option>
+                              <option value="Otro">Otro</option>
+                            </select>
+                            <label for="inputAsunto">Asunto</label>
+                          </div>
+                        </div>
                       </div>
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="form-floating mb-3">
+                            <select name="inputPlanEstudio" id="inputPlanEstudio" class="form-select rounded-3 bg-light"
+                              required>
+                              <option value="" disabled selected hidden>Cargando
+                                programas...</option>
+                            </select>
+                            <label for="inputPlanEstudio">Programa / Plan de
+                              Estudios*</label>
+                          </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <div class="form-floating mb-3">
+                            <select name="inputCicloEscolar" id="inputCicloEscolar"
+                              class="form-select rounded-3 bg-light" required>
+                              <option value="" disabled selected hidden>Cargando ciclos...
+                              </option>
+                            </select>
+                            <label for="inputCicloEscolar">Ciclo / Cohorte de
+                              Ingreso*</label>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-floating mb-3">
+                        <input type="text" class="form-control rounded-3 bg-light" id="inputLinkedIn"
+                          placeholder="URL de tu perfil de LinkedIn">
+                        <label for="inputLinkedIn">URL de tu perfil de LinkedIn</label>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="form-floating mb-3">
+                            <input type="password" class="form-control rounded-3 bg-light" id="inputPassword"
+                              placeholder="Contraseña" minlength="6" required>
+                            <label for="inputPassword">Contraseña</label>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-floating mb-3">
+                            <input type="password" class="form-control rounded-3 bg-light" id="confirmPassword"
+                              placeholder="Confirmar Contraseña" minlength="6" required>
+                            <label for="confirmPassword">Confirmar Contraseña</label>
+                          </div>
+                        </div>
+                      </div>
+                      <div id="errorPassword" class="small mb-3 text-danger fw-bold"></div>
+                      <button class="w-50 btn btn-dark-blue rounded-3 fw-bold" type="submit">Iniciar Admisión</button>
 
                     </div>
                   </form>
-                  <script>
-                    (() => {
-                      function iniciar() {
-                        const form = document.getElementById("custom-form");
-
-                        if (!form) {
-                          console.error(
-                            "No se encontró el formulario. Verifica que tenga id=\"custom-form\"."
-                          );
-                          return;
-                        }
-
-                        if (form.dataset.envioHubspotActivo === "true") return;
-                        form.dataset.envioHubspotActivo = "true";
-
-                        const SUBMIT_URL =
-                          "https://api.hsforms.com/submissions/v3/integration/submit/" +
-                          "44884955/a7fbb4ee-be4e-4608-8e4a-5e320f24c52d";
-
-                        let alerta = document.getElementById("thankyou");
-
-                        // Crea una zona de mensajes si no existe.
-                        if (!alerta) {
-                          alerta = document.createElement("div");
-                          alerta.id = "thankyou";
-                          alerta.setAttribute("role", "status");
-                          form.appendChild(alerta);
-                        }
-
-                        alerta.setAttribute("aria-live", "polite");
-
-                        let enviando = false;
-
-                        function mostrar(mensaje, error = false) {
-                          alerta.hidden = false;
-                          alerta.classList.remove("d-none");
-                          alerta.textContent = mensaje;
-                          alerta.style.color = error ? "#b42318" : "#166534";
-                        }
-
-                        form.addEventListener("submit", async event => {
-                          event.preventDefault();
-
-                          if (enviando || !form.reportValidity()) return;
-
-                          const fields = [];
-
-                          for (const [name, value] of new FormData(form)) {
-                            // Estos tokens no son propiedades de contacto.
-                            if (
-                              name === "cf-turnstile-response" ||
-                              name === "g-recaptcha-response"
-                            ) {
-                              continue;
-                            }
-
-                            if (typeof value !== "string") {
-                              mostrar(
-                                "Este script no admite archivos adjuntos.",
-                                true
-                              );
-                              return;
-                            }
-
-                            if (value.trim()) {
-                              fields.push({
-                                objectTypeId: "0-1",
-                                name,
-                                value: value.trim()
-                              });
-                            }
-                          }
-
-                          if (!fields.length) {
-                            mostrar(
-                              "No se encontraron datos. Verifica que los campos tengan un atributo name.",
-                              true
-                            );
-                            return;
-                          }
-
-                          const payload = {
-                            fields,
-                            context: {
-                              pageUri: location.origin + location.pathname,
-                              pageName: document.title
-                            }
-                          };
-
-                          // No se envía una cookie vacía ni se presume consentimiento.
-                          // Si el formulario requiere consentimiento, debe añadirse
-                          // legalConsentOptions a partir de las casillas reales del HTML.
-
-                          const botones = [
-                            ...form.querySelectorAll(
-                              'button[type="submit"], input[type="submit"]'
-                            )
-                          ];
-
-                          const estadosOriginales = botones.map(boton => boton.disabled);
-
-                          enviando = true;
-                          botones.forEach(boton => {
-                            boton.disabled = true;
-                          });
-                          form.setAttribute("aria-busy", "true");
-                          mostrar("Enviando…");
-
-                          try {
-                            const respuesta = await fetch(SUBMIT_URL, {
-                              method: "POST",
-                              headers: {
-                                "Content-Type": "application/json"
-                              },
-                              body: JSON.stringify(payload)
-                            });
-
-                            const texto = await respuesta.text();
-
-                            let resultado;
-
-                            try {
-                              resultado = JSON.parse(texto);
-                            } catch {
-                              mostrar(
-                                `El servidor respondió HTTP ${respuesta.status} sin JSON. No se pudo confirmar el guardado.`,
-                                true
-                              );
-                              return;
-                            }
-
-                            if (!respuesta.ok) {
-                              const detalles = Array.isArray(resultado.errors)
-                                ? resultado.errors.map(error =>
-                                  [error.errorType, error.message]
-                                    .filter(Boolean)
-                                    .join(": ")
-                                ).join(" | ")
-                                : "";
-
-                              mostrar(
-                                `HTTP ${respuesta.status}: ${detalles ||
-                                resultado.message ||
-                                "HubSpot rechazó el envío."
-                                }`,
-                                true
-                              );
-                              return;
-                            }
-
-                            // No depende de que HubSpot devuelva inlineMessage.
-                            mostrar("Formulario enviado correctamente.");
-
-                            // Conserva los valores por ahora para facilitar la revisión.
-                            // No inserta HTML externo en la página.
-                          } catch (error) {
-                            console.error("Error de conexión:", error);
-
-                            mostrar(
-                              "No se pudo confirmar el envío. Verifica antes de reenviar para evitar duplicados.",
-                              true
-                            );
-                          } finally {
-                            enviando = false;
-
-                            botones.forEach((boton, indice) => {
-                              boton.disabled = estadosOriginales[indice];
-                            });
-
-                            form.removeAttribute("aria-busy");
-                          }
-                        });
-                      }
-
-                      if (document.readyState === "loading") {
-                        document.addEventListener("DOMContentLoaded", iniciar, { once: true });
-                      } else {
-                        iniciar();
-                      }
-                    })();
-                  </script>
                 </div>
               </div>
             </div>
@@ -2363,7 +2219,7 @@
       });
     </script>
     <script src="auth-check.js"></script>
-
+    <script src="assets/js/register.js"></script>
     <!-- Modal de Bienvenida / Aviso -->
     <div class="modal fade" id="modalInicio" tabindex="-1" aria-labelledby="modalInicioLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -2377,8 +2233,8 @@
 
           <!-- Cuerpo del mensaje -->
           <div class="modal-body">
-            <a href="workshops.html"><img src="assets/images/flyer/workshop2.webp" class="img-fluid rounded mb-4"
-                alt="Flyer Workshop Boardroom Business School" target="_self"></a>
+            <a href="networking.html"><img src="assets/images/flyer/networking-21-01-26.webp"
+                class="img-fluid rounded mb-4" alt="Flyer Workshop Boardroom Business School" target="_self"></a>
             </p>
           </div>
 
