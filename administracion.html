@@ -213,6 +213,7 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                gap: 0.35rem;
                 transition: background-color 0.2s ease;
             }
 
@@ -229,11 +230,82 @@
                 background: #334155;
             }
 
+            .admin-workspace .admin-btn.sm {
+                padding: 0.32rem 0.6rem;
+                font-size: 0.78rem;
+                border-radius: 6px;
+            }
+
             .admin-workspace .row-actions {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 0.55rem;
                 align-items: center;
+            }
+
+            .admin-workspace .table-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.65rem;
+                margin-bottom: 0.85rem;
+            }
+
+            .admin-workspace .table-responsive-box {
+                width: 100%;
+                overflow-x: auto;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+            }
+
+            .admin-workspace table.ce-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.84rem;
+                background: #ffffff;
+            }
+
+            .admin-workspace table.ce-table th,
+            .admin-workspace table.ce-table td {
+                padding: 0.58rem 0.7rem;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: left;
+                vertical-align: middle;
+            }
+
+            .admin-workspace table.ce-table th {
+                background: #f8fafc;
+                color: #0f172a;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+
+            .admin-workspace table.ce-table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+            .admin-workspace .ce-badge {
+                display: inline-block;
+                padding: 0.18rem 0.5rem;
+                border-radius: 999px;
+                font-size: 0.74rem;
+                font-weight: 700;
+            }
+
+            .admin-workspace .ce-badge.ok {
+                background: #dcfce7;
+                color: #166534;
+            }
+
+            .admin-workspace .ce-badge.off {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .admin-workspace .ce-badge.neutral {
+                background: #e2e8f0;
+                color: #334155;
             }
 
             .admin-workspace pre.admin-console {
@@ -242,10 +314,54 @@
                 padding: 1rem;
                 border-radius: 10px;
                 overflow-x: auto;
-                min-height: 180px;
-                max-height: 420px;
-                font-size: 0.85rem;
+                min-height: 150px;
+                max-height: 360px;
+                font-size: 0.84rem;
                 margin: 0;
+            }
+
+            /* Modal de edición del Control Escolar */
+            .ce-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.55);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                padding: 1rem;
+            }
+
+            .ce-modal-backdrop.open {
+                display: flex;
+            }
+
+            .ce-modal-card {
+                background: #ffffff;
+                color: #0f172a;
+                width: 100%;
+                max-width: 720px;
+                max-height: 90vh;
+                overflow-y: auto;
+                border-radius: 14px;
+                padding: 1.35rem;
+                box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+                border: 1px solid #e2e8f0;
+            }
+
+            .ce-modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+                padding-bottom: 0.65rem;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .ce-modal-header h4 {
+                margin: 0;
+                font-size: 1.1rem;
+                font-weight: 700;
             }
         </style>
     </head>
@@ -291,12 +407,8 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
-
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -326,7 +438,6 @@
                                                         href="strategic-leadership-program.html">Directores</a></li>
                                             </ul>
                                         </li>
-
                                         <li><a target="_self" href="#">MBA</a></li>
                                         <li><a target="_self" href="diplomados.html">Diplomados</a></li>
                                         <li><a target="_self" href="cursos.html">Cursos & Mini Cursos</a></li>
@@ -334,8 +445,6 @@
                                         <li><a target="_self" href="metodo-boardroom.html">Metodo BBS</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas" class="active">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -343,8 +452,6 @@
                                         <li><a target="_self" href="becas.html">Becas</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -352,8 +459,6 @@
                                         <li><a target="_self" href="incubadora.html">Incubadora</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -365,8 +470,6 @@
                                         <li><a target="_self" href="conferencias-y-catedras.html">Conferencias</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -378,13 +481,11 @@
                                         <li><a target="_self" href="alianzas.html">Alianzas</a></li>
                                     </ul>
                                 </li>
-
                                 <li><a target="_self" href="contacto.html">Contacto</a></li>
                             </ul>
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -424,48 +525,105 @@
                 <div class="admin-workspace">
                     <div class="admin-topbar">
                         <div>
-                            <h2>Boardroom Business School — Panel Operativo Integral</h2>
-                            <div class="small text-muted">Referido activo: <strong id="ref-activa">Ninguno</strong>
-                            </div>
+                            <h2>Boardroom Business School — Control Escolar (Bloque 1)</h2>
+                            <div class="small text-muted">Catálogos académicos, ciclos/cohortes, RVOE, planes y materias
+                                con búsqueda y edición en modal.</div>
                         </div>
-                        <button type="button" id="btn-limpiar-ref" class="admin-btn secondary">Limpiar referido</button>
+                        <button type="button" id="btn-refrescar-todo-b1" class="admin-btn">Refrescar Catálogos</button>
                     </div>
 
+                    <!-- CONEXIÓN Y SEGURIDAD -->
                     <div class="admin-card">
                         <h3>Conexión y Seguridad</h3>
                         <div class="admin-grid">
                             <label class="admin-field">Base URL API
-                                <input type="text" class="admin-input" id="cfg-base-url" />
+                                <input type="text" class="admin-input" id="cfg-base-url"
+                                    placeholder="https://tu-api.onrender.com" />
                             </label>
                             <label class="admin-field">x-api-key
                                 <input type="password" class="admin-input" id="cfg-api-key" placeholder="Tu API_KEY" />
                             </label>
-                            <label class="admin-field">Bearer JWT Token
-                                <input type="text" class="admin-input" id="cfg-token"
-                                    placeholder="Token JWT (admin / docente / alumno)" />
+                            <label class="admin-field">Bearer JWT Token (opcional)
+                                <input type="text" class="admin-input" id="cfg-token" placeholder="Token JWT" />
                             </label>
                         </div>
                         <div class="row-actions">
-                            <button type="button" id="btn-guardar-cfg" class="admin-btn">Aplicar conexión</button>
+                            <button type="button" id="btn-guardar-cfg" class="admin-btn">Guardar Conexión</button>
                             <button type="button" id="btn-cargar-rvoe" class="admin-btn secondary">Cargar Programas /
                                 RVOE / Planes</button>
                         </div>
                     </div>
 
-                    <nav class="admin-tabs" aria-label="Secciones de la base de datos">
-                        <button type="button" class="tab-btn active" data-tab="academico">RVOE y Planes</button>
-                        <button type="button" class="tab-btn" data-tab="admisiones">Admisiones / HubSpot</button>
-                        <button type="button" class="tab-btn" data-tab="expediente">Expediente SEP</button>
-                        <button type="button" class="tab-btn" data-tab="finanzas">Finanzas y Pagos</button>
-                        <button type="button" class="tab-btn" data-tab="alianzas">Alianzas y Comisiones</button>
-                        <button type="button" class="tab-btn" data-tab="clases">Clases, Kárdex y Votos</button>
+                    <nav class="admin-tabs" aria-label="Secciones del Control Escolar">
+                        <button type="button" class="tab-btn active" data-tab="academico">Bloque 1: Ciclos, RVOE y
+                            Planes</button>
+                        <button type="button" class="tab-btn" data-tab="materias">Bloque 1: Materias</button>
                     </nav>
 
-                    <!-- 1. ACADÉMICO Y RVOE -->
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 1: CICLOS ESCOLARES, PROGRAMAS, RVOE Y PLANES DE ESTUDIO -->
+                    <!-- ============================================================== -->
                     <div id="tab-academico" class="tab-panel active">
+
+                        <!-- 1A. CICLOS ESCOLARES / COHORTES -->
                         <div class="admin-card">
-                            <h3>Crear Programa Académico</h3>
-                            <form id="form-crear-programa">
+                            <h3>Ciclos Escolares / Cohortes</h3>
+                            <form id="form-crear-ciclo" class="mb-3">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Código Ciclo
+                                        <input type="text" class="admin-input" name="codigo_ciclo" placeholder="2027-1"
+                                            required />
+                                    </label>
+                                    <label class="admin-field">Nombre Ciclo / Cohorte
+                                        <input type="text" class="admin-input" name="nombre_ciclo"
+                                            placeholder="Cohorte Ejecutiva 2027-1" required />
+                                    </label>
+                                    <label class="admin-field">Fecha Inicio
+                                        <input type="date" class="admin-input" name="fecha_inicio" required />
+                                    </label>
+                                    <label class="admin-field">Fecha Fin
+                                        <input type="date" class="admin-input" name="fecha_fin" required />
+                                    </label>
+                                </div>
+                                <label class="admin-field-inline"><input type="checkbox" name="activo" checked /> Ciclo
+                                    activo</label>
+                                <div class="row-actions">
+                                    <button type="submit" class="admin-btn">Crear Ciclo</button>
+                                </div>
+                            </form>
+
+                            <div class="table-toolbar">
+                                <input type="text" class="admin-input" id="buscar-ciclos"
+                                    placeholder="Buscar ciclo por código o nombre..." style="max-width: 340px;" />
+                                <button type="button" id="btn-buscar-ciclos"
+                                    class="admin-btn secondary sm">Buscar</button>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                            <th>Inicio</th>
+                                            <th>Fin</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-ciclos">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin datos cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 1B. PROGRAMAS ACADÉMICOS -->
+                        <div class="admin-card">
+                            <h3>Programas Académicos</h3>
+                            <form id="form-crear-programa" class="mb-3">
                                 <div class="admin-grid">
                                     <label class="admin-field">Clave Interna
                                         <input type="text" class="admin-input" name="clave_interna" placeholder="MBA-EJ"
@@ -487,17 +645,52 @@
                                         <input type="text" class="admin-input" name="descripcion" />
                                     </label>
                                 </div>
-                                <button type="submit" class="admin-btn">Guardar Programa</button>
+                                <label class="admin-field-inline"><input type="checkbox" name="activo" checked />
+                                    Programa activo</label>
+                                <div class="row-actions">
+                                    <button type="submit" class="admin-btn">Guardar Programa</button>
+                                </div>
                             </form>
+
+                            <div class="table-toolbar">
+                                <input type="text" class="admin-input" id="buscar-programas-rvoe"
+                                    placeholder="Buscar programa, clave, acuerdo RVOE o plan..."
+                                    style="max-width: 380px;" />
+                                <button type="button" id="btn-buscar-programas-rvoe"
+                                    class="admin-btn secondary sm">Buscar</button>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Prog. ID</th>
+                                            <th>Clave / Programa</th>
+                                            <th>Nivel</th>
+                                            <th>Acuerdo RVOE</th>
+                                            <th>Modalidad / Estatus</th>
+                                            <th>Plan de Estudio</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-programas-rvoe">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin datos cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
+                        <!-- 1C. REGISTRAR ACUERDO RVOE -->
                         <div class="admin-card">
                             <h3>Registrar Acuerdo RVOE</h3>
                             <form id="form-crear-rvoe">
                                 <div class="admin-grid">
-                                    <label class="admin-field">Programa ID
-                                        <input type="number" class="admin-input" name="programa_id" value="1"
-                                            required />
+                                    <label class="admin-field">Programa Académico
+                                        <select class="admin-input" id="select-programa-rvoe" name="programa_id"
+                                            required>
+                                            <option value="">Selecciona o carga programas...</option>
+                                        </select>
                                     </label>
                                     <label class="admin-field">Número Acuerdo RVOE
                                         <input type="text" class="admin-input" name="numero_acuerdo_rvoe"
@@ -543,17 +736,15 @@
                             </form>
                         </div>
 
+                        <!-- 1D. CREAR PLAN DE ESTUDIO -->
                         <div class="admin-card">
                             <h3>Crear Plan de Estudio</h3>
                             <form id="form-crear-plan">
                                 <div class="admin-grid">
                                     <label class="admin-field">RVOE Cargado
                                         <select class="admin-input" id="select-rvoe-id" name="rvoe_id_select">
-                                            <option value="">Cargar RVOE primero...</option>
+                                            <option value="">Selecciona RVOE (opcional)...</option>
                                         </select>
-                                    </label>
-                                    <label class="admin-field">O RVOE ID Manual
-                                        <input type="number" class="admin-input" name="rvoe_id" placeholder="1" />
                                     </label>
                                     <label class="admin-field">Clave Plan
                                         <input type="text" class="admin-input" name="clave_plan"
@@ -587,13 +778,20 @@
                                 <button type="submit" class="admin-btn">Guardar Plan de Estudio</button>
                             </form>
                         </div>
+                    </div>
 
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 2: MATERIAS (ALTA, BÚSQUEDA POR PLAN/TEXTO Y EDICIÓN)  -->
+                    <!-- ============================================================== -->
+                    <div id="tab-materias" class="tab-panel">
                         <div class="admin-card">
                             <h3>Crear Materia</h3>
                             <form id="form-crear-materia">
                                 <div class="admin-grid">
-                                    <label class="admin-field">Plan ID
-                                        <input type="number" class="admin-input" name="plan_id" value="1" required />
+                                    <label class="admin-field">Plan de Estudio
+                                        <select class="admin-input" id="select-plan-materia" name="plan_id" required>
+                                            <option value="">Selecciona un plan...</option>
+                                        </select>
                                     </label>
                                     <label class="admin-field">Clave Materia SEP
                                         <input type="text" class="admin-input" name="clave_materia_sep"
@@ -627,523 +825,50 @@
                                 <button type="submit" class="admin-btn">Guardar Materia</button>
                             </form>
                         </div>
-                    </div>
-
-                    <!-- 2. ADMISIONES / HUBSPOT -->
-                    <div id="tab-admisiones" class="tab-panel">
-                        <div class="admin-card">
-                            <h3>Sincronizar Lead / Inscripción (HubSpot ↔ PostgreSQL)</h3>
-                            <form id="form-inscripcion">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Plan de Estudio (RVOE)
-                                        <select class="admin-input" id="select-plan-id" name="plan_id">
-                                            <option value="">Cargar RVOE primero...</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">Ciclo Ingreso ID
-                                        <input type="number" class="admin-input" name="ciclo_ingreso_id" value="1"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">HubSpot Contact ID
-                                        <input type="text" class="admin-input" name="hubspot_contact_id" required />
-                                    </label>
-                                    <label class="admin-field">HubSpot Owner ID
-                                        <input type="text" class="admin-input" name="hubspot_owner_id" />
-                                    </label>
-                                    <label class="admin-field">HubSpot Deal ID
-                                        <input type="text" class="admin-input" name="hubspot_deal_id" />
-                                    </label>
-                                    <label class="admin-field">Pipeline Stage
-                                        <input type="text" class="admin-input" name="hubspot_pipeline_stage" />
-                                    </label>
-                                    <label class="admin-field">Nombre
-                                        <input type="text" class="admin-input" name="nombre" required />
-                                    </label>
-                                    <label class="admin-field">Apellido Paterno
-                                        <input type="text" class="admin-input" name="apellido_paterno" required />
-                                    </label>
-                                    <label class="admin-field">Apellido Materno
-                                        <input type="text" class="admin-input" name="apellido_materno" />
-                                    </label>
-                                    <label class="admin-field">Correo Personal
-                                        <input type="email" class="admin-input" name="email_personal" required />
-                                    </label>
-                                    <label class="admin-field">Teléfono Móvil
-                                        <input type="text" class="admin-input" name="telefono_movil" />
-                                    </label>
-                                    <label class="admin-field">CURP
-                                        <input type="text" class="admin-input" name="curp" maxlength="18" />
-                                    </label>
-                                    <label class="admin-field">Matrícula
-                                        <input type="text" class="admin-input" name="matricula" required />
-                                    </label>
-                                    <label class="admin-field">Generación
-                                        <input type="text" class="admin-input" name="generacion"
-                                            placeholder="Gen 2026-1" />
-                                    </label>
-                                    <label class="admin-field">Estatus
-                                        <select class="admin-input" name="estatus">
-                                            <option value="prospecto">prospecto</option>
-                                            <option value="admitido">admitido</option>
-                                            <option value="activo">activo</option>
-                                            <option value="baja_temporal">baja_temporal</option>
-                                            <option value="baja_definitiva">baja_definitiva</option>
-                                            <option value="egresado">egresado</option>
-                                            <option value="titulado">titulado</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">Código Referido Manual
-                                        <input type="text" class="admin-input" name="codigo_referido"
-                                            placeholder="Opcional si ya viene en URL" />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Sincronizar Lead / Inscripción</button>
-                            </form>
-                        </div>
 
                         <div class="admin-card">
-                            <h3>Bitácora de Sincronización HubSpot</h3>
-                            <div class="row-actions">
-                                <label class="admin-field" style="margin: 0;">Límite
-                                    <input type="number" class="admin-input" id="hs-logs-limit" value="50" min="1"
-                                        max="200" style="width: 100px;" />
-                                </label>
-                                <button type="button" id="btn-ver-logs-hs" class="admin-btn secondary">Consultar Logs
-                                    HubSpot</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. EXPEDIENTE SEP -->
-                    <div id="tab-expediente" class="tab-panel">
-                        <div class="admin-card">
-                            <h3>Inicializar Expediente Documental SEP</h3>
-                            <form id="form-init-expediente">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Inscripción ID (UUID)
-                                        <input type="text" class="admin-input" name="inscripcion_id" required />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Inicializar Documentos SEP</button>
-                            </form>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Actualizar / Validar Documento de Expediente</h3>
-                            <form id="form-update-documento">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Expediente ID (UUID)
-                                        <input type="text" class="admin-input" name="expediente_id" required />
-                                    </label>
-                                    <label class="admin-field">Estatus
-                                        <select class="admin-input" name="estatus">
-                                            <option value="pendiente">pendiente</option>
-                                            <option value="en_revision">en_revision</option>
-                                            <option value="validado">validado</option>
-                                            <option value="rechazado">rechazado</option>
-                                            <option value="no_aplica">no_aplica</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">URL / Ruta Archivo Digital
-                                        <input type="text" class="admin-input" name="archivo_digital_url" />
-                                    </label>
-                                    <label class="admin-field">Validado Por
-                                        <input type="text" class="admin-input" name="validado_por" />
-                                    </label>
-                                    <label class="admin-field">Comentarios Rechazo
-                                        <input type="text" class="admin-input" name="comentarios_rechazo" />
-                                    </label>
-                                </div>
-                                <label class="admin-field-inline"><input type="checkbox" name="cotejado_fisicamente" />
-                                    Cotejado físicamente</label>
-                                <button type="submit" class="admin-btn">Actualizar Documento</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- 4. FINANZAS Y PAGOS -->
-                    <div id="tab-finanzas" class="tab-panel">
-                        <div class="admin-card">
-                            <h3>Generar Cargos del Periodo</h3>
-                            <form id="form-generar-cargos">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Inscripción ID (UUID)
-                                        <input type="text" class="admin-input" name="inscripcion_id" required />
-                                    </label>
-                                    <label class="admin-field">Ciclo ID
-                                        <input type="number" class="admin-input" name="ciclo_id" value="1" required />
-                                    </label>
-                                    <label class="admin-field">Monto Inscripción
-                                        <input type="number" step="0.01" class="admin-input" name="monto_inscripcion"
-                                            value="0" />
-                                    </label>
-                                    <label class="admin-field">Colegiatura Mensual
-                                        <input type="number" step="0.01" class="admin-input"
-                                            name="monto_colegiatura_mensual" required />
-                                    </label>
-                                    <label class="admin-field">Número Mensualidades
-                                        <input type="number" class="admin-input" name="num_mensualidades" value="6"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">Fecha Base
-                                        <input type="date" class="admin-input" name="fecha_base" />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Generar Cargos</button>
-                            </form>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Consultar Cargos de un Alumno</h3>
-                            <div class="row-actions">
-                                <input type="text" class="admin-input" id="consulta-cargos-inscripcion-id"
-                                    placeholder="Inscripción ID (UUID)" style="max-width: 320px;" />
-                                <button type="button" id="btn-ver-cargos" class="admin-btn secondary">Consultar
-                                    Cargos</button>
-                            </div>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Registrar Pago y Evaluar Comisión</h3>
-                            <form id="form-registrar-pago">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Cargo ID (UUID)
-                                        <input type="text" class="admin-input" name="cargo_id" required />
-                                    </label>
-                                    <label class="admin-field">Inscripción ID (UUID)
-                                        <input type="text" class="admin-input" name="inscripcion_id" required />
-                                    </label>
-                                    <label class="admin-field">Referencia Externa
-                                        <input type="text" class="admin-input" name="referencia_transaccion_externa"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">Monto
-                                        <input type="number" step="0.01" class="admin-input" name="monto" required />
-                                    </label>
-                                    <label class="admin-field">Moneda
-                                        <input type="text" class="admin-input" name="moneda" value="MXN"
-                                            maxlength="3" />
-                                    </label>
-                                    <label class="admin-field">Método Pago
-                                        <select class="admin-input" name="metodo">
-                                            <option value="transferencia_spei">transferencia_spei</option>
-                                            <option value="tarjeta_credito">tarjeta_credito</option>
-                                            <option value="tarjeta_debito">tarjeta_debito</option>
-                                            <option value="efectivo">efectivo</option>
-                                            <option value="pasarela_online">pasarela_online</option>
-                                            <option value="domiciliacion">domiciliacion</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">UUID CFDI
-                                        <input type="text" class="admin-input" name="uuid_cfdi" />
-                                    </label>
-                                </div>
-                                <label class="admin-field-inline"><input type="checkbox" name="requiere_factura" />
-                                    Requiere factura</label>
-                                <button type="submit" class="admin-btn">Registrar Pago</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- 5. ALIANZAS Y COMISIONES -->
-                    <div id="tab-alianzas" class="tab-panel">
-                        <div class="admin-card">
-                            <h3>Aliados Comerciales</h3>
-                            <div class="row-actions mb-3">
-                                <button type="button" id="btn-listar-aliados" class="admin-btn secondary">Listar
-                                    Aliados</button>
-                            </div>
-                            <form id="form-crear-aliado">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Nombre Aliado
-                                        <input type="text" class="admin-input" name="nombre_aliado" required />
-                                    </label>
-                                    <label class="admin-field">Código Referido
-                                        <input type="text" class="admin-input" name="codigo_referido" required />
-                                    </label>
-                                    <label class="admin-field">Email Contacto
-                                        <input type="email" class="admin-input" name="email_contacto" />
-                                    </label>
-                                    <label class="admin-field">Tipo Comisión
-                                        <select class="admin-input" name="tipo_comision">
-                                            <option value="porcentaje">porcentaje</option>
-                                            <option value="monto_fijo">monto_fijo</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">Valor Comisión
-                                        <input type="number" step="0.01" class="admin-input" name="valor_comision"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">Base Cálculo
-                                        <select class="admin-input" name="base_calculo">
-                                            <option value="monto_neto">monto_neto</option>
-                                            <option value="monto_bruto">monto_bruto</option>
-                                        </select>
-                                    </label>
-                                    <label class="admin-field">Días Garantía
-                                        <input type="number" class="admin-input" name="dias_garantia" value="15" />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Crear Aliado</button>
-                            </form>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Comisiones: Consulta, Aprobación y Liquidación</h3>
-                            <div class="admin-grid">
-                                <label class="admin-field">Filtrar Aliado ID (UUID)
-                                    <input type="text" class="admin-input" id="filtro-comision-aliado" />
-                                </label>
-                                <label class="admin-field">Filtrar Estatus
-                                    <select class="admin-input" id="filtro-comision-estatus">
-                                        <option value="">Todos</option>
-                                        <option value="pendiente_validacion">pendiente_validacion</option>
-                                        <option value="en_garantia">en_garantia</option>
-                                        <option value="aprobada">aprobada</option>
-                                        <option value="pagada">pagada</option>
-                                        <option value="anulada">anulada</option>
+                            <h3>Catálogo de Materias</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <select class="admin-input" id="filtro-plan-materias" style="max-width: 260px;">
+                                        <option value="">Todos los planes</option>
                                     </select>
-                                </label>
-                                <label class="admin-field">Fecha Corte Garantía
-                                    <input type="date" class="admin-input" id="fecha-corte-comisiones" />
-                                </label>
-                            </div>
-                            <div class="row-actions mb-3">
-                                <button type="button" id="btn-listar-comisiones" class="admin-btn">Listar
-                                    Comisiones</button>
-                                <button type="button" id="btn-aprobar-comisiones" class="admin-btn secondary">Aprobar
-                                    Comisiones Elegibles</button>
-                            </div>
-
-                            <form id="form-liquidar-comisiones">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Aliado ID (UUID)
-                                        <input type="text" class="admin-input" name="aliado_id" required />
-                                    </label>
-                                    <label class="admin-field">Referencia Liquidación
-                                        <input type="text" class="admin-input" name="referencia_liquidacion" required />
-                                    </label>
-                                    <label class="admin-field">Fecha Liquidación
-                                        <input type="date" class="admin-input" name="fecha_liquidacion" />
-                                    </label>
+                                    <input type="text" class="admin-input" id="buscar-materias"
+                                        placeholder="Buscar por clave o nombre de materia..."
+                                        style="max-width: 320px;" />
+                                    <button type="button" id="btn-buscar-materias"
+                                        class="admin-btn secondary sm">Buscar</button>
                                 </div>
-                                <button type="submit" class="admin-btn">Liquidar Comisiones Aprobadas</button>
-                            </form>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Referidos por Aliado</h3>
-                            <div class="admin-grid">
-                                <label class="admin-field">Aliado ID (UUID)
-                                    <input type="text" class="admin-input" id="ref-aliado-id"
-                                        placeholder="UUID del aliado" />
-                                </label>
-                                <label class="admin-field">Estatus Inscripción
-                                    <select class="admin-input" id="ref-estatus-inscripcion">
-                                        <option value="">Todos</option>
-                                        <option value="prospecto">prospecto</option>
-                                        <option value="admitido">admitido</option>
-                                        <option value="activo">activo</option>
-                                        <option value="baja_temporal">baja_temporal</option>
-                                        <option value="baja_definitiva">baja_definitiva</option>
-                                        <option value="egresado">egresado</option>
-                                        <option value="titulado">titulado</option>
-                                    </select>
-                                </label>
-                                <label class="admin-field">Estatus Comisión
-                                    <select class="admin-input" id="ref-estatus-comision">
-                                        <option value="">Todos</option>
-                                        <option value="pendiente_validacion">pendiente_validacion</option>
-                                        <option value="en_garantia">en_garantia</option>
-                                        <option value="aprobada">aprobada</option>
-                                        <option value="pagada">pagada</option>
-                                        <option value="anulada">anulada</option>
-                                    </select>
-                                </label>
                             </div>
-                            <div class="row-actions">
-                                <button type="button" id="btn-consultar-referidos-aliado" class="admin-btn">Consultar
-                                    Referidos del Aliado</button>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Plan</th>
+                                            <th>Clave SEP</th>
+                                            <th>Materia</th>
+                                            <th>Periodo</th>
+                                            <th>Créditos</th>
+                                            <th>Hrs Doc / Ind</th>
+                                            <th>Optativa</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-materias">
+                                        <tr>
+                                            <td colspan="9" class="text-muted">Sin materias cargadas.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 6. CLASES, DOCENTES, CALIFICACIONES, KÁRDEX Y VOTACIONES -->
-                    <div id="tab-clases" class="tab-panel">
-                        <div class="admin-card">
-                            <h3>Docentes y Grupos de Clase</h3>
-                            <div class="row-actions mb-3">
-                                <button type="button" id="btn-listar-docentes" class="admin-btn">Listar
-                                    Docentes</button>
-                                <button type="button" id="btn-listar-grupos" class="admin-btn secondary">Listar
-                                    Grupos</button>
-                            </div>
-                            <form id="form-crear-grupo">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Ciclo ID
-                                        <input type="number" class="admin-input" name="ciclo_id" value="1" required />
-                                    </label>
-                                    <label class="admin-field">Materia ID
-                                        <input type="number" class="admin-input" name="materia_id" value="1" required />
-                                    </label>
-                                    <label class="admin-field">Docente ID (UUID)
-                                        <input type="text" class="admin-input" name="docente_id" required />
-                                    </label>
-                                    <label class="admin-field">Clave Grupo
-                                        <input type="text" class="admin-input" name="clave_grupo" placeholder="MBA-101"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">Horario
-                                        <input type="text" class="admin-input" name="horario_descripcion"
-                                            placeholder="Sábados 09:00-13:00" />
-                                    </label>
-                                    <label class="admin-field">Aula / Enlace
-                                        <input type="text" class="admin-input" name="aula_o_enlace"
-                                            placeholder="Aula 201 / Meet" />
-                                    </label>
-                                    <label class="admin-field">Cupo Máximo
-                                        <input type="number" class="admin-input" name="cupo_maximo" value="30" />
-                                    </label>
-                                    <label class="admin-field">Horas Asignadas
-                                        <input type="number" step="0.5" class="admin-input" name="horas_asignadas"
-                                            value="0" />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Crear Grupo y Asignar Titular</button>
-                            </form>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Asignar Docente e Inscribir Alumno a Grupo</h3>
-                            <div class="admin-grid">
-                                <form id="form-asignar-docente">
-                                    <div class="admin-grid">
-                                        <label class="admin-field">Grupo ID
-                                            <input type="number" class="admin-input" name="grupo_id" required />
-                                        </label>
-                                        <label class="admin-field">Docente ID (UUID)
-                                            <input type="text" class="admin-input" name="docente_id" required />
-                                        </label>
-                                        <label class="admin-field">Rol
-                                            <select class="admin-input" name="rol">
-                                                <option value="suplente">suplente</option>
-                                                <option value="cotitular">cotitular</option>
-                                                <option value="titular">titular</option>
-                                                <option value="invitado">invitado</option>
-                                            </select>
-                                        </label>
-                                        <label class="admin-field">Horas
-                                            <input type="number" step="0.5" class="admin-input" name="horas_asignadas"
-                                                value="0" />
-                                        </label>
-                                        <label class="admin-field">Notas
-                                            <input type="text" class="admin-input" name="notas" />
-                                        </label>
-                                    </div>
-                                    <button type="submit" class="admin-btn">Asignar Docente</button>
-                                </form>
-
-                                <form id="form-inscribir-alumno-grupo">
-                                    <div class="admin-grid">
-                                        <label class="admin-field">Grupo ID
-                                            <input type="number" class="admin-input" name="grupo_id" required />
-                                        </label>
-                                        <label class="admin-field">Inscripción ID (UUID)
-                                            <input type="text" class="admin-input" name="inscripcion_id" required />
-                                        </label>
-                                    </div>
-                                    <button type="submit" class="admin-btn secondary">Inscribir Alumno al Grupo</button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Calificaciones y Kárdex</h3>
-                            <form id="form-calificacion">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Inscripción ID (UUID)
-                                        <input type="text" class="admin-input" name="inscripcion_id" required />
-                                    </label>
-                                    <label class="admin-field">Grupo ID
-                                        <input type="number" class="admin-input" name="grupo_id" required />
-                                    </label>
-                                    <label class="admin-field">Materia ID
-                                        <input type="number" class="admin-input" name="materia_id" required />
-                                    </label>
-                                    <label class="admin-field">Calificación Final
-                                        <input type="number" step="0.01" class="admin-input" name="calificacion_final"
-                                            required />
-                                    </label>
-                                    <label class="admin-field">% Asistencia
-                                        <input type="number" step="0.01" class="admin-input"
-                                            name="porcentaje_asistencia" required />
-                                    </label>
-                                    <label class="admin-field">Tipo Acreditación
-                                        <input type="text" class="admin-input" name="tipo_acreditacion"
-                                            value="Ordinario" />
-                                    </label>
-                                    <label class="admin-field">Folio Acta SEP
-                                        <input type="text" class="admin-input" name="folio_acta_sep" />
-                                    </label>
-                                </div>
-                                <button type="submit" class="admin-btn">Asentar Calificación</button>
-                            </form>
-                            <div class="row-actions mt-3">
-                                <input type="text" class="admin-input" id="kardex-inscripcion-id"
-                                    placeholder="Inscripción ID (UUID) para ver kárdex" style="max-width: 320px;" />
-                                <button type="button" id="btn-ver-kardex" class="admin-btn secondary">Consultar
-                                    Kárdex</button>
-                            </div>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Votación Estudiantil hacia el Docente</h3>
-                            <form id="form-votacion-docente">
-                                <div class="admin-grid">
-                                    <label class="admin-field">Grupo ID
-                                        <input type="number" class="admin-input" name="grupo_id" required />
-                                    </label>
-                                    <label class="admin-field">Inscripción ID (UUID)
-                                        <input type="text" class="admin-input" name="inscripcion_id" required />
-                                    </label>
-                                    <label class="admin-field">Dominio (1-5)
-                                        <input type="number" step="0.1" min="1" max="5" class="admin-input"
-                                            name="puntaje_dominio" value="5" required />
-                                    </label>
-                                    <label class="admin-field">Didáctica (1-5)
-                                        <input type="number" step="0.1" min="1" max="5" class="admin-input"
-                                            name="puntaje_didactica" value="5" required />
-                                    </label>
-                                    <label class="admin-field">Puntualidad (1-5)
-                                        <input type="number" step="0.1" min="1" max="5" class="admin-input"
-                                            name="puntaje_puntualidad" value="5" required />
-                                    </label>
-                                    <label class="admin-field">Retroalimentación (1-5)
-                                        <input type="number" step="0.1" min="1" max="5" class="admin-input"
-                                            name="puntaje_retroalimentacion" value="5" required />
-                                    </label>
-                                    <label class="admin-field">NPS (0-10)
-                                        <input type="number" min="0" max="10" class="admin-input"
-                                            name="nps_recomendacion" value="10" />
-                                    </label>
-                                    <label class="admin-field">Comentario
-                                        <input type="text" class="admin-input" name="comentario" />
-                                    </label>
-                                </div>
-                                <label class="admin-field-inline"><input type="checkbox" name="anonimo" checked /> Voto
-                                    anónimo en reportes</label>
-                                <div class="row-actions">
-                                    <button type="submit" class="admin-btn">Enviar Voto</button>
-                                    <button type="button" id="btn-resumen-votaciones" class="admin-btn secondary">Ver
-                                        Resumen Docentes</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
+                    <!-- CONSOLA DE RESPUESTA API -->
                     <div class="admin-card">
                         <h3>Consola de Respuesta API</h3>
-                        <pre id="salida" class="admin-console">Listo para operar.</pre>
+                        <pre id="salida" class="admin-console">Listo para operar Control Escolar (Bloque 1).</pre>
                     </div>
                 </div>
 
@@ -1154,80 +879,74 @@
             </div>
         </section>
 
-        <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
+        <!-- MODAL GENÉRICO DE EDICIÓN (BLOQUE 1) -->
+        <div id="ce-modal-backdrop" class="ce-modal-backdrop" role="dialog" aria-modal="true"
+            aria-labelledby="ce-modal-title">
+            <div class="ce-modal-card">
+                <div class="ce-modal-header">
+                    <h4 id="ce-modal-title">Editar Registro</h4>
+                    <button type="button" id="ce-modal-close" class="admin-btn secondary sm">Cerrar</button>
+                </div>
+                <form id="ce-modal-form">
+                    <div id="ce-modal-fields" class="admin-grid"></div>
+                    <div class="row-actions mt-3">
+                        <button type="submit" class="admin-btn">Guardar Cambios</button>
+                        <button type="button" id="ce-modal-cancel" class="admin-btn secondary">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Footer -->
         <section class="contact-us" id="contact">
             <div class="container position-relative">
                 <div class="row pt-5">
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Conócenos</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="nosotros.html">Nosotros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="historia.html">Nuestra Historia</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="equipo.html">Equipo Directivo</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Insights</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="nosotros.html">Nosotros</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="historia.html">Nuestra
+                                    Historia</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="equipo.html">Equipo
+                                    Directivo</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Insights</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Programas</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="strategic-leadership-program.html">Directivos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="strategic-execution-people-leadership.html">Management</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="frontline-leadership-excellence.html">Supervisores</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="programas-in-house.html">In-House</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="strategic-leadership-program.html">Directivos</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="strategic-execution-people-leadership.html">Management</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="frontline-leadership-excellence.html">Supervisores</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="programas-in-house.html">In-House</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Paginas</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Podcast</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Blog</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="bolsa-de-trabajo.html">Trabaja con
-                                    Nosotros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="consulting.html">Consulting</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Podcast</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Blog</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="bolsa-de-trabajo.html">Trabaja con Nosotros</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="consulting.html">Consulting</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Legal</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="cookies.html">Uso de Cookies</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="politica.html">Politica de Privacidad</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="terminos.html">Terminos y Condiciones</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Press</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="cookies.html">Uso de
+                                    Cookies</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="politica.html">Politica
+                                    de Privacidad</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="terminos.html">Terminos
+                                    y Condiciones</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Press</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 col-8 ms-md-auto">
@@ -1236,21 +955,16 @@
                             <li class="nav-item mt-3">
                                 <div class="input-group input-group-outline mb-4">
                                     <select class="form-control text-white" name="language-button" id="language-button"
-                                        placeholder="Language" disabled>
+                                        disabled>
                                         <option value="Choice 1" selected>Español</option>
-                                        <option value="Choice 2">Ingles</option>
-                                        <option value="Choice 3">Aleman</option>
-                                        <option value="Choice 4">Frances</option>
                                     </select>
                                 </div>
                             </li>
                             <li class="nav-item mt-3">
                                 <div class="input-group input-group-outline mb-4">
                                     <select class="form-control text-white" name="currency-button" id="currency-button"
-                                        placeholder="Currency" disabled>
+                                        disabled>
                                         <option value="Choice 1" selected>MXN</option>
-                                        <option value="Choice 2">USD</option>
-                                        <option value="Choice 3">EUR</option>
                                     </select>
                                 </div>
                             </li>
@@ -1259,165 +973,592 @@
                 </div>
                 <hr class="horizontal light mb-4 mt-lg-4">
                 <div class="row">
-                    <div class="col-lg-12 text-start">
-                        <h6 class="text-white">Suscríbete a nuestros boletines informativos.</h6>
-                        <p class="text-white opacity-8 mb-lg-0 mb-3">Recibe en tu correo electrónico las últimas
-                            noticias, artículos y recursos.</p>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-12 d-flex justify-content-center flex-column ms-auto">
-                            <form role="form" id="custom-form">
-                                <div class="row">
-                                    <div class="col-sm-2">
-                                        <div class="input-group input-group-outline mb-4">
-                                            <label class="form-label text-light">Nombres...</label>
-                                            <input class="form-control" type="text" id="firstname" name="firstname">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="input-group input-group-outline mb-4">
-                                            <label class="form-label text-light">Apellidos...</label>
-                                            <input class="form-control" type="text" id="lastname" name="lastname">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="input-group input-group-outline mb-4">
-                                            <label class="form-label text-light">Teléfono...</label>
-                                            <input class="form-control" type="text" id="mobilephone" name="mobilephone">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <div class="input-group input-group-outline mb-4">
-                                            <label class="form-label text-light">Tu Email...</label>
-                                            <input class="form-control" type="email" id="email" name="email">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3 ps-0">
-                                        <button type="submit" class="btn bg-light w-100"
-                                            value="Enviar">Inscribir</button>
-                                    </div>
-                                    <div id="thankyou"></div>
-                                </div>
-                            </form>
-                            <script>
-                                document.getElementById('custom-form').addEventListener('submit', function (event) {
-                                    event.preventDefault();
-
-                                    const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
-                                    const portalId = '44884955';
-                                    const formGuid = 'e0cb0ee0-8837-48f6-9ef9-efdff4202720';
-                                    const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
-
-                                    const formData = new FormData(this);
-                                    const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
-
-                                    const jsonPayload = {
-                                        fields: data,
-                                        context: {
-                                            pageUri: window.location.href,
-                                            pageName: document.title,
-                                            hutk: getCookie('hubspotutk')
-                                        }
-                                    };
-
-                                    fetch(submitURL, {
-                                        method: 'POST',
-                                        headers: {
-                                            'Content-Type': 'application/json'
-                                        },
-                                        body: JSON.stringify(jsonPayload)
-                                    })
-                                        .then(response => response.json())
-                                        .then(data => {
-                                            if (data.inlineMessage) {
-                                                document.getElementById('thankyou').innerHTML = data.inlineMessage;
-                                            }
-                                        })
-                                        .catch(error => console.error('Error:', error));
-                                });
-
-                                function getCookie(name) {
-                                    let cookieArr = document.cookie.split(";");
-                                    for (let i = 0; i < cookieArr.length; i++) {
-                                        let cookiePair = cookieArr[i].split("=");
-                                        if (name === cookiePair[0].trim()) {
-                                            return decodeURIComponent(cookiePair[1]);
-                                        }
-                                    }
-                                    return null;
-                                }
-                            </script>
-                        </div>
-                    </div>
-                </div>
-                <hr class="horizontal light my-4">
-                <div class="row">
                     <div class="col-lg-6 col-md-6 my-auto">
                         <p class="text-white mb-0 opacity-8">
                             <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
                                 <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
-                            </a>Todos los derechos
-                            reservados. Boardroom Leadership Group ©.
+                            </a>Todos los derechos reservados. Boardroom Leadership Group ©.
                         </p>
-                    </div>
-                    <div class="col-lg-4 col-md-6 ms-auto text-end">
-                        <a href="https://facebook.com/boardroombusinessschool"
-                            class="btn btn-icon-only btn-link text-white mb-0 opacity-6" target="_blank">
-                            <i class="fab fa-facebook text-lg"></i>
-                        </a>
-                        <a href="https://instagram.com/boardroombusinessschool"
-                            class="btn btn-icon-only btn-link text-white mb-0 opacity-6" target="_blank">
-                            <i class="fab fa-instagram text-lg"></i>
-                        </a>
-                        <a href="https://linkedin.com/company/boardroom-business-school"
-                            class="btn btn-icon-only btn-link text-white mb-0 opacity-6" target="_blank">
-                            <i class="fab fa-linkedin text-lg"></i>
-                        </a>
                     </div>
                 </div>
             </div>
         </section>
-        <!-- ---- END FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
 
-        <!-- Scripts base (igual que dashboard_2.html) -->
+        <!-- Scripts base -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
-
-        <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
+
         <script>
-            document.addEventListener('DOMContentLoaded', async () => {
-                const user = await requireAuth();
-                if (!user) return;
+                (function () {
+                    const STORAGE_KEY = 'bbs_ce_config_v1';
+                    const salidaEl = document.getElementById('salida');
 
-                // Si el campo de Bearer JWT Token está vacío, precargamos el token de sesión activo
-                const tokenInput = document.getElementById('cfg-token');
-                if (tokenInput && !tokenInput.value && typeof getToken === 'function') {
-                    tokenInput.value = getToken() || '';
-                }
+                    let state = {
+                        ciclos: [],
+                        programasRvoe: [],
+                        materias: [],
+                        modalEdit: null // { type, id, fields }
+                    };
 
-                const baseUrlInput = document.getElementById('cfg-base-url');
-                if (baseUrlInput && !baseUrlInput.value && window.API_BASE_URL) {
-                    baseUrlInput.value = window.API_BASE_URL;
-                }
-            });
+                    function logSalida(payload) {
+                        if (!salidaEl) return;
+                        salidaEl.textContent = typeof payload === 'string'
+                            ? payload
+                            : JSON.stringify(payload, null, 2);
+                    }
 
-            // Cambio de pestañas del panel operativo
-            document.querySelectorAll('.admin-workspace .tab-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const targetTab = btn.getAttribute('data-tab');
-                    document.querySelectorAll('.admin-workspace .tab-btn').forEach((b) => b.classList.remove('active'));
-                    document.querySelectorAll('.admin-workspace .tab-panel').forEach((p) => p.classList.remove('active'));
+                    function escapeHtml(str) {
+                        return String(str ?? '')
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/"/g, '&quot;');
+                    }
 
-                    btn.classList.add('active');
-                    const panel = document.getElementById(`tab-${targetTab}`);
-                    if (panel) panel.classList.add('active');
-                });
-            });
+                    function getConfig() {
+                        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                        const baseUrlInput = document.getElementById('cfg-base-url');
+                        const apiKeyInput = document.getElementById('cfg-api-key');
+                        const tokenInput = document.getElementById('cfg-token');
+
+                        const baseUrl = (baseUrlInput?.value || saved.baseUrl || window.API_BASE_URL || '').trim().replace(/\/+$/, '');
+                        const apiKey = (apiKeyInput?.value || saved.apiKey || '').trim();
+                        const token = (tokenInput?.value || saved.token || (typeof getToken === 'function' ? getToken() : '') || '').trim();
+
+                        return { baseUrl, apiKey, token };
+                    }
+
+                    function saveConfig() {
+                        const cfg = getConfig();
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+                        logSalida({ ok: true, mensaje: 'Configuración guardada', baseUrl: cfg.baseUrl });
+                    }
+
+                    async function apiFetch(path, options = {}) {
+                        const { baseUrl, apiKey, token } = getConfig();
+                        if (!baseUrl) {
+                            throw new Error('Configura primero la Base URL API en Conexión y Seguridad.');
+                        }
+                        const headers = {
+                            'Content-Type': 'application/json',
+                            ...(apiKey ? { 'x-api-key': apiKey } : {}),
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            ...(options.headers || {})
+                        };
+
+                        const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
+                        const json = await res.json().catch(() => ({}));
+                        if (!res.ok || json.ok === false) {
+                            throw new Error(json.error || `Error HTTP ${res.status}`);
+                        }
+                        return json;
+                    }
+
+                    // Tabs
+                    document.querySelectorAll('.admin-workspace .tab-btn').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const targetTab = btn.getAttribute('data-tab');
+                            document.querySelectorAll('.admin-workspace .tab-btn').forEach((b) => b.classList.remove('active'));
+                            document.querySelectorAll('.admin-workspace .tab-panel').forEach((p) => p.classList.remove('active'));
+                            btn.classList.add('active');
+                            document.getElementById(`tab-${targetTab}`)?.classList.add('active');
+                        });
+                    });
+
+                    // Modal de edición
+                    const modalBackdrop = document.getElementById('ce-modal-backdrop');
+                    const modalTitle = document.getElementById('ce-modal-title');
+                    const modalFields = document.getElementById('ce-modal-fields');
+                    const modalForm = document.getElementById('ce-modal-form');
+
+                    function closeModal() {
+                        modalBackdrop.classList.remove('open');
+                        modalFields.innerHTML = '';
+                        state.modalEdit = null;
+                    }
+
+                    document.getElementById('ce-modal-close').addEventListener('click', closeModal);
+                    document.getElementById('ce-modal-cancel').addEventListener('click', closeModal);
+                    modalBackdrop.addEventListener('click', (e) => {
+                        if (e.target === modalBackdrop) closeModal();
+                    });
+
+                    function openEditModal(title, type, id, fields) {
+                        state.modalEdit = { type, id, fields };
+                        modalTitle.textContent = title;
+                        modalFields.innerHTML = fields.map((f) => {
+                            if (f.type === 'checkbox') {
+                                return `
+                                <label class="admin-field-inline" style="margin:0;">
+                                    <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} />
+                                    ${escapeHtml(f.label)}
+                                </label>
+                            `;
+                            }
+                            if (f.type === 'select') {
+                                const opts = (f.options || []).map((o) =>
+                                    `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(f.value) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+                                ).join('');
+                                return `
+                                <label class="admin-field">${escapeHtml(f.label)}
+                                    <select class="admin-input" name="${escapeHtml(f.name)}">${opts}</select>
+                                </label>
+                            `;
+                            }
+                            return `
+                            <label class="admin-field">${escapeHtml(f.label)}
+                                <input type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} class="admin-input"
+                                    name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" />
+                            </label>
+                        `;
+                        }).join('');
+                        modalBackdrop.classList.add('open');
+                    }
+
+                    modalForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        if (!state.modalEdit) return;
+                        const { type, id, fields } = state.modalEdit;
+                        const fd = new FormData(modalForm);
+                        const payload = {};
+
+                        fields.forEach((f) => {
+                            if (f.type === 'checkbox') {
+                                payload[f.name] = modalForm.querySelector(`[name="${f.name}"]`)?.checked ?? false;
+                            } else {
+                                payload[f.name] = fd.get(f.name);
+                            }
+                        });
+
+                        try {
+                            let endpoint = '';
+                            if (type === 'ciclo') endpoint = `/api/academico/ciclos/${id}`;
+                            if (type === 'programa') endpoint = `/api/academico/programas/${id}`;
+                            if (type === 'rvoe') endpoint = `/api/academico/rvoes/${id}`;
+                            if (type === 'plan') endpoint = `/api/academico/planes-estudio/${id}`;
+                            if (type === 'materia') endpoint = `/api/academico/materias/${id}`;
+
+                            const res = await apiFetch(endpoint, {
+                                method: 'PATCH',
+                                body: JSON.stringify(payload)
+                            });
+                            logSalida(res);
+                            closeModal();
+                            await cargarTodoBloque1();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    // 1. CICLOS
+                    async function cargarCiclos() {
+                        const q = document.getElementById('buscar-ciclos').value.trim();
+                        const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+                        const res = await apiFetch(`/api/academico/ciclos${qs}`);
+                        state.ciclos = res.data || [];
+                        renderCiclos();
+                    }
+
+                    function renderCiclos() {
+                        const tbody = document.getElementById('tbody-ciclos');
+                        if (!state.ciclos.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No hay ciclos registrados.</td></tr>';
+                            return;
+                        }
+                        tbody.innerHTML = state.ciclos.map((c) => `
+                        <tr>
+                            <td>${c.ciclo_id}</td>
+                            <td><strong>${escapeHtml(c.codigo_ciclo)}</strong></td>
+                            <td>${escapeHtml(c.nombre_ciclo)}</td>
+                            <td>${escapeHtml(String(c.fecha_inicio || '').slice(0, 10))}</td>
+                            <td>${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}</td>
+                            <td><span class="ce-badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                            <td>
+                                <button type="button" class="admin-btn sm btn-edit-ciclo" data-id="${c.ciclo_id}">Editar</button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                        tbody.querySelectorAll('.btn-edit-ciclo').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const c = state.ciclos.find((x) => Number(x.ciclo_id) === Number(btn.dataset.id));
+                                if (!c) return;
+                                openEditModal(`Editar Ciclo #${c.ciclo_id}`, 'ciclo', c.ciclo_id, [
+                                    { name: 'codigo_ciclo', label: 'Código Ciclo', value: c.codigo_ciclo },
+                                    { name: 'nombre_ciclo', label: 'Nombre Ciclo', value: c.nombre_ciclo },
+                                    { name: 'fecha_inicio', label: 'Fecha Inicio', type: 'date', value: String(c.fecha_inicio || '').slice(0, 10) },
+                                    { name: 'fecha_fin', label: 'Fecha Fin', type: 'date', value: String(c.fecha_fin || '').slice(0, 10) },
+                                    { name: 'activo', label: 'Ciclo activo', type: 'checkbox', value: Boolean(c.activo) }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-ciclo').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/academico/ciclos', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    codigo_ciclo: fd.get('codigo_ciclo'),
+                                    nombre_ciclo: fd.get('nombre_ciclo'),
+                                    fecha_inicio: fd.get('fecha_inicio'),
+                                    fecha_fin: fd.get('fecha_fin'),
+                                    activo: e.target.querySelector('[name="activo"]').checked
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            e.target.querySelector('[name="activo"]').checked = true;
+                            await cargarCiclos();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-ciclos').addEventListener('click', () => cargarCiclos().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-ciclos').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarCiclos().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 2. PROGRAMAS / RVOE / PLANES
+                    async function cargarProgramasRvoe() {
+                        const q = document.getElementById('buscar-programas-rvoe').value.trim();
+                        const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+                        const res = await apiFetch(`/api/academico/programas-rvoe${qs}`);
+                        state.programasRvoe = res.data || [];
+                        renderProgramasRvoe();
+                        poblarSelectoresAcademicos();
+                    }
+
+                    function poblarSelectoresAcademicos() {
+                        const programasMap = new Map();
+                        const rvoesMap = new Map();
+                        const planesMap = new Map();
+
+                        state.programasRvoe.forEach((row) => {
+                            if (row.programa_id && !programasMap.has(row.programa_id)) {
+                                programasMap.set(row.programa_id, `${row.clave_interna} — ${row.nombre_programa}`);
+                            }
+                            if (row.rvoe_id && !rvoesMap.has(row.rvoe_id)) {
+                                rvoesMap.set(row.rvoe_id, `RVOE ${row.numero_acuerdo_rvoe} (${row.nombre_programa})`);
+                            }
+                            if (row.plan_id && !planesMap.has(row.plan_id)) {
+                                planesMap.set(row.plan_id, `${row.clave_plan} — ${row.nombre_plan}`);
+                            }
+                        });
+
+                        const selProg = document.getElementById('select-programa-rvoe');
+                        selProg.innerHTML = '<option value="">Selecciona programa...</option>' +
+                            Array.from(programasMap.entries()).map(([id, txt]) => `<option value="${id}">${escapeHtml(txt)}</option>`).join('');
+
+                        const selRvoe = document.getElementById('select-rvoe-id');
+                        selRvoe.innerHTML = '<option value="">Selecciona RVOE (opcional)...</option>' +
+                            Array.from(rvoesMap.entries()).map(([id, txt]) => `<option value="${id}">${escapeHtml(txt)}</option>`).join('');
+
+                        const selPlanMat = document.getElementById('select-plan-materia');
+                        const filtroPlanMat = document.getElementById('filtro-plan-materias');
+                        const planOptions = Array.from(planesMap.entries()).map(([id, txt]) => `<option value="${id}">${escapeHtml(txt)}</option>`).join('');
+
+                        selPlanMat.innerHTML = '<option value="">Selecciona plan...</option>' + planOptions;
+                        const prevFiltro = filtroPlanMat.value;
+                        filtroPlanMat.innerHTML = '<option value="">Todos los planes</option>' + planOptions;
+                        if (prevFiltro) filtroPlanMat.value = prevFiltro;
+                    }
+
+                    function renderProgramasRvoe() {
+                        const tbody = document.getElementById('tbody-programas-rvoe');
+                        if (!state.programasRvoe.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No hay programas o planes registrados.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.programasRvoe.map((r) => `
+                        <tr>
+                            <td>${r.programa_id}</td>
+                            <td><strong>${escapeHtml(r.clave_interna)}</strong><br>${escapeHtml(r.nombre_programa)}</td>
+                            <td>${escapeHtml(r.nivel_educativo || '')}</td>
+                            <td>${r.rvoe_id ? `<strong>${escapeHtml(r.numero_acuerdo_rvoe)}</strong> (#${r.rvoe_id})` : '<span class="text-muted">Sin RVOE</span>'}</td>
+                            <td>
+                                ${r.rvoe_id ? `<span class="ce-badge neutral">${escapeHtml(r.modalidad || '')}</span> <span class="ce-badge ${r.estatus_rvoe === 'vigente' ? 'ok' : 'off'}">${escapeHtml(r.estatus_rvoe || '')}</span>` : '—'}
+                            </td>
+                            <td>${r.plan_id ? `<strong>${escapeHtml(r.clave_plan)}</strong> — ${escapeHtml(r.nombre_plan)} (#${r.plan_id})` : '<span class="text-muted">Sin Plan</span>'}</td>
+                            <td>
+                                <div class="row-actions">
+                                    <button type="button" class="admin-btn sm btn-edit-prog" data-prog="${r.programa_id}">Prog.</button>
+                                    ${r.rvoe_id ? `<button type="button" class="admin-btn secondary sm btn-edit-rvoe" data-rvoe="${r.rvoe_id}">RVOE</button>` : ''}
+                                    ${r.plan_id ? `<button type="button" class="admin-btn secondary sm btn-edit-plan" data-plan="${r.plan_id}">Plan</button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                        tbody.querySelectorAll('.btn-edit-prog').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const r = state.programasRvoe.find((x) => Number(x.programa_id) === Number(btn.dataset.prog));
+                                if (!r) return;
+                                openEditModal(`Editar Programa #${r.programa_id}`, 'programa', r.programa_id, [
+                                    { name: 'clave_interna', label: 'Clave Interna', value: r.clave_interna },
+                                    { name: 'nombre_programa', label: 'Nombre Programa', value: r.nombre_programa },
+                                    { name: 'nivel_educativo', label: 'Nivel Educativo', value: r.nivel_educativo },
+                                    { name: 'area_conocimiento', label: 'Área Conocimiento', value: r.area_conocimiento },
+                                    { name: 'descripcion', label: 'Descripción', value: r.descripcion },
+                                    { name: 'activo', label: 'Programa activo', type: 'checkbox', value: Boolean(r.programa_activo) }
+                                ]);
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-edit-rvoe').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const r = state.programasRvoe.find((x) => Number(x.rvoe_id) === Number(btn.dataset.rvoe));
+                                if (!r) return;
+                                openEditModal(`Editar RVOE #${r.rvoe_id}`, 'rvoe', r.rvoe_id, [
+                                    { name: 'numero_acuerdo_rvoe', label: 'Número Acuerdo RVOE', value: r.numero_acuerdo_rvoe },
+                                    { name: 'fecha_otorgamiento', label: 'Fecha Otorgamiento', type: 'date', value: String(r.fecha_otorgamiento || '').slice(0, 10) },
+                                    { name: 'fecha_vigencia_fin', label: 'Fecha Vigencia Fin', type: 'date', value: String(r.fecha_vigencia_fin || '').slice(0, 10) },
+                                    { name: 'autoridad_otorgante', label: 'Autoridad Otorgante', value: r.autoridad_otorgante },
+                                    {
+                                        name: 'modalidad', label: 'Modalidad', type: 'select', value: r.modalidad,
+                                        options: [
+                                            { value: 'escolarizada', label: 'escolarizada' },
+                                            { value: 'no_escolarizada', label: 'no_escolarizada' },
+                                            { value: 'mixta', label: 'mixta' }
+                                        ]
+                                    },
+                                    { name: 'campus_sede', label: 'Campus / Sede', value: r.campus_sede },
+                                    { name: 'clave_dgp', label: 'Clave DGP', value: r.clave_dgp },
+                                    {
+                                        name: 'estatus', label: 'Estatus', type: 'select', value: r.estatus_rvoe,
+                                        options: [
+                                            { value: 'vigente', label: 'vigente' },
+                                            { value: 'en_tramite', label: 'en_tramite' },
+                                            { value: 'liquidacion', label: 'liquidacion' },
+                                            { value: 'revocado', label: 'revocado' }
+                                        ]
+                                    },
+                                    { name: 'archivo_acuerdo_url', label: 'URL Acuerdo', value: r.archivo_acuerdo_url }
+                                ]);
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-edit-plan').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const r = state.programasRvoe.find((x) => Number(x.plan_id) === Number(btn.dataset.plan));
+                                if (!r) return;
+                                openEditModal(`Editar Plan #${r.plan_id}`, 'plan', r.plan_id, [
+                                    { name: 'clave_plan', label: 'Clave Plan', value: r.clave_plan },
+                                    { name: 'nombre_plan', label: 'Nombre Plan', value: r.nombre_plan },
+                                    { name: 'total_creditos_requeridos', label: 'Total Créditos', type: 'number', step: '0.01', value: r.total_creditos_requeridos },
+                                    { name: 'total_periodos', label: 'Total Periodos', type: 'number', value: r.total_periodos },
+                                    { name: 'tipo_periodo', label: 'Tipo Periodo', value: r.tipo_periodo },
+                                    { name: 'calificacion_minima_aprobatoria', label: 'Calif. Mínima', type: 'number', step: '0.01', value: r.calificacion_minima_aprobatoria },
+                                    { name: 'porcentaje_asistencia_minimo', label: '% Asistencia Mín.', type: 'number', step: '0.01', value: r.porcentaje_asistencia_minimo },
+                                    { name: 'activo', label: 'Plan activo', type: 'checkbox', value: Boolean(r.plan_activo) }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-programa').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/academico/programas', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    clave_interna: fd.get('clave_interna'),
+                                    nombre_programa: fd.get('nombre_programa'),
+                                    nivel_educativo: fd.get('nivel_educativo'),
+                                    area_conocimiento: fd.get('area_conocimiento'),
+                                    descripcion: fd.get('descripcion'),
+                                    activo: e.target.querySelector('[name="activo"]').checked
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            e.target.querySelector('[name="activo"]').checked = true;
+                            await cargarProgramasRvoe();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('form-crear-rvoe').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/academico/rvoes', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    programa_id: Number(fd.get('programa_id')),
+                                    numero_acuerdo_rvoe: fd.get('numero_acuerdo_rvoe'),
+                                    fecha_otorgamiento: fd.get('fecha_otorgamiento'),
+                                    fecha_vigencia_fin: fd.get('fecha_vigencia_fin') || null,
+                                    autoridad_otorgante: fd.get('autoridad_otorgante'),
+                                    modalidad: fd.get('modalidad'),
+                                    campus_sede: fd.get('campus_sede'),
+                                    clave_dgp: fd.get('clave_dgp') || null,
+                                    estatus: fd.get('estatus'),
+                                    archivo_acuerdo_url: fd.get('archivo_acuerdo_url') || null
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarProgramasRvoe();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('form-crear-plan').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/academico/planes-estudio', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    rvoe_id: fd.get('rvoe_id_select') ? Number(fd.get('rvoe_id_select')) : null,
+                                    clave_plan: fd.get('clave_plan'),
+                                    nombre_plan: fd.get('nombre_plan'),
+                                    total_creditos_requeridos: Number(fd.get('total_creditos_requeridos')),
+                                    total_periodos: Number(fd.get('total_periodos')),
+                                    tipo_periodo: fd.get('tipo_periodo'),
+                                    calificacion_minima_aprobatoria: Number(fd.get('calificacion_minima_aprobatoria')),
+                                    porcentaje_asistencia_minimo: Number(fd.get('porcentaje_asistencia_minimo'))
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarProgramasRvoe();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-programas-rvoe').addEventListener('click', () => cargarProgramasRvoe().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-programas-rvoe').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarProgramasRvoe().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 3. MATERIAS
+                    async function cargarMaterias() {
+                        const planId = document.getElementById('filtro-plan-materias').value;
+                        const q = document.getElementById('buscar-materias').value.trim();
+                        const params = new URLSearchParams();
+                        if (planId) params.set('plan_id', planId);
+                        if (q) params.set('q', q);
+                        const qs = params.toString() ? `?${params.toString()}` : '';
+                        const res = await apiFetch(`/api/academico/materias${qs}`);
+                        state.materias = res.data || [];
+                        renderMaterias();
+                    }
+
+                    function renderMaterias() {
+                        const tbody = document.getElementById('tbody-materias');
+                        if (!state.materias.length) {
+                            tbody.innerHTML = '<tr><td colspan="9" class="text-muted">No hay materias registradas con ese filtro.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.materias.map((m) => `
+                        <tr>
+                            <td>${m.materia_id}</td>
+                            <td>${escapeHtml(m.clave_plan || m.plan_id)}</td>
+                            <td><strong>${escapeHtml(m.clave_materia_sep)}</strong></td>
+                            <td>${escapeHtml(m.nombre_materia)}</td>
+                            <td>${m.numero_periodo}</td>
+                            <td>${m.creditos}</td>
+                            <td>${m.horas_docente} / ${m.horas_independientes}</td>
+                            <td>${m.es_optativa ? 'Sí' : 'No'}</td>
+                            <td>
+                                <button type="button" class="admin-btn sm btn-edit-materia" data-id="${m.materia_id}">Editar</button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                        tbody.querySelectorAll('.btn-edit-materia').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const m = state.materias.find((x) => Number(x.materia_id) === Number(btn.dataset.id));
+                                if (!m) return;
+                                openEditModal(`Editar Materia #${m.materia_id}`, 'materia', m.materia_id, [
+                                    { name: 'clave_materia_sep', label: 'Clave Materia SEP', value: m.clave_materia_sep },
+                                    { name: 'nombre_materia', label: 'Nombre Materia', value: m.nombre_materia },
+                                    { name: 'numero_periodo', label: 'Número Periodo', type: 'number', value: m.numero_periodo },
+                                    { name: 'creditos', label: 'Créditos', type: 'number', step: '0.01', value: m.creditos },
+                                    { name: 'horas_docente', label: 'Horas Docente', type: 'number', step: '0.5', value: m.horas_docente },
+                                    { name: 'horas_independientes', label: 'Horas Independientes', type: 'number', step: '0.5', value: m.horas_independientes },
+                                    { name: 'es_optativa', label: 'Materia optativa', type: 'checkbox', value: Boolean(m.es_optativa) }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-materia').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/academico/materias', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    plan_id: Number(fd.get('plan_id')),
+                                    clave_materia_sep: fd.get('clave_materia_sep'),
+                                    nombre_materia: fd.get('nombre_materia'),
+                                    numero_periodo: Number(fd.get('numero_periodo')),
+                                    creditos: Number(fd.get('creditos')),
+                                    horas_docente: Number(fd.get('horas_docente') || 0),
+                                    horas_independientes: Number(fd.get('horas_independientes') || 0),
+                                    es_optativa: e.target.querySelector('[name="es_optativa"]').checked,
+                                    materia_seriacion_id: fd.get('materia_seriacion_id') ? Number(fd.get('materia_seriacion_id')) : null
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarMaterias();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-materias').addEventListener('click', () => cargarMaterias().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-plan-materias').addEventListener('change', () => cargarMaterias().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-materias').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarMaterias().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // Carga general Bloque 1
+                    async function cargarTodoBloque1() {
+                        await Promise.all([cargarCiclos(), cargarProgramasRvoe(), cargarMaterias()]);
+                    }
+
+                    document.getElementById('btn-guardar-cfg').addEventListener('click', saveConfig);
+                    document.getElementById('btn-cargar-rvoe').addEventListener('click', () => cargarProgramasRvoe().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-refrescar-todo-b1').addEventListener('click', () => cargarTodoBloque1().catch((e) => logSalida({ ok: false, error: e.message })));
+
+                    document.addEventListener('DOMContentLoaded', async () => {
+                        if (typeof requireAuth === 'function') {
+                            const user = await requireAuth();
+                            if (!user) return;
+                        }
+
+                        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                        const baseUrlInput = document.getElementById('cfg-base-url');
+                        const apiKeyInput = document.getElementById('cfg-api-key');
+                        const tokenInput = document.getElementById('cfg-token');
+
+                        if (baseUrlInput) baseUrlInput.value = saved.baseUrl || window.API_BASE_URL || '';
+                        if (apiKeyInput) apiKeyInput.value = saved.apiKey || '';
+                        if (tokenInput) tokenInput.value = saved.token || (typeof getToken === 'function' ? getToken() : '') || '';
+
+                        if (getConfig().baseUrl) {
+                            cargarTodoBloque1().catch((e) => logSalida({ ok: false, error: e.message }));
+                        }
+                    });
+                })();
         </script>
-        <script type="module" src="./main.js"></script>
     </body>
 
 </html>
