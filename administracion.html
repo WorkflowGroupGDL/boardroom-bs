@@ -320,7 +320,7 @@
                 margin: 0;
             }
 
-            /* Modal de edición del Control Escolar */
+            /* Modal genérico de edición */
             .ce-modal-backdrop {
                 position: fixed;
                 inset: 0;
@@ -525,11 +525,12 @@
                 <div class="admin-workspace">
                     <div class="admin-topbar">
                         <div>
-                            <h2>Boardroom Business School — Control Escolar (Bloque 1)</h2>
-                            <div class="small text-muted">Catálogos académicos, ciclos/cohortes, RVOE, planes y materias
-                                con búsqueda y edición en modal.</div>
+                            <h2>Boardroom Business School — Control Escolar (Bloques 1, 2 y 3)</h2>
+                            <div class="small text-muted">Catálogos académicos, RVOE, planes, materias, alumnos,
+                                expediente SEP,
+                                docentes, grupos, kárdex y evaluación docente.</div>
                         </div>
-                        <button type="button" id="btn-refrescar-todo-b1" class="admin-btn">Refrescar Catálogos</button>
+                        <button type="button" id="btn-refrescar-todo" class="admin-btn">Refrescar Datos</button>
                     </div>
 
                     <!-- CONEXIÓN Y SEGURIDAD -->
@@ -538,7 +539,7 @@
                         <div class="admin-grid">
                             <label class="admin-field">Base URL API
                                 <input type="text" class="admin-input" id="cfg-base-url"
-                                    placeholder="https://tu-api.onrender.com" />
+                                    placeholder="[https://tu-api.onrender.com](https://tu-api.onrender.com)" />
                             </label>
                             <label class="admin-field">x-api-key
                                 <input type="password" class="admin-input" id="cfg-api-key" placeholder="Tu API_KEY" />
@@ -550,14 +551,21 @@
                         <div class="row-actions">
                             <button type="button" id="btn-guardar-cfg" class="admin-btn">Guardar Conexión</button>
                             <button type="button" id="btn-cargar-rvoe" class="admin-btn secondary">Cargar Programas /
-                                RVOE / Planes</button>
+                                RVOE /
+                                Planes</button>
                         </div>
                     </div>
 
                     <nav class="admin-tabs" aria-label="Secciones del Control Escolar">
-                        <button type="button" class="tab-btn active" data-tab="academico">Bloque 1: Ciclos, RVOE y
+                        <button type="button" class="tab-btn active" data-tab="academico">B1: Ciclos, RVOE y
                             Planes</button>
-                        <button type="button" class="tab-btn" data-tab="materias">Bloque 1: Materias</button>
+                        <button type="button" class="tab-btn" data-tab="materias">B1: Materias</button>
+                        <button type="button" class="tab-btn" data-tab="alumnos">B2: Alumnos</button>
+                        <button type="button" class="tab-btn" data-tab="expediente">B2: Expediente SEP</button>
+                        <button type="button" class="tab-btn" data-tab="docentes">B2: Docentes</button>
+                        <button type="button" class="tab-btn" data-tab="grupos">B3: Grupos</button>
+                        <button type="button" class="tab-btn" data-tab="kardex">B3: Kárdex / Calificaciones</button>
+                        <button type="button" class="tab-btn" data-tab="evaluacion">B3: Evaluación Docente</button>
                     </nav>
 
                     <!-- ============================================================== -->
@@ -646,7 +654,8 @@
                                     </label>
                                 </div>
                                 <label class="admin-field-inline"><input type="checkbox" name="activo" checked />
-                                    Programa activo</label>
+                                    Programa
+                                    activo</label>
                                 <div class="row-actions">
                                     <button type="submit" class="admin-btn">Guardar Programa</button>
                                 </div>
@@ -865,10 +874,427 @@
                         </div>
                     </div>
 
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 3: ALUMNOS E INSCRIPCIONES (BÚSQUEDA Y EDICIÓN)        -->
+                    <!-- ============================================================== -->
+                    <div id="tab-alumnos" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Alumnos e Inscripciones</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <input type="text" class="admin-input" id="buscar-alumnos"
+                                        placeholder="Buscar por matrícula, nombre, correo o empresa..."
+                                        style="max-width: 340px;" />
+                                    <select class="admin-input" id="filtro-estatus-alumno" style="max-width: 200px;">
+                                        <option value="">Todos los estatus</option>
+                                        <option value="prospecto">prospecto</option>
+                                        <option value="admitido">admitido</option>
+                                        <option value="activo">activo</option>
+                                        <option value="baja_temporal">baja_temporal</option>
+                                        <option value="baja_definitiva">baja_definitiva</option>
+                                        <option value="egresado">egresado</option>
+                                        <option value="titulado">titulado</option>
+                                    </select>
+                                    <button type="button" id="btn-buscar-alumnos"
+                                        class="admin-btn secondary sm">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Matrícula</th>
+                                            <th>Alumno / Correo</th>
+                                            <th>Programa / Plan</th>
+                                            <th>Ciclo / Gen.</th>
+                                            <th>Estatus</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-alumnos">
+                                        <tr>
+                                            <td colspan="6" class="text-muted">Sin alumnos cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 4: EXPEDIENTE DOCUMENTAL SEP                            -->
+                    <!-- ============================================================== -->
+                    <div id="tab-expediente" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Expediente Documental SEP por Inscripción</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <input type="text" class="admin-input" id="exp-inscripcion-id"
+                                        placeholder="UUID de inscripcion_id..." style="max-width: 380px;" />
+                                    <button type="button" id="btn-cargar-expediente"
+                                        class="admin-btn secondary sm">Consultar</button>
+                                    <button type="button" id="btn-inicializar-expediente"
+                                        class="admin-btn sm">Inicializar
+                                        Documentos</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Documento SEP</th>
+                                            <th>Estatus</th>
+                                            <th>Archivo / URL</th>
+                                            <th>Cotejado</th>
+                                            <th>Validado / Obs.</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-expediente">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Ingresa o selecciona una inscripción para
+                                                ver su
+                                                expediente.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 5: CLAUSTRO DOCENTE (ALTA, BÚSQUEDA Y EDICIÓN)         -->
+                    <!-- ============================================================== -->
+                    <div id="tab-docentes" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Alta de Docente</h3>
+                            <form id="form-crear-docente">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Nombre
+                                        <input type="text" class="admin-input" name="nombre" required />
+                                    </label>
+                                    <label class="admin-field">Apellido Paterno
+                                        <input type="text" class="admin-input" name="apellido_paterno" required />
+                                    </label>
+                                    <label class="admin-field">Apellido Materno
+                                        <input type="text" class="admin-input" name="apellido_materno" />
+                                    </label>
+                                    <label class="admin-field">Correo Personal
+                                        <input type="email" class="admin-input" name="email_personal" required />
+                                    </label>
+                                    <label class="admin-field">Teléfono Móvil
+                                        <input type="text" class="admin-input" name="telefono_movil" />
+                                    </label>
+                                    <label class="admin-field">No. Empleado
+                                        <input type="text" class="admin-input" name="numero_empleado"
+                                            placeholder="DOC-001" />
+                                    </label>
+                                    <label class="admin-field">Grado Académico
+                                        <input type="text" class="admin-input" name="grado_academico"
+                                            placeholder="MBA / Doctorado" />
+                                    </label>
+                                    <label class="admin-field">Especialidad
+                                        <input type="text" class="admin-input" name="especialidad"
+                                            placeholder="Estrategia y Liderazgo" />
+                                    </label>
+                                    <label class="admin-field">Estatus
+                                        <select class="admin-input" name="estatus">
+                                            <option value="activo">activo</option>
+                                            <option value="inactivo">inactivo</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <button type="submit" class="admin-btn">Guardar Docente</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Directorio de Docentes</h3>
+                            <div class="table-toolbar">
+                                <input type="text" class="admin-input" id="buscar-docentes"
+                                    placeholder="Buscar por nombre, correo, empleado, grado o especialidad..."
+                                    style="max-width: 380px;" />
+                                <button type="button" id="btn-buscar-docentes"
+                                    class="admin-btn secondary sm">Buscar</button>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>No. Empleado</th>
+                                            <th>Docente / Correo</th>
+                                            <th>Grado / Especialidad</th>
+                                            <th>Estatus</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-docentes">
+                                        <tr>
+                                            <td colspan="5" class="text-muted">Sin docentes cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 6: GRUPOS DE CLASE E INSCRIPCIÓN A GRUPO               -->
+                    <!-- ============================================================== -->
+                    <div id="tab-grupos" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Crear Grupo de Clase</h3>
+                            <form id="form-crear-grupo">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Ciclo Escolar
+                                        <select class="admin-input" id="select-ciclo-grupo" name="ciclo_id" required>
+                                            <option value="">Selecciona un ciclo...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Materia
+                                        <select class="admin-input" id="select-materia-grupo" name="materia_id"
+                                            required>
+                                            <option value="">Selecciona una materia...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Docente Asignado
+                                        <select class="admin-input" id="select-docente-grupo" name="docente_id">
+                                            <option value="">Sin asignar...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Clave Grupo
+                                        <input type="text" class="admin-input" name="clave_grupo"
+                                            placeholder="MBA-FIN-2027-A" required />
+                                    </label>
+                                    <label class="admin-field">Modalidad Grupo
+                                        <select class="admin-input" name="modalidad_grupo">
+                                            <option value="mixta">mixta</option>
+                                            <option value="escolarizada">escolarizada</option>
+                                            <option value="no_escolarizada">no_escolarizada</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Cupo Máximo
+                                        <input type="number" class="admin-input" name="cupo_maximo" value="35"
+                                            required />
+                                    </label>
+                                    <label class="admin-field">Aula / Enlace Zoom
+                                        <input type="text" class="admin-input" name="aula_o_enlace"
+                                            placeholder="Aula 201 / Zoom Link" />
+                                    </label>
+                                    <label class="admin-field">Horario Resumen
+                                        <input type="text" class="admin-input" name="horario_resumen"
+                                            placeholder="Sábados 09:00 - 13:00" />
+                                    </label>
+                                    <label class="admin-field">Estatus
+                                        <select class="admin-input" name="estatus">
+                                            <option value="abierto">abierto</option>
+                                            <option value="en_curso">en_curso</option>
+                                            <option value="cerrado">cerrado</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <button type="submit" class="admin-btn">Guardar Grupo</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Inscribir Alumno a Grupo</h3>
+                            <form id="form-inscribir-grupo">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Grupo
+                                        <select class="admin-input" id="select-grupo-inscribir" name="grupo_id"
+                                            required>
+                                            <option value="">Selecciona un grupo...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Alumno / Inscripción Programa
+                                        <select class="admin-input" id="select-inscripcion-grupo" name="inscripcion_id"
+                                            required>
+                                            <option value="">Selecciona un alumno inscrito...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Tipo Cursamiento
+                                        <select class="admin-input" name="tipo_cursamiento">
+                                            <option value="ordinario">ordinario</option>
+                                            <option value="recursamiento">recursamiento</option>
+                                            <option value="equivalencia">equivalencia</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <button type="submit" class="admin-btn">Inscribir al Grupo y Crear Kárdex</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Catálogo de Grupos de Clase</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <select class="admin-input" id="filtro-ciclo-grupos" style="max-width: 240px;">
+                                        <option value="">Todos los ciclos</option>
+                                    </select>
+                                    <input type="text" class="admin-input" id="buscar-grupos"
+                                        placeholder="Buscar por clave, materia, docente u horario..."
+                                        style="max-width: 340px;" />
+                                    <button type="button" id="btn-buscar-grupos"
+                                        class="admin-btn secondary sm">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Clave Grupo</th>
+                                            <th>Ciclo / Materia</th>
+                                            <th>Docente</th>
+                                            <th>Modalidad / Horario</th>
+                                            <th>Inscritos / Cupo</th>
+                                            <th>Estatus</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-grupos">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin grupos cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 7: CALIFICACIONES Y KÁRDEX (BÚSQUEDA Y EDICIÓN)         -->
+                    <!-- ============================================================== -->
+                    <div id="tab-kardex" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Calificaciones y Kárdex Académico</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <select class="admin-input" id="filtro-grupo-kardex" style="max-width: 240px;">
+                                        <option value="">Todos los grupos</option>
+                                    </select>
+                                    <select class="admin-input" id="filtro-estado-kardex" style="max-width: 190px;">
+                                        <option value="">Todos los estados</option>
+                                        <option value="cursando">cursando</option>
+                                        <option value="aprobado">aprobado</option>
+                                        <option value="reprobado">reprobado</option>
+                                        <option value="baja">baja</option>
+                                    </select>
+                                    <input type="text" class="admin-input" id="buscar-kardex"
+                                        placeholder="Buscar por matrícula, alumno, materia o grupo..."
+                                        style="max-width: 320px;" />
+                                    <button type="button" id="btn-buscar-kardex"
+                                        class="admin-btn secondary sm">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Matrícula / Alumno</th>
+                                            <th>Grupo / Ciclo</th>
+                                            <th>Materia</th>
+                                            <th>Calif. Final</th>
+                                            <th>% Asistencia</th>
+                                            <th>Estado / Acta</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-kardex">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin registros de kárdex cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- PESTAÑA 8: EVALUACIÓN DOCENTE (ALTA, BÚSQUEDA Y EDICIÓN)       -->
+                    <!-- ============================================================== -->
+                    <div id="tab-evaluacion" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Registrar Evaluación Docente</h3>
+                            <form id="form-crear-evaluacion">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Grupo Evaluado
+                                        <select class="admin-input" id="select-grupo-eval" name="grupo_id" required>
+                                            <option value="">Selecciona un grupo...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Docente Evaluado
+                                        <select class="admin-input" id="select-docente-eval" name="docente_id" required>
+                                            <option value="">Selecciona un docente...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Dominio del Tema (0-5)
+                                        <input type="number" step="0.1" min="0" max="5" class="admin-input"
+                                            name="puntaje_dominio" value="5.0" required />
+                                    </label>
+                                    <label class="admin-field">Didáctica / Metodología (0-5)
+                                        <input type="number" step="0.1" min="0" max="5" class="admin-input"
+                                            name="puntaje_didactica" value="5.0" required />
+                                    </label>
+                                    <label class="admin-field">Puntualidad / Cumplimiento (0-5)
+                                        <input type="number" step="0.1" min="0" max="5" class="admin-input"
+                                            name="puntaje_puntualidad" value="5.0" required />
+                                    </label>
+                                    <label class="admin-field">Retroalimentación (0-5)
+                                        <input type="number" step="0.1" min="0" max="5" class="admin-input"
+                                            name="puntaje_retro" value="5.0" required />
+                                    </label>
+                                    <label class="admin-field" style="grid-column: 1 / -1;">Comentarios
+                                        <input type="text" class="admin-input" name="comentarios"
+                                            placeholder="Observaciones sobre el desempeño docente..." />
+                                    </label>
+                                </div>
+                                <button type="submit" class="admin-btn">Guardar Evaluación</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Evaluaciones Docentes Registradas</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex: 1;">
+                                    <select class="admin-input" id="filtro-docente-eval" style="max-width: 260px;">
+                                        <option value="">Todos los docentes</option>
+                                    </select>
+                                    <input type="text" class="admin-input" id="buscar-evaluacion"
+                                        placeholder="Buscar por docente, grupo, materia o comentario..."
+                                        style="max-width: 340px;" />
+                                    <button type="button" id="btn-buscar-evaluacion"
+                                        class="admin-btn secondary sm">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Docente</th>
+                                            <th>Grupo / Materia</th>
+                                            <th>Dom / Did / Punt / Retro</th>
+                                            <th>Promedio</th>
+                                            <th>Comentarios</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-evaluacion">
+                                        <tr>
+                                            <td colspan="6" class="text-muted">Sin evaluaciones registradas.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- CONSOLA DE RESPUESTA API -->
                     <div class="admin-card">
                         <h3>Consola de Respuesta API</h3>
-                        <pre id="salida" class="admin-console">Listo para operar Control Escolar (Bloque 1).</pre>
+                        <pre id="salida"
+                            class="admin-console">Listo para operar Control Escolar (Bloques 1, 2 y 3).</pre>
                     </div>
                 </div>
 
@@ -879,7 +1305,7 @@
             </div>
         </section>
 
-        <!-- MODAL GENÉRICO DE EDICIÓN (BLOQUE 1) -->
+        <!-- MODAL GENÉRICO DE EDICIÓN -->
         <div id="ce-modal-backdrop" class="ce-modal-backdrop" role="dialog" aria-modal="true"
             aria-labelledby="ce-modal-title">
             <div class="ce-modal-card">
@@ -932,20 +1358,25 @@
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Podcast</a></li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Blog</a></li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8"
-                                    href="bolsa-de-trabajo.html">Trabaja con Nosotros</a></li>
+                                    href="bolsa-de-trabajo.html">Trabaja
+                                    con Nosotros</a></li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8"
-                                    href="consulting.html">Consulting</a></li>
+                                    href="consulting.html">Consulting</a>
+                            </li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Legal</h6>
                         <ul class="flex-column ms-n3 nav">
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="cookies.html">Uso de
-                                    Cookies</a></li>
+                                    Cookies</a>
+                            </li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="politica.html">Politica
-                                    de Privacidad</a></li>
+                                    de
+                                    Privacidad</a></li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="terminos.html">Terminos
-                                    y Condiciones</a></li>
+                                    y
+                                    Condiciones</a></li>
                             <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Press</a></li>
                         </ul>
                     </div>
@@ -975,7 +1406,8 @@
                 <div class="row">
                     <div class="col-lg-6 col-md-6 my-auto">
                         <p class="text-white mb-0 opacity-8">
-                            <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
+                            <a href="[https://boardroom-business.school](https://boardroom-business.school)"
+                                target="_self" class="link-light">Copyright ©
                                 <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
                             </a>Todos los derechos reservados. Boardroom Leadership Group ©.
                         </p>
@@ -987,7 +1419,8 @@
         <!-- Scripts base -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-        <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
+        <script
+            src="[https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js](https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js)"></script>
         <script src="assets/js/custom.js"></script>
         <script src="auth-check.js"></script>
 
@@ -1000,7 +1433,13 @@
                         ciclos: [],
                         programasRvoe: [],
                         materias: [],
-                        modalEdit: null // { type, id, fields }
+                        alumnos: [],
+                        expediente: [],
+                        docentes: [],
+                        grupos: [],
+                        kardex: [],
+                        evaluaciones: [],
+                        modalEdit: null
                     };
 
                     function logSalida(payload) {
@@ -1092,28 +1531,28 @@
                         modalFields.innerHTML = fields.map((f) => {
                             if (f.type === 'checkbox') {
                                 return `
-                                <label class="admin-field-inline" style="margin:0;">
-                                    <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} />
-                                    ${escapeHtml(f.label)}
-                                </label>
-                            `;
+                                                <label class="admin-field-inline" style="margin:0;">
+                                                    <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} />
+                                                    ${escapeHtml(f.label)}
+                                                </label>
+                                            `;
                             }
                             if (f.type === 'select') {
                                 const opts = (f.options || []).map((o) =>
                                     `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(f.value) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
                                 ).join('');
                                 return `
-                                <label class="admin-field">${escapeHtml(f.label)}
-                                    <select class="admin-input" name="${escapeHtml(f.name)}">${opts}</select>
-                                </label>
-                            `;
+                                                <label class="admin-field">${escapeHtml(f.label)}
+                                                    <select class="admin-input" name="${escapeHtml(f.name)}">${opts}</select>
+                                                </label>
+                                            `;
                             }
                             return `
-                            <label class="admin-field">${escapeHtml(f.label)}
-                                <input type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} class="admin-input"
-                                    name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" />
-                            </label>
-                        `;
+                                            <label class="admin-field">${escapeHtml(f.label)}
+                                                <input type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} class="admin-input"
+                                                    name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" />
+                                            </label>
+                                        `;
                         }).join('');
                         modalBackdrop.classList.add('open');
                     }
@@ -1140,6 +1579,13 @@
                             if (type === 'rvoe') endpoint = `/api/academico/rvoes/${id}`;
                             if (type === 'plan') endpoint = `/api/academico/planes-estudio/${id}`;
                             if (type === 'materia') endpoint = `/api/academico/materias/${id}`;
+                            if (type === 'alumno') endpoint = `/api/academico/alumnos/${id}`;
+                            if (type === 'inscripcion') endpoint = `/api/academico/inscripciones/${id}`;
+                            if (type === 'expediente') endpoint = `/api/expediente/${id}`;
+                            if (type === 'docente') endpoint = `/api/clases/docentes/${id}`;
+                            if (type === 'grupo') endpoint = `/api/clases/grupos/${id}`;
+                            if (type === 'kardex') endpoint = `/api/clases/kardex/${id}`;
+                            if (type === 'evaluacion') endpoint = `/api/evaluacion/docentes/${id}`;
 
                             const res = await apiFetch(endpoint, {
                                 method: 'PATCH',
@@ -1147,11 +1593,66 @@
                             });
                             logSalida(res);
                             closeModal();
-                            await cargarTodoBloque1();
+                            await cargarTodoControlEscolar();
                         } catch (err) {
                             logSalida({ ok: false, error: err.message });
                         }
                     });
+
+                    function sincronizarSelectoresBloque3() {
+                        const ciclosOpts = state.ciclos.map((c) =>
+                            `<option value="${c.ciclo_id}">${escapeHtml(c.codigo_ciclo)} — ${escapeHtml(c.nombre_ciclo)}</option>`
+                        ).join('');
+
+                        const selCicloGrp = document.getElementById('select-ciclo-grupo');
+                        const filtroCicloGrp = document.getElementById('filtro-ciclo-grupos');
+                        const prevCiclo = filtroCicloGrp.value;
+                        selCicloGrp.innerHTML = '<option value="">Selecciona un ciclo...</option>' + ciclosOpts;
+                        filtroCicloGrp.innerHTML = '<option value="">Todos los ciclos</option>' + ciclosOpts;
+                        if (prevCiclo) filtroCicloGrp.value = prevCiclo;
+
+                        const matOpts = state.materias.map((m) =>
+                            `<option value="${m.materia_id}">${escapeHtml(m.clave_materia_sep)} — ${escapeHtml(m.nombre_materia)}</option>`
+                        ).join('');
+                        document.getElementById('select-materia-grupo').innerHTML =
+                            '<option value="">Selecciona una materia...</option>' + matOpts;
+
+                        const docOpts = state.docentes.map((d) => {
+                            const nom = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
+                            return `<option value="${d.docente_id}">${escapeHtml(nom)} (${escapeHtml(d.numero_empleado || 'Docente')})</option>`;
+                        }).join('');
+                        document.getElementById('select-docente-grupo').innerHTML =
+                            '<option value="">Sin asignar...</option>' + docOpts;
+                        document.getElementById('select-docente-eval').innerHTML =
+                            '<option value="">Selecciona un docente...</option>' + docOpts;
+
+                        const prevFiltroDoc = document.getElementById('filtro-docente-eval').value;
+                        document.getElementById('filtro-docente-eval').innerHTML =
+                            '<option value="">Todos los docentes</option>' + docOpts;
+                        if (prevFiltroDoc) document.getElementById('filtro-docente-eval').value = prevFiltroDoc;
+
+                        const inscritosOpts = state.alumnos
+                            .filter((a) => Boolean(a.inscripcion_id))
+                            .map((a) => {
+                                const nom = [a.nombre, a.apellido_paterno].filter(Boolean).join(' ');
+                                return `<option value="${a.inscripcion_id}">${escapeHtml(a.matricula)} — ${escapeHtml(nom)}</option>`;
+                            }).join('');
+                        document.getElementById('select-inscripcion-grupo').innerHTML =
+                            '<option value="">Selecciona un alumno inscrito...</option>' + inscritosOpts;
+
+                        const grpOpts = state.grupos.map((g) =>
+                            `<option value="${g.grupo_id}">${escapeHtml(g.clave_grupo)} — ${escapeHtml(g.nombre_materia)}</option>`
+                        ).join('');
+                        document.getElementById('select-grupo-inscribir').innerHTML =
+                            '<option value="">Selecciona un grupo...</option>' + grpOpts;
+                        document.getElementById('select-grupo-eval').innerHTML =
+                            '<option value="">Selecciona un grupo...</option>' + grpOpts;
+
+                        const prevFiltroGrp = document.getElementById('filtro-grupo-kardex').value;
+                        document.getElementById('filtro-grupo-kardex').innerHTML =
+                            '<option value="">Todos los grupos</option>' + grpOpts;
+                        if (prevFiltroGrp) document.getElementById('filtro-grupo-kardex').value = prevFiltroGrp;
+                    }
 
                     // 1. CICLOS
                     async function cargarCiclos() {
@@ -1160,6 +1661,7 @@
                         const res = await apiFetch(`/api/academico/ciclos${qs}`);
                         state.ciclos = res.data || [];
                         renderCiclos();
+                        sincronizarSelectoresBloque3();
                     }
 
                     function renderCiclos() {
@@ -1169,18 +1671,18 @@
                             return;
                         }
                         tbody.innerHTML = state.ciclos.map((c) => `
-                        <tr>
-                            <td>${c.ciclo_id}</td>
-                            <td><strong>${escapeHtml(c.codigo_ciclo)}</strong></td>
-                            <td>${escapeHtml(c.nombre_ciclo)}</td>
-                            <td>${escapeHtml(String(c.fecha_inicio || '').slice(0, 10))}</td>
-                            <td>${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}</td>
-                            <td><span class="ce-badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
-                            <td>
-                                <button type="button" class="admin-btn sm btn-edit-ciclo" data-id="${c.ciclo_id}">Editar</button>
-                            </td>
-                        </tr>
-                    `).join('');
+                                        <tr>
+                                            <td>${c.ciclo_id}</td>
+                                            <td><strong>${escapeHtml(c.codigo_ciclo)}</strong></td>
+                                            <td>${escapeHtml(c.nombre_ciclo)}</td>
+                                            <td>${escapeHtml(String(c.fecha_inicio || '').slice(0, 10))}</td>
+                                            <td>${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}</td>
+                                            <td><span class="ce-badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                                            <td>
+                                                <button type="button" class="admin-btn sm btn-edit-ciclo" data-id="${c.ciclo_id}">Editar</button>
+                                            </td>
+                                        </tr>
+                                    `).join('');
 
                         tbody.querySelectorAll('.btn-edit-ciclo').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -1278,24 +1780,24 @@
                         }
 
                         tbody.innerHTML = state.programasRvoe.map((r) => `
-                        <tr>
-                            <td>${r.programa_id}</td>
-                            <td><strong>${escapeHtml(r.clave_interna)}</strong><br>${escapeHtml(r.nombre_programa)}</td>
-                            <td>${escapeHtml(r.nivel_educativo || '')}</td>
-                            <td>${r.rvoe_id ? `<strong>${escapeHtml(r.numero_acuerdo_rvoe)}</strong> (#${r.rvoe_id})` : '<span class="text-muted">Sin RVOE</span>'}</td>
-                            <td>
-                                ${r.rvoe_id ? `<span class="ce-badge neutral">${escapeHtml(r.modalidad || '')}</span> <span class="ce-badge ${r.estatus_rvoe === 'vigente' ? 'ok' : 'off'}">${escapeHtml(r.estatus_rvoe || '')}</span>` : '—'}
-                            </td>
-                            <td>${r.plan_id ? `<strong>${escapeHtml(r.clave_plan)}</strong> — ${escapeHtml(r.nombre_plan)} (#${r.plan_id})` : '<span class="text-muted">Sin Plan</span>'}</td>
-                            <td>
-                                <div class="row-actions">
-                                    <button type="button" class="admin-btn sm btn-edit-prog" data-prog="${r.programa_id}">Prog.</button>
-                                    ${r.rvoe_id ? `<button type="button" class="admin-btn secondary sm btn-edit-rvoe" data-rvoe="${r.rvoe_id}">RVOE</button>` : ''}
-                                    ${r.plan_id ? `<button type="button" class="admin-btn secondary sm btn-edit-plan" data-plan="${r.plan_id}">Plan</button>` : ''}
-                                </div>
-                            </td>
-                        </tr>
-                    `).join('');
+                                        <tr>
+                                            <td>${r.programa_id}</td>
+                                            <td><strong>${escapeHtml(r.clave_interna)}</strong><br>${escapeHtml(r.nombre_programa)}</td>
+                                            <td>${escapeHtml(r.nivel_educativo || '')}</td>
+                                            <td>${r.rvoe_id ? `<strong>${escapeHtml(r.numero_acuerdo_rvoe)}</strong> (#${r.rvoe_id})` : '<span class="text-muted">Sin RVOE</span>'}</td>
+                                            <td>
+                                                ${r.rvoe_id ? `<span class="ce-badge neutral">${escapeHtml(r.modalidad || '')}</span> <span class="ce-badge ${r.estatus_rvoe === 'vigente' ? 'ok' : 'off'}">${escapeHtml(r.estatus_rvoe || '')}</span>` : '—'}
+                                            </td>
+                                            <td>${r.plan_id ? `<strong>${escapeHtml(r.clave_plan)}</strong> — ${escapeHtml(r.nombre_plan)} (#${r.plan_id})` : '<span class="text-muted">Sin Plan</span>'}</td>
+                                            <td>
+                                                <div class="row-actions">
+                                                    <button type="button" class="admin-btn sm btn-edit-prog" data-prog="${r.programa_id}">Prog.</button>
+                                                    ${r.rvoe_id ? `<button type="button" class="admin-btn secondary sm btn-edit-rvoe" data-rvoe="${r.rvoe_id}">RVOE</button>` : ''}
+                                                    ${r.plan_id ? `<button type="button" class="admin-btn secondary sm btn-edit-plan" data-plan="${r.plan_id}">Plan</button>` : ''}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('');
 
                         tbody.querySelectorAll('.btn-edit-prog').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -1455,6 +1957,7 @@
                         const res = await apiFetch(`/api/academico/materias${qs}`);
                         state.materias = res.data || [];
                         renderMaterias();
+                        sincronizarSelectoresBloque3();
                     }
 
                     function renderMaterias() {
@@ -1465,20 +1968,20 @@
                         }
 
                         tbody.innerHTML = state.materias.map((m) => `
-                        <tr>
-                            <td>${m.materia_id}</td>
-                            <td>${escapeHtml(m.clave_plan || m.plan_id)}</td>
-                            <td><strong>${escapeHtml(m.clave_materia_sep)}</strong></td>
-                            <td>${escapeHtml(m.nombre_materia)}</td>
-                            <td>${m.numero_periodo}</td>
-                            <td>${m.creditos}</td>
-                            <td>${m.horas_docente} / ${m.horas_independientes}</td>
-                            <td>${m.es_optativa ? 'Sí' : 'No'}</td>
-                            <td>
-                                <button type="button" class="admin-btn sm btn-edit-materia" data-id="${m.materia_id}">Editar</button>
-                            </td>
-                        </tr>
-                    `).join('');
+                                        <tr>
+                                            <td>${m.materia_id}</td>
+                                            <td>${escapeHtml(m.clave_plan || m.plan_id)}</td>
+                                            <td><strong>${escapeHtml(m.clave_materia_sep)}</strong></td>
+                                            <td>${escapeHtml(m.nombre_materia)}</td>
+                                            <td>${m.numero_periodo}</td>
+                                            <td>${m.creditos}</td>
+                                            <td>${m.horas_docente} / ${m.horas_independientes}</td>
+                                            <td>${m.es_optativa ? 'Sí' : 'No'}</td>
+                                            <td>
+                                                <button type="button" class="admin-btn sm btn-edit-materia" data-id="${m.materia_id}">Editar</button>
+                                            </td>
+                                        </tr>
+                                    `).join('');
 
                         tbody.querySelectorAll('.btn-edit-materia').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -1529,14 +2032,571 @@
                         if (e.key === 'Enter') { e.preventDefault(); cargarMaterias().catch((err) => logSalida({ ok: false, error: err.message })); }
                     });
 
-                    // Carga general Bloque 1
-                    async function cargarTodoBloque1() {
-                        await Promise.all([cargarCiclos(), cargarProgramasRvoe(), cargarMaterias()]);
+                    // 4. ALUMNOS E INSCRIPCIONES
+                    async function cargarAlumnos() {
+                        const q = document.getElementById('buscar-alumnos').value.trim();
+                        const estatus = document.getElementById('filtro-estatus-alumno').value;
+                        const params = new URLSearchParams();
+                        if (q) params.set('q', q);
+                        if (estatus) params.set('estatus', estatus);
+                        const qs = params.toString() ? `?${params.toString()}` : '';
+                        const res = await apiFetch(`/api/academico/alumnos${qs}`);
+                        state.alumnos = res.data || [];
+                        renderAlumnos();
+                        sincronizarSelectoresBloque3();
+                    }
+
+                    function renderAlumnos() {
+                        const tbody = document.getElementById('tbody-alumnos');
+                        if (!state.alumnos.length) {
+                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">No se encontraron alumnos.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.alumnos.map((a) => {
+                            const nombreFull = [a.nombre, a.apellido_paterno, a.apellido_materno].filter(Boolean).join(' ');
+                            const est = a.estatus_inscripcion || a.estatus_general || '';
+                            return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(a.matricula)}</strong></td>
+                                                <td><strong>${escapeHtml(nombreFull)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span></td>
+                                                <td>${a.nombre_plan ? `${escapeHtml(a.nombre_plan)} (#${a.plan_id})` : '<span class="text-muted">Sin inscripción</span>'}</td>
+                                                <td>${escapeHtml(a.codigo_ciclo || a.ciclo_ingreso_id || '—')} / ${escapeHtml(a.generacion || '—')}</td>
+                                                <td><span class="ce-badge ${est === 'activo' || est === 'titulado' || est === 'egresado' ? 'ok' : 'neutral'}">${escapeHtml(est)}</span></td>
+                                                <td>
+                                                    <div class="row-actions">
+                                                        <button type="button" class="admin-btn sm btn-edit-alumno" data-id="${a.alumno_id}">Alumno</button>
+                                                        ${a.inscripcion_id ? `
+                                                            <button type="button" class="admin-btn secondary sm btn-edit-insc" data-insc="${a.inscripcion_id}">Inscripción</button>
+                                                            <button type="button" class="admin-btn secondary sm btn-ver-exp" data-insc="${a.inscripcion_id}">Expediente</button>
+                                                        ` : ''}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `;
+                        }).join('');
+
+                        const estatusOpts = [
+                            { value: 'prospecto', label: 'prospecto' },
+                            { value: 'admitido', label: 'admitido' },
+                            { value: 'activo', label: 'activo' },
+                            { value: 'baja_temporal', label: 'baja_temporal' },
+                            { value: 'baja_definitiva', label: 'baja_definitiva' },
+                            { value: 'egresado', label: 'egresado' },
+                            { value: 'titulado', label: 'titulado' }
+                        ];
+
+                        tbody.querySelectorAll('.btn-edit-alumno').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const a = state.alumnos.find((x) => String(x.alumno_id) === String(btn.dataset.id));
+                                if (!a) return;
+                                openEditModal(`Editar Alumno ${a.matricula}`, 'alumno', a.alumno_id, [
+                                    { name: 'matricula', label: 'Matrícula', value: a.matricula },
+                                    { name: 'nombre', label: 'Nombre', value: a.nombre },
+                                    { name: 'apellido_paterno', label: 'Apellido Paterno', value: a.apellido_paterno },
+                                    { name: 'apellido_materno', label: 'Apellido Materno', value: a.apellido_materno },
+                                    { name: 'telefono_movil', label: 'Teléfono Móvil', value: a.telefono_movil },
+                                    { name: 'curp', label: 'CURP', value: a.curp },
+                                    { name: 'grado_academico_previo', label: 'Grado Previo', value: a.grado_academico_previo },
+                                    { name: 'institucion_procedencia', label: 'Institución Procedencia', value: a.institucion_procedencia },
+                                    { name: 'empresa_actual', label: 'Empresa Actual', value: a.empresa_actual },
+                                    { name: 'puesto_actual', label: 'Puesto Actual', value: a.puesto_actual },
+                                    { name: 'estatus_general', label: 'Estatus General', type: 'select', value: a.estatus_general, options: estatusOpts }
+                                ]);
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-edit-insc').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const a = state.alumnos.find((x) => String(x.inscripcion_id) === String(btn.dataset.insc));
+                                if (!a) return;
+                                openEditModal(`Editar Inscripción (${a.matricula})`, 'inscripcion', a.inscripcion_id, [
+                                    { name: 'plan_id', label: 'Plan ID', type: 'number', value: a.plan_id },
+                                    { name: 'ciclo_ingreso_id', label: 'Ciclo Ingreso ID', type: 'number', value: a.ciclo_ingreso_id },
+                                    { name: 'generacion', label: 'Generación', value: a.generacion },
+                                    { name: 'estatus', label: 'Estatus Inscripción', type: 'select', value: a.estatus_inscripcion, options: estatusOpts }
+                                ]);
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-ver-exp').forEach((btn) => {
+                            btn.addEventListener('click', async () => {
+                                document.getElementById('exp-inscripcion-id').value = btn.dataset.insc;
+                                document.querySelector('.admin-tabs .tab-btn[data-tab="expediente"]')?.click();
+                                await cargarExpediente(btn.dataset.insc).catch((e) => logSalida({ ok: false, error: e.message }));
+                            });
+                        });
+                    }
+
+                    document.getElementById('btn-buscar-alumnos').addEventListener('click', () => cargarAlumnos().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-estatus-alumno').addEventListener('change', () => cargarAlumnos().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-alumnos').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarAlumnos().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 5. EXPEDIENTE DOCUMENTAL SEP
+                    async function cargarExpediente(inscripcionIdOverride = null) {
+                        const inscId = (inscripcionIdOverride || document.getElementById('exp-inscripcion-id').value).trim();
+                        if (!inscId) throw new Error('Ingresa un inscripcion_id para consultar el expediente.');
+                        const res = await apiFetch(`/api/expediente/inscripcion/${encodeURIComponent(inscId)}`);
+                        state.expediente = res.data || [];
+                        renderExpediente();
+                    }
+
+                    function renderExpediente() {
+                        const tbody = document.getElementById('tbody-expediente');
+                        if (!state.expediente.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Sin documentos inicializados para esta inscripción. Usa "Inicializar Documentos".</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.expediente.map((d) => `
+                                        <tr>
+                                            <td><strong>${escapeHtml(d.codigo)}</strong></td>
+                                            <td>${escapeHtml(d.nombre_documento)}</td>
+                                            <td><span class="ce-badge ${d.estatus === 'validado' ? 'ok' : (d.estatus === 'rechazado' ? 'off' : 'neutral')}">${escapeHtml(d.estatus)}</span></td>
+                                            <td>${d.archivo_digital_url ? escapeHtml(d.archivo_digital_url) : '<span class="text-muted">Sin archivo</span>'}</td>
+                                            <td>${d.cotejado_fisicamente ? 'Sí' : 'No'}</td>
+                                            <td>${escapeHtml(d.validado_por || '—')}${d.comentarios_rechazo ? `<br><span class="text-muted">${escapeHtml(d.comentarios_rechazo)}</span>` : ''}</td>
+                                            <td>
+                                                <button type="button" class="admin-btn sm btn-edit-exp" data-id="${d.expediente_id}">Validar / Editar</button>
+                                            </td>
+                                        </tr>
+                                    `).join('');
+
+                        tbody.querySelectorAll('.btn-edit-exp').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const d = state.expediente.find((x) => String(x.expediente_id) === String(btn.dataset.id));
+                                if (!d) return;
+                                openEditModal(`Documento SEP: ${d.nombre_documento}`, 'expediente', d.expediente_id, [
+                                    {
+                                        name: 'estatus', label: 'Estatus', type: 'select', value: d.estatus,
+                                        options: [
+                                            { value: 'pendiente', label: 'pendiente' },
+                                            { value: 'en_revision', label: 'en_revision' },
+                                            { value: 'validado', label: 'validado' },
+                                            { value: 'rechazado', label: 'rechazado' },
+                                            { value: 'no_aplica', label: 'no_aplica' }
+                                        ]
+                                    },
+                                    { name: 'archivo_digital_url', label: 'URL o Ruta Archivo Digital', value: d.archivo_digital_url },
+                                    { name: 'cotejado_fisicamente', label: 'Cotejado físicamente', type: 'checkbox', value: Boolean(d.cotejado_fisicamente) },
+                                    { name: 'validado_por', label: 'Validado por', value: d.validado_por },
+                                    { name: 'comentarios_rechazo', label: 'Comentarios / Observaciones', value: d.comentarios_rechazo }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('btn-cargar-expediente').addEventListener('click', () => cargarExpediente().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-inicializar-expediente').addEventListener('click', async () => {
+                        const inscId = document.getElementById('exp-inscripcion-id').value.trim();
+                        if (!inscId) return logSalida({ ok: false, error: 'Ingresa un inscripcion_id primero.' });
+                        try {
+                            const res = await apiFetch(`/api/expediente/${encodeURIComponent(inscId)}/inicializar`, { method: 'POST' });
+                            state.expediente = res.data || [];
+                            renderExpediente();
+                            logSalida(res);
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    // 6. DOCENTES
+                    async function cargarDocentes() {
+                        const q = document.getElementById('buscar-docentes').value.trim();
+                        const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+                        const res = await apiFetch(`/api/clases/docentes${qs}`);
+                        state.docentes = res.data || [];
+                        renderDocentes();
+                        sincronizarSelectoresBloque3();
+                    }
+
+                    function renderDocentes() {
+                        const tbody = document.getElementById('tbody-docentes');
+                        if (!state.docentes.length) {
+                            tbody.innerHTML = '<tr><td colspan="5" class="text-muted">No hay docentes registrados.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.docentes.map((d) => {
+                            const nombreFull = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
+                            return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(d.numero_empleado || '—')}</strong></td>
+                                                <td><strong>${escapeHtml(nombreFull)}</strong><br><span class="text-muted">${escapeHtml(d.email_personal)}</span></td>
+                                                <td>${escapeHtml(d.grado_academico || '—')} — ${escapeHtml(d.especialidad || '—')}</td>
+                                                <td><span class="ce-badge ${d.estatus === 'activo' ? 'ok' : 'off'}">${escapeHtml(d.estatus || '')}</span></td>
+                                                <td><button type="button" class="admin-btn sm btn-edit-doc" data-id="${d.docente_id}">Editar</button></td>
+                                            </tr>
+                                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-edit-doc').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const d = state.docentes.find((x) => String(x.docente_id) === String(btn.dataset.id));
+                                if (!d) return;
+                                openEditModal(`Editar Docente ${d.nombre} ${d.apellido_paterno}`, 'docente', d.docente_id, [
+                                    { name: 'numero_empleado', label: 'No. Empleado', value: d.numero_empleado },
+                                    { name: 'nombre', label: 'Nombre', value: d.nombre },
+                                    { name: 'apellido_paterno', label: 'Apellido Paterno', value: d.apellido_paterno },
+                                    { name: 'apellido_materno', label: 'Apellido Materno', value: d.apellido_materno },
+                                    { name: 'telefono_movil', label: 'Teléfono Móvil', value: d.telefono_movil },
+                                    { name: 'grado_academico', label: 'Grado Académico', value: d.grado_academico },
+                                    { name: 'especialidad', label: 'Especialidad', value: d.especialidad },
+                                    {
+                                        name: 'estatus', label: 'Estatus', type: 'select', value: d.estatus,
+                                        options: [
+                                            { value: 'activo', label: 'activo' },
+                                            { value: 'inactivo', label: 'inactivo' }
+                                        ]
+                                    }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-docente').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/clases/docentes', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    nombre: fd.get('nombre'),
+                                    apellido_paterno: fd.get('apellido_paterno'),
+                                    apellido_materno: fd.get('apellido_materno') || null,
+                                    email_personal: fd.get('email_personal'),
+                                    telefono_movil: fd.get('telefono_movil') || null,
+                                    numero_empleado: fd.get('numero_empleado') || null,
+                                    grado_academico: fd.get('grado_academico') || null,
+                                    especialidad: fd.get('especialidad') || null,
+                                    estatus: fd.get('estatus')
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarDocentes();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-docentes').addEventListener('click', () => cargarDocentes().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-docentes').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarDocentes().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 7. GRUPOS DE CLASE E INSCRIPCIÓN A GRUPO
+                    async function cargarGrupos() {
+                        const cicloId = document.getElementById('filtro-ciclo-grupos').value;
+                        const q = document.getElementById('buscar-grupos').value.trim();
+                        const params = new URLSearchParams();
+                        if (cicloId) params.set('ciclo_id', cicloId);
+                        if (q) params.set('q', q);
+                        const qs = params.toString() ? `?${params.toString()}` : '';
+                        const res = await apiFetch(`/api/clases/grupos${qs}`);
+                        state.grupos = res.data || [];
+                        renderGrupos();
+                        sincronizarSelectoresBloque3();
+                    }
+
+                    function renderGrupos() {
+                        const tbody = document.getElementById('tbody-grupos');
+                        if (!state.grupos.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No hay grupos registrados.</td></tr>';
+                            return;
+                        }
+
+                        const docenteOptions = [{ value: '', label: 'Sin asignar' }].concat(
+                            state.docentes.map((d) => ({
+                                value: d.docente_id,
+                                label: `${[d.nombre, d.apellido_paterno].filter(Boolean).join(' ')} (${d.numero_empleado || 'Doc'})`
+                            }))
+                        );
+
+                        tbody.innerHTML = state.grupos.map((g) => {
+                            const docNom = g.docente_nombre
+                                ? `${g.docente_nombre} ${g.docente_apellido_paterno || ''}`.trim()
+                                : '<span class="text-muted">Sin docente</span>';
+                            return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(g.clave_grupo)}</strong></td>
+                                                <td>${escapeHtml(g.codigo_ciclo)}<br><strong>${escapeHtml(g.nombre_materia)}</strong></td>
+                                                <td>${escapeHtml(docNom)}</td>
+                                                <td>${escapeHtml(g.modalidad_grupo || '')}<br><span class="text-muted">${escapeHtml(g.horario_resumen || '—')}</span></td>
+                                                <td>${g.total_inscritos ?? 0} / ${g.cupo_maximo}</td>
+                                                <td><span class="ce-badge ${g.estatus === 'abierto' || g.estatus === 'en_curso' ? 'ok' : 'neutral'}">${escapeHtml(g.estatus || '')}</span></td>
+                                                <td>
+                                                    <div class="row-actions">
+                                                        <button type="button" class="admin-btn sm btn-edit-grupo" data-id="${g.grupo_id}">Editar</button>
+                                                        <button type="button" class="admin-btn secondary sm btn-ver-kardex-grupo" data-id="${g.grupo_id}">Kárdex</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-edit-grupo').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const g = state.grupos.find((x) => String(x.grupo_id) === String(btn.dataset.id));
+                                if (!g) return;
+                                openEditModal(`Editar Grupo ${g.clave_grupo}`, 'grupo', g.grupo_id, [
+                                    { name: 'clave_grupo', label: 'Clave Grupo', value: g.clave_grupo },
+                                    { name: 'docente_id', label: 'Docente Asignado', type: 'select', value: g.docente_id || '', options: docenteOptions },
+                                    {
+                                        name: 'modalidad_grupo', label: 'Modalidad Grupo', type: 'select', value: g.modalidad_grupo,
+                                        options: [
+                                            { value: 'mixta', label: 'mixta' },
+                                            { value: 'escolarizada', label: 'escolarizada' },
+                                            { value: 'no_escolarizada', label: 'no_escolarizada' }
+                                        ]
+                                    },
+                                    { name: 'cupo_maximo', label: 'Cupo Máximo', type: 'number', value: g.cupo_maximo },
+                                    { name: 'aula_o_enlace', label: 'Aula / Enlace', value: g.aula_o_enlace },
+                                    { name: 'horario_resumen', label: 'Horario Resumen', value: g.horario_resumen },
+                                    {
+                                        name: 'estatus', label: 'Estatus', type: 'select', value: g.estatus,
+                                        options: [
+                                            { value: 'abierto', label: 'abierto' },
+                                            { value: 'en_curso', label: 'en_curso' },
+                                            { value: 'cerrado', label: 'cerrado' }
+                                        ]
+                                    }
+                                ]);
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-ver-kardex-grupo').forEach((btn) => {
+                            btn.addEventListener('click', async () => {
+                                document.getElementById('filtro-grupo-kardex').value = btn.dataset.id;
+                                document.querySelector('.admin-tabs .tab-btn[data-tab="kardex"]')?.click();
+                                await cargarKardex().catch((e) => logSalida({ ok: false, error: e.message }));
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-grupo').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/clases/grupos', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    ciclo_id: Number(fd.get('ciclo_id')),
+                                    materia_id: Number(fd.get('materia_id')),
+                                    docente_id: fd.get('docente_id') || null,
+                                    clave_grupo: fd.get('clave_grupo'),
+                                    modalidad_grupo: fd.get('modalidad_grupo'),
+                                    cupo_maximo: Number(fd.get('cupo_maximo')),
+                                    aula_o_enlace: fd.get('aula_o_enlace') || null,
+                                    horario_resumen: fd.get('horario_resumen') || null,
+                                    estatus: fd.get('estatus')
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarGrupos();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('form-inscribir-grupo').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/clases/inscripciones-grupo', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    grupo_id: fd.get('grupo_id'),
+                                    inscripcion_id: fd.get('inscripcion_id'),
+                                    tipo_cursamiento: fd.get('tipo_cursamiento')
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await Promise.all([cargarGrupos(), cargarKardex()]);
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-grupos').addEventListener('click', () => cargarGrupos().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-ciclo-grupos').addEventListener('change', () => cargarGrupos().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-grupos').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarGrupos().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 8. KÁRDEX Y CALIFICACIONES
+                    async function cargarKardex() {
+                        const grupoId = document.getElementById('filtro-grupo-kardex').value;
+                        const estado = document.getElementById('filtro-estado-kardex').value;
+                        const q = document.getElementById('buscar-kardex').value.trim();
+                        const params = new URLSearchParams();
+                        if (grupoId) params.set('grupo_id', grupoId);
+                        if (estado) params.set('estado', estado);
+                        if (q) params.set('q', q);
+                        const qs = params.toString() ? `?${params.toString()}` : '';
+                        const res = await apiFetch(`/api/clases/kardex${qs}`);
+                        state.kardex = res.data || [];
+                        renderKardex();
+                    }
+
+                    function renderKardex() {
+                        const tbody = document.getElementById('tbody-kardex');
+                        if (!state.kardex.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Sin registros de kárdex encontrados.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.kardex.map((k) => {
+                            const nom = [k.nombre, k.apellido_paterno, k.apellido_materno].filter(Boolean).join(' ');
+                            return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(k.matricula)}</strong><br>${escapeHtml(nom)}</td>
+                                                <td><strong>${escapeHtml(k.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(k.codigo_ciclo)}</span></td>
+                                                <td>${escapeHtml(k.clave_materia_sep)} — ${escapeHtml(k.nombre_materia)}</td>
+                                                <td><strong>${k.calificacion_final !== null && k.calificacion_final !== undefined ? escapeHtml(k.calificacion_final) : '—'}</strong></td>
+                                                <td>${k.porcentaje_asistencia !== null && k.porcentaje_asistencia !== undefined ? `${escapeHtml(k.porcentaje_asistencia)}%` : '—'}</td>
+                                                <td><span class="ce-badge ${k.estado_academico === 'aprobado' ? 'ok' : (k.estado_academico === 'reprobado' ? 'off' : 'neutral')}">${escapeHtml(k.estado_academico || '')}</span></td>
+                                                <td>
+                                                    <button type="button" class="admin-btn sm btn-edit-kardex" data-id="${k.kardex_id}">Calificar</button>
+                                                </td>
+                                            </tr>
+                                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-edit-kardex').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const k = state.kardex.find((x) => String(x.kardex_id) === String(btn.dataset.id));
+                                if (!k) return;
+                                openEditModal(`Calificar Kárdex (${k.matricula} — ${k.clave_materia_sep})`, 'kardex', k.kardex_id, [
+                                    { name: 'calificacion_final', label: 'Calificación Final', type: 'number', step: '0.01', min: '0', max: '10', value: k.calificacion_final },
+                                    { name: 'porcentaje_asistencia', label: '% Asistencia', type: 'number', step: '0.01', min: '0', max: '100', value: k.porcentaje_asistencia },
+                                    {
+                                        name: 'estado_academico', label: 'Estado Académico', type: 'select', value: k.estado_academico,
+                                        options: [
+                                            { value: 'cursando', label: 'cursando' },
+                                            { value: 'aprobado', label: 'aprobado' },
+                                            { value: 'reprobado', label: 'reprobado' },
+                                            { value: 'baja', label: 'baja' }
+                                        ]
+                                    },
+                                    { name: 'observaciones', label: 'Observaciones', value: k.observaciones }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('btn-buscar-kardex').addEventListener('click', () => cargarKardex().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-grupo-kardex').addEventListener('change', () => cargarKardex().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-estado-kardex').addEventListener('change', () => cargarKardex().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-kardex').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarKardex().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // 9. EVALUACIÓN DOCENTE
+                    async function cargarEvaluaciones() {
+                        const docenteId = document.getElementById('filtro-docente-eval').value;
+                        const q = document.getElementById('buscar-evaluacion').value.trim();
+                        const params = new URLSearchParams();
+                        if (docenteId) params.set('docente_id', docenteId);
+                        if (q) params.set('q', q);
+                        const qs = params.toString() ? `?${params.toString()}` : '';
+                        const res = await apiFetch(`/api/evaluacion/docentes${qs}`);
+                        state.evaluaciones = res.data || [];
+                        renderEvaluaciones();
+                    }
+
+                    function renderEvaluaciones() {
+                        const tbody = document.getElementById('tbody-evaluacion');
+                        if (!state.evaluaciones.length) {
+                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">Sin evaluaciones registradas.</td></tr>';
+                            return;
+                        }
+
+                        tbody.innerHTML = state.evaluaciones.map((ev) => {
+                            const docNom = `${ev.docente_nombre || ''} ${ev.docente_apellido_paterno || ''}`.trim();
+                            return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(docNom)}</strong></td>
+                                                <td><strong>${escapeHtml(ev.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(ev.nombre_materia)}</span></td>
+                                                <td>${escapeHtml(ev.puntaje_dominio)} / ${escapeHtml(ev.puntaje_didactica)} / ${escapeHtml(ev.puntaje_puntualidad)} / ${escapeHtml(ev.puntaje_retro)}</td>
+                                                <td><span class="ce-badge ok">${escapeHtml(ev.puntaje_promedio)}</span></td>
+                                                <td>${escapeHtml(ev.comentarios || '—')}</td>
+                                                <td>
+                                                    <button type="button" class="admin-btn sm btn-edit-eval" data-id="${ev.evaluacion_id}">Editar</button>
+                                                </td>
+                                            </tr>
+                                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-edit-eval').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const ev = state.evaluaciones.find((x) => String(x.evaluacion_id) === String(btn.dataset.id));
+                                if (!ev) return;
+                                openEditModal(`Editar Evaluación (${ev.clave_grupo})`, 'evaluacion', ev.evaluacion_id, [
+                                    { name: 'puntaje_dominio', label: 'Dominio del Tema (0-5)', type: 'number', step: '0.1', min: '0', max: '5', value: ev.puntaje_dominio },
+                                    { name: 'puntaje_didactica', label: 'Didáctica (0-5)', type: 'number', step: '0.1', min: '0', max: '5', value: ev.puntaje_didactica },
+                                    { name: 'puntaje_puntualidad', label: 'Puntualidad (0-5)', type: 'number', step: '0.1', min: '0', max: '5', value: ev.puntaje_puntualidad },
+                                    { name: 'puntaje_retro', label: 'Retroalimentación (0-5)', type: 'number', step: '0.1', min: '0', max: '5', value: ev.puntaje_retro },
+                                    { name: 'comentarios', label: 'Comentarios', value: ev.comentarios }
+                                ]);
+                            });
+                        });
+                    }
+
+                    document.getElementById('form-crear-evaluacion').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/evaluacion/docentes', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    grupo_id: fd.get('grupo_id'),
+                                    docente_id: fd.get('docente_id'),
+                                    puntaje_dominio: Number(fd.get('puntaje_dominio')),
+                                    puntaje_didactica: Number(fd.get('puntaje_didactica')),
+                                    puntaje_puntualidad: Number(fd.get('puntaje_puntualidad')),
+                                    puntaje_retro: Number(fd.get('puntaje_retro')),
+                                    comentarios: fd.get('comentarios') || null
+                                })
+                            });
+                            logSalida(res);
+                            e.target.reset();
+                            await cargarEvaluaciones();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    });
+
+                    document.getElementById('btn-buscar-evaluacion').addEventListener('click', () => cargarEvaluaciones().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('filtro-docente-eval').addEventListener('change', () => cargarEvaluaciones().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('buscar-evaluacion').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); cargarEvaluaciones().catch((err) => logSalida({ ok: false, error: err.message })); }
+                    });
+
+                    // Carga general Bloques 1, 2 y 3
+                    async function cargarTodoControlEscolar() {
+                        await Promise.all([
+                            cargarCiclos(),
+                            cargarProgramasRvoe(),
+                            cargarMaterias(),
+                            cargarAlumnos(),
+                            cargarDocentes(),
+                            cargarGrupos(),
+                            cargarKardex(),
+                            cargarEvaluaciones()
+                        ]);
+                        if (document.getElementById('exp-inscripcion-id').value.trim()) {
+                            await cargarExpediente().catch(() => { });
+                        }
                     }
 
                     document.getElementById('btn-guardar-cfg').addEventListener('click', saveConfig);
                     document.getElementById('btn-cargar-rvoe').addEventListener('click', () => cargarProgramasRvoe().catch((e) => logSalida({ ok: false, error: e.message })));
-                    document.getElementById('btn-refrescar-todo-b1').addEventListener('click', () => cargarTodoBloque1().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-refrescar-todo').addEventListener('click', () => cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message })));
 
                     document.addEventListener('DOMContentLoaded', async () => {
                         if (typeof requireAuth === 'function') {
@@ -1554,7 +2614,7 @@
                         if (tokenInput) tokenInput.value = saved.token || (typeof getToken === 'function' ? getToken() : '') || '';
 
                         if (getConfig().baseUrl) {
-                            cargarTodoBloque1().catch((e) => logSalida({ ok: false, error: e.message }));
+                            cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message }));
                         }
                     });
                 })();
