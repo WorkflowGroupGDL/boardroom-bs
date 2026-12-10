@@ -554,7 +554,7 @@
         </header>
 
         <!-- Banner Superior -->
-        <section class="user-page header-text" id="top">
+        <section class="user-page header-text">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
@@ -1329,6 +1329,25 @@
 
             apiBaseInput.value = localStorage.getItem('bbs_api_base') || window.location.origin;
             apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
+
+            async function apiFetch(path, opts = {}) {
+                const res = await fetch(`${getApiBase()}${path}`, {
+                    ...opts,
+                    headers: { ...getHeaders(), ...(opts.headers || {}) }
+                });
+                if (res.status === 204) return null;
+                const rawText = await res.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch {
+                    throw new Error(rawText.trim() || `Error HTTP ${res.status}`);
+                }
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.error || data.message || `Error HTTP ${res.status}`);
+                }
+                return data;
+            }
 
             document.getElementById('btnGuardarKey').addEventListener('click', () => {
                 localStorage.setItem('bbs_api_base', apiBaseInput.value.trim().replace(/\/+$/, ''));
