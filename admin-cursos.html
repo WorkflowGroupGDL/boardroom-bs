@@ -76,8 +76,76 @@
 
         <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
 
-        <!-- Estilos aislados exclusivamente para el área operativa de administración -->
+        <!-- Estilos aislados para menú principal y área operativa de administración -->
         <style>
+            /* Protección del menú principal frente a Material Kit */
+            .header-area .main-nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                position: relative;
+                min-height: 80px;
+            }
+
+            .header-area .main-nav .nav {
+                display: flex;
+                align-items: center;
+                flex-wrap: nowrap;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .header-area .main-nav .nav li {
+                position: relative;
+                white-space: nowrap;
+            }
+
+            .header-area .main-nav .nav li.has-sub>ul.sub-menu {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                min-width: 220px;
+                z-index: 999;
+                list-style: none;
+                margin: 0;
+                padding: 0.4rem 0;
+            }
+
+            .header-area .main-nav .nav li.has-sub>ul.sub-menu li.has-sub>ul.sub-menu {
+                top: 0;
+                left: 100%;
+            }
+
+            @media (max-width: 991px) {
+                .header-area .main-nav .nav {
+                    display: none;
+                    flex-direction: column;
+                    align-items: stretch;
+                    width: 100%;
+                    position: absolute;
+                    top: 100%;
+                    left: 0;
+                    background: #ffffff;
+                    z-index: 1000;
+                    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+                }
+
+                .header-area .main-nav .nav.active,
+                .header-area .main-nav .nav.show {
+                    display: flex;
+                }
+
+                .header-area .main-nav .nav li.has-sub>ul.sub-menu,
+                .header-area .main-nav .nav li.has-sub>ul.sub-menu li.has-sub>ul.sub-menu {
+                    position: static;
+                    left: auto;
+                    top: auto;
+                    box-shadow: none;
+                }
+            }
+
+            /* Workspace de Control Escolar */
             .admin-workspace {
                 color: #0f172a;
                 padding-bottom: 2.5rem;
@@ -213,6 +281,7 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                gap: 0.35rem;
                 transition: background-color 0.2s ease;
             }
 
@@ -220,20 +289,163 @@
                 background: #1e293b;
             }
 
-            .admin-workspace .admin-btn.secondary {
+            .admin-workspace .admin-btn.sm,
+            .ce-modal-card .admin-btn.sm {
+                padding: 0.38rem 0.68rem;
+                font-size: 0.8rem;
+            }
+
+            .admin-workspace .admin-btn.secondary,
+            .ce-modal-card .admin-btn.secondary {
                 background: #475569;
                 color: #ffffff;
             }
 
-            .admin-workspace .admin-btn.secondary:hover {
+            .admin-workspace .admin-btn.secondary:hover,
+            .ce-modal-card .admin-btn.secondary:hover {
                 background: #334155;
             }
 
-            .admin-workspace .row-actions {
+            .ce-modal-card .admin-btn {
+                background: #0f172a;
+                color: #ffffff;
+                border: none;
+                padding: 0.55rem 0.95rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 0.88rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .admin-workspace .row-actions,
+            .ce-modal-card .row-actions {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 0.55rem;
                 align-items: center;
+            }
+
+            /* Toolbar y Grid / Tablas de Control Escolar */
+            .admin-workspace .table-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.65rem;
+                margin-bottom: 0.85rem;
+            }
+
+            .admin-workspace .table-responsive-box {
+                width: 100%;
+                overflow-x: auto;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                background: #ffffff;
+            }
+
+            table.ce-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.86rem;
+                color: #0f172a;
+                min-width: 680px;
+            }
+
+            table.ce-table thead th {
+                background: #f8fafc;
+                color: #1e293b;
+                font-weight: 700;
+                text-align: left;
+                padding: 0.72rem 0.8rem;
+                border-bottom: 2px solid #cbd5e1;
+                white-space: nowrap;
+            }
+
+            table.ce-table tbody td {
+                padding: 0.68rem 0.8rem;
+                border-bottom: 1px solid #e2e8f0;
+                vertical-align: middle;
+            }
+
+            table.ce-table tbody tr:nth-child(even) {
+                background-color: #fcfcfd;
+            }
+
+            table.ce-table tbody tr:hover {
+                background-color: #f1f5f9;
+            }
+
+            .ce-badge {
+                display: inline-block;
+                padding: 0.2rem 0.55rem;
+                border-radius: 999px;
+                font-size: 0.76rem;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            .ce-badge.ok {
+                background: #dcfce7;
+                color: #166534;
+            }
+
+            .ce-badge.off {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .ce-badge.neutral {
+                background: #e2e8f0;
+                color: #334155;
+            }
+
+            /* Modal Genérico de Edición */
+            .ce-modal-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.6);
+                z-index: 2000;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .ce-modal-backdrop.open {
+                display: flex;
+            }
+
+            .ce-modal-card {
+                background: #ffffff;
+                color: #0f172a;
+                width: 100%;
+                max-width: 680px;
+                max-height: 88vh;
+                overflow-y: auto;
+                border-radius: 12px;
+                padding: 1.35rem;
+                box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+                border: 1px solid #e2e8f0;
+            }
+
+            .ce-modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+                padding-bottom: 0.65rem;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .ce-modal-header h4 {
+                margin: 0;
+                font-size: 1.08rem;
+                font-weight: 700;
+                color: #0f172a;
             }
 
             .admin-workspace pre.admin-console {
@@ -337,7 +549,7 @@
 
                                 <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
-                                    <a target="_self" href="#admision-y-becas" class="active">Admisiones y Becas</a>
+                                    <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
                                         <li><a target="_self" href="admisiones.html">Admisiones</a></li>
                                         <li><a target="_self" href="becas.html">Becas</a></li>
@@ -800,8 +1012,8 @@
                 </div>
 
                 <!-- =====================================================================
-                                       MODAL DE PAGOS / ABONOS E HISTORIAL
-                                       ===================================================================== -->
+                MODAL DE PAGOS / ABONOS E HISTORIAL
+                ===================================================================== -->
                 <div id="modalPagos" class="modal-backdrop">
                     <div class="modal-box">
                         <div class="modal-header">
@@ -863,8 +1075,8 @@
                 </div>
 
                 <!-- =====================================================================
-                                       MODAL DE EVALUACIÓN Y CONSTANCIA
-                                       ===================================================================== -->
+                MODAL DE EVALUACIÓN Y CONSTANCIA
+                ===================================================================== -->
                 <div id="modalAcademico" class="modal-backdrop">
                     <div class="modal-box">
                         <div class="modal-header">
@@ -926,7 +1138,6 @@
                 <br><br>
             </div>
         </section>
-
 
         <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
         <section class="contact-us" id="contact">
@@ -1153,7 +1364,7 @@
         </section>
         <!-- ---- END FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
 
-        <!-- Scripts base (igual que dashboard_2.html) -->
+        <!-- Scripts base -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
