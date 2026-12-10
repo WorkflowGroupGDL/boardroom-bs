@@ -5,7 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta name="description"
-            content="Administración de control escolar de Boardroom Business School: programas, RVOE, planes de estudio, materias, personas, admisiones, alumnos, expediente SEP, docentes, grupos, kárdex, evaluación, cierre, constancias, finanzas y auditoría.">
+            content="Administración de control escolar de Boardroom Business School: programas, RVOE, planes de estudio, materias, personas, admisiones, alumnos, expediente SEP, docentes, grupos, kárdex, evaluación, cierre, constancias, finanzas, alianzas y auditoría.">
         <meta name="author" content="Boardroom Business School">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -465,7 +465,8 @@
                             <h2>Boardroom Business School — Control Escolar Integral</h2>
                             <div class="small text-muted">Académico, RVOE, planes, materias, personas/admisiones,
                                 alumnos, SEP, docentes, grupos, kárdex, evaluación, cierre, constancias, finanzas,
-                                asistencia, convenios, titulación, avisos, usuarios y auditoría.</div>
+                                alianzas y comisiones, asistencia, convenios, titulación, avisos, usuarios y auditoría.
+                            </div>
                         </div>
                         <button type="button" id="btn-refrescar-todo" class="admin-btn">Refrescar Datos</button>
                     </div>
@@ -506,6 +507,7 @@
                         <button type="button" class="tab-btn" data-tab="evaluacion">Evaluación Docente</button>
                         <button type="button" class="tab-btn" data-tab="cierre">Cierre y Constancias</button>
                         <button type="button" class="tab-btn" data-tab="finanzas">Finanzas y Becas</button>
+                        <button type="button" class="tab-btn" data-tab="alianzas">Alianzas y Comisiones</button>
                         <button type="button" class="tab-btn" data-tab="titulacion">Servicio y Titulación</button>
                         <button type="button" class="tab-btn" data-tab="sistema">Avisos, Usuarios y Auditoría</button>
                     </nav>
@@ -929,7 +931,7 @@
                     </div>
 
                     <!-- ============================================================== -->
-                    <!-- 4. ALUMNOS E INSCRIPCIONES                                     -->
+                    <!-- 4. ALUMNOS E INSCRIPCIONES (CON ALIANZA / REFERIDO)            -->
                     <!-- ============================================================== -->
                     <div id="tab-alumnos" class="tab-panel">
                         <div class="admin-card">
@@ -937,7 +939,7 @@
                             <div class="table-toolbar">
                                 <div class="row-actions" style="flex: 1;">
                                     <input type="text" class="admin-input" id="buscar-alumnos"
-                                        placeholder="Buscar por matrícula, nombre, correo o empresa..."
+                                        placeholder="Buscar por matrícula, nombre, correo, empresa o aliado..."
                                         style="max-width: 340px;" />
                                     <select class="admin-input" id="filtro-estatus-alumno" style="max-width: 200px;">
                                         <option value="">Todos los estatus</option>
@@ -960,6 +962,7 @@
                                             <th>Matrícula</th>
                                             <th>Alumno / Correo</th>
                                             <th>Programa / Plan</th>
+                                            <th>Alianza / Referido</th>
                                             <th>Ciclo / Gen.</th>
                                             <th>Estatus</th>
                                             <th>Acciones</th>
@@ -967,7 +970,7 @@
                                     </thead>
                                     <tbody id="tbody-alumnos">
                                         <tr>
-                                            <td colspan="6" class="text-muted">Sin alumnos cargados.</td>
+                                            <td colspan="7" class="text-muted">Sin alumnos cargados.</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1653,6 +1656,38 @@
                         </div>
 
                         <div class="admin-card">
+                            <div class="table-toolbar">
+                                <h3 style="margin:0;">Comisiones por Alianzas Comerciales</h3>
+                                <div class="row-actions">
+                                    <button type="button" id="btn-aprobar-comisiones-fin" class="admin-btn sm">Aprobar
+                                        Disponibles</button>
+                                    <button type="button" id="btn-ir-alianzas-fin" class="admin-btn secondary sm">Ir a
+                                        Alianzas y Liquidación</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Aliado / Código</th>
+                                            <th>Alumno / Matrícula</th>
+                                            <th>Base / Tarifa</th>
+                                            <th>Comisión</th>
+                                            <th>Disp. Cobro / Liq.</th>
+                                            <th>Estatus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-comisiones-finanzas">
+                                        <tr>
+                                            <td colspan="6" class="text-muted">Sin comisiones de aliados registradas.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="admin-card">
                             <h3>Convenios de Pago / Parcialidades</h3>
                             <form id="form-crear-convenio" class="mb-3">
                                 <div class="admin-grid">
@@ -1701,7 +1736,204 @@
                     </div>
 
                     <!-- ============================================================== -->
-                    <!-- 13. SERVICIO SOCIAL, PRÁCTICAS Y TITULACIÓN                  -->
+                    <!-- 13. ALIANZAS COMERCIALES, REFERIDOS Y COMISIONES               -->
+                    <!-- ============================================================== -->
+                    <div id="tab-alianzas" class="tab-panel">
+                        <div class="admin-card">
+                            <h3>Registrar Aliado Comercial</h3>
+                            <form id="form-crear-alianza">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Nombre Aliado
+                                        <input type="text" class="admin-input" name="nombre_aliado"
+                                            placeholder="Organización / Partner Comercial" required />
+                                    </label>
+                                    <label class="admin-field">Código de Referido
+                                        <input type="text" class="admin-input" name="codigo_referido"
+                                            placeholder="PARTNER2027" required />
+                                    </label>
+                                    <label class="admin-field">Correo Contacto
+                                        <input type="email" class="admin-input" name="email_contacto"
+                                            placeholder="aliado@empresa.com" />
+                                    </label>
+                                    <label class="admin-field">Tipo Comisión
+                                        <select class="admin-input" name="tipo_comision">
+                                            <option value="porcentaje">porcentaje</option>
+                                            <option value="monto_fijo">monto_fijo</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Valor Comisión
+                                        <input type="number" step="0.01" class="admin-input" name="valor_comision"
+                                            value="10" required />
+                                    </label>
+                                    <label class="admin-field">Base de Cálculo
+                                        <select class="admin-input" name="base_calculo">
+                                            <option value="monto_neto">monto_neto</option>
+                                            <option value="monto_bruto">monto_bruto</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Días de Garantía
+                                        <input type="number" class="admin-input" name="dias_garantia" value="15" />
+                                    </label>
+                                    <label class="admin-field">Webhook URL (https://)
+                                        <input type="url" class="admin-input" name="webhook_url"
+                                            placeholder="https://..." />
+                                    </label>
+                                    <label class="admin-field">Webhook Secret
+                                        <input type="text" class="admin-input" name="webhook_secret" />
+                                    </label>
+                                </div>
+                                <label class="admin-field-inline"><input type="checkbox" name="webhook_activo" />
+                                    Webhook activo</label>
+                                <div class="row-actions">
+                                    <button type="submit" class="admin-btn">Guardar Aliado</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Aliados Comerciales y Webhook</h3>
+                            <div class="table-toolbar">
+                                <input type="text" class="admin-input" id="buscar-alianzas"
+                                    placeholder="Buscar por aliado, código de referido o correo..."
+                                    style="max-width: 340px;" />
+                                <button type="button" id="btn-buscar-alianzas"
+                                    class="admin-btn secondary sm">Buscar</button>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Aliado / Código</th>
+                                            <th>Contacto</th>
+                                            <th>Comisión / Base</th>
+                                            <th>Garantía</th>
+                                            <th>Webhook</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-alianzas">
+                                        <tr>
+                                            <td colspan="6" class="text-muted">Sin aliados cargados.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Referidos / Alumnos Inscritos por Aliado</h3>
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex:1;">
+                                    <select class="admin-input" id="select-aliado-referidos" style="max-width:260px;">
+                                        <option value="">Selecciona un aliado...</option>
+                                    </select>
+                                    <select class="admin-input" id="filtro-ref-inscripcion" style="max-width:190px;">
+                                        <option value="">Estatus inscripción</option>
+                                        <option value="prospecto">prospecto</option>
+                                        <option value="admitido">admitido</option>
+                                        <option value="activo">activo</option>
+                                        <option value="egresado">egresado</option>
+                                        <option value="titulado">titulado</option>
+                                    </select>
+                                    <select class="admin-input" id="filtro-ref-comision" style="max-width:190px;">
+                                        <option value="">Estatus comisión</option>
+                                        <option value="pendiente">pendiente</option>
+                                        <option value="aprobada">aprobada</option>
+                                        <option value="liquidada">liquidada</option>
+                                        <option value="cancelada">cancelada</option>
+                                    </select>
+                                    <button type="button" id="btn-cargar-referidos"
+                                        class="admin-btn secondary sm">Consultar Referidos</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Persona / Alumno</th>
+                                            <th>Inscripción / Gen.</th>
+                                            <th>Código / Atribución</th>
+                                            <th>Pagado Confirmado</th>
+                                            <th>Comisión</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-referidos-aliado">
+                                        <tr>
+                                            <td colspan="6" class="text-muted">Selecciona un aliado para ver sus
+                                                alumnos/referidos inscritos.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Comisiones de Aliados — Aprobación y Liquidación</h3>
+                            <form id="form-liquidar-comisiones" class="mb-3">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Aliado a Liquidar
+                                        <select class="admin-input" id="select-aliado-liquidar" name="aliado_id"
+                                            required>
+                                            <option value="">Selecciona aliado...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Referencia de Liquidación
+                                        <input type="text" class="admin-input" name="referencia_liquidacion"
+                                            placeholder="SPEI-2026-12-001" required />
+                                    </label>
+                                    <label class="admin-field">Fecha Liquidación (opcional)
+                                        <input type="date" class="admin-input" name="fecha_liquidacion" />
+                                    </label>
+                                </div>
+                                <div class="row-actions">
+                                    <button type="button" id="btn-aprobar-disponibles"
+                                        class="admin-btn secondary">Aprobar Comisiones Disponibles</button>
+                                    <button type="submit" class="admin-btn">Liquidar Comisiones Aprobadas</button>
+                                </div>
+                            </form>
+
+                            <div class="table-toolbar">
+                                <div class="row-actions" style="flex:1;">
+                                    <select class="admin-input" id="filtro-com-aliado" style="max-width:240px;">
+                                        <option value="">Todos los aliados</option>
+                                    </select>
+                                    <select class="admin-input" id="filtro-com-estatus" style="max-width:190px;">
+                                        <option value="">Todos los estatus</option>
+                                        <option value="pendiente">pendiente</option>
+                                        <option value="aprobada">aprobada</option>
+                                        <option value="liquidada">liquidada</option>
+                                        <option value="cancelada">cancelada</option>
+                                    </select>
+                                    <button type="button" id="btn-buscar-comisiones"
+                                        class="admin-btn secondary sm">Filtrar Comisiones</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Aliado / Código</th>
+                                            <th>Alumno / Matrícula</th>
+                                            <th>Base / Tarifa</th>
+                                            <th>Monto Comisión</th>
+                                            <th>Disp. Cobro</th>
+                                            <th>Liquidación</th>
+                                            <th>Estatus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-comisiones">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin comisiones cargadas.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- 14. SERVICIO SOCIAL, PRÁCTICAS Y TITULACIÓN                  -->
                     <!-- ============================================================== -->
                     <div id="tab-titulacion" class="tab-panel">
                         <div class="admin-card">
@@ -1812,7 +2044,7 @@
                     </div>
 
                     <!-- ============================================================== -->
-                    <!-- 14. AVISOS, USUARIOS/ROLES Y AUDITORÍA                         -->
+                    <!-- 15. AVISOS, USUARIOS/ROLES Y AUDITORÍA                         -->
                     <!-- ============================================================== -->
                     <div id="tab-sistema" class="tab-panel">
                         <div class="admin-card">
@@ -2085,6 +2317,9 @@
                         becas: [],
                         cargos: [],
                         convenios: [],
+                        alianzas: [],
+                        referidosAliado: [],
+                        comisiones: [],
                         servicioPracticas: [],
                         procesosTitulacion: [],
                         avisos: [],
@@ -2148,15 +2383,15 @@
                         return json;
                     }
 
-                    // Tabs
+                    function activarTab(targetTab) {
+                        document.querySelectorAll('.admin-workspace .tab-btn').forEach((b) => b.classList.remove('active'));
+                        document.querySelectorAll('.admin-workspace .tab-panel').forEach((p) => p.classList.remove('active'));
+                        document.querySelector(`.admin-workspace .tab-btn[data-tab="${targetTab}"]`)?.classList.add('active');
+                        document.getElementById(`tab-${targetTab}`)?.classList.add('active');
+                    }
+
                     document.querySelectorAll('.admin-workspace .tab-btn').forEach((btn) => {
-                        btn.addEventListener('click', () => {
-                            const targetTab = btn.getAttribute('data-tab');
-                            document.querySelectorAll('.admin-workspace .tab-btn').forEach((b) => b.classList.remove('active'));
-                            document.querySelectorAll('.admin-workspace .tab-panel').forEach((p) => p.classList.remove('active'));
-                            btn.classList.add('active');
-                            document.getElementById(`tab-${targetTab}`)?.classList.add('active');
-                        });
+                        btn.addEventListener('click', () => activarTab(btn.getAttribute('data-tab')));
                     });
 
                     // Modal
@@ -2226,28 +2461,29 @@
 
                         try {
                             const endpoints = {
-                                ciclo: `/api/academico/ciclos/${id}`,
-                                programa: `/api/academico/programas/${id}`,
-                                rvoe: `/api/academico/rvoes/${id}`,
-                                plan: `/api/academico/planes-estudio/${id}`,
-                                materia: `/api/academico/materias/${id}`,
-                                persona: `/api/personas/${id}`,
-                                alumno: `/api/academico/alumnos/${id}`,
-                                inscripcion: `/api/academico/inscripciones/${id}`,
-                                expediente: `/api/expediente/${id}`,
-                                docente: `/api/clases/docentes/${id}`,
-                                grupo: `/api/clases/grupos/${id}`,
-                                kardex: `/api/clases/kardex/${id}`,
-                                evaluacion: `/api/evaluacion/docentes/${id}`,
-                                cierre: `/api/cierre/${id}`,
-                                sp: `/api/titulacion/servicio-practicas/${id}`,
-                                titulacion: `/api/titulacion/procesos/${id}`
+                                ciclo: { url: `/api/academico/ciclos/${id}`, method: 'PATCH' },
+                                programa: { url: `/api/academico/programas/${id}`, method: 'PATCH' },
+                                rvoe: { url: `/api/academico/rvoes/${id}`, method: 'PATCH' },
+                                plan: { url: `/api/academico/planes-estudio/${id}`, method: 'PATCH' },
+                                materia: { url: `/api/academico/materias/${id}`, method: 'PATCH' },
+                                persona: { url: `/api/personas/${id}`, method: 'PATCH' },
+                                alumno: { url: `/api/academico/alumnos/${id}`, method: 'PATCH' },
+                                inscripcion: { url: `/api/academico/inscripciones/${id}`, method: 'PATCH' },
+                                expediente: { url: `/api/expediente/${id}`, method: 'PATCH' },
+                                docente: { url: `/api/clases/docentes/${id}`, method: 'PATCH' },
+                                grupo: { url: `/api/clases/grupos/${id}`, method: 'PATCH' },
+                                kardex: { url: `/api/clases/kardex/${id}`, method: 'PATCH' },
+                                evaluacion: { url: `/api/evaluacion/docentes/${id}`, method: 'PATCH' },
+                                cierre: { url: `/api/cierre/${id}`, method: 'PATCH' },
+                                alianzaWebhook: { url: `/api/alianzas/${id}/webhook`, method: 'PATCH' },
+                                sp: { url: `/api/titulacion/servicio-practicas/${id}`, method: 'PATCH' },
+                                titulacion: { url: `/api/titulacion/procesos/${id}`, method: 'PATCH' }
                             };
-                            const endpoint = endpoints[type];
-                            if (!endpoint) throw new Error('Tipo de edición no soportado');
+                            const cfg = endpoints[type];
+                            if (!cfg) throw new Error('Tipo de edición no soportado');
 
-                            const res = await apiFetch(endpoint, {
-                                method: 'PATCH',
+                            const res = await apiFetch(cfg.url, {
+                                method: cfg.method,
                                 body: JSON.stringify(payload)
                             });
                             logSalida(res);
@@ -2339,6 +2575,24 @@
                             `<option value="${c.concepto_id}">${escapeHtml(c.clave_concepto)} — ${escapeHtml(c.nombre_concepto)} ($${escapeHtml(c.monto_base)})</option>`
                         ).join('');
                         document.getElementById('select-concepto-cargo').innerHTML = `<option value="">Selecciona concepto...</option>${concOpts}`;
+
+                        const aliadoOpts = state.alianzas.map((al) => {
+                            const aid = al.aliado_id;
+                            return `<option value="${escapeHtml(aid)}">${escapeHtml(al.nombre_aliado)} (${escapeHtml(al.codigo_referido)})</option>`;
+                        }).join('');
+                        ['select-aliado-referidos', 'select-aliado-liquidar'].forEach((id) => {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            const prev = el.value;
+                            el.innerHTML = `<option value="">Selecciona aliado...</option>${aliadoOpts}`;
+                            if (prev) el.value = prev;
+                        });
+                        const filtroComAliado = document.getElementById('filtro-com-aliado');
+                        if (filtroComAliado) {
+                            const prev = filtroComAliado.value;
+                            filtroComAliado.innerHTML = `<option value="">Todos los aliados</option>${aliadoOpts}`;
+                            if (prev) filtroComAliado.value = prev;
+                        }
 
                         const rolOpts = state.roles.map((r) =>
                             `<option value="${r.rol_id}">${escapeHtml(r.nombre_rol)}</option>`
@@ -2718,7 +2972,7 @@
                     });
                     document.getElementById('btn-buscar-personas').addEventListener('click', () => cargarPersonas().catch((e) => logSalida({ ok: false, error: e.message })));
 
-                    // 5. ALUMNOS
+                    // 5. ALUMNOS (CON ALIANZA / REFERIDO)
                     async function cargarAlumnos() {
                         const q = document.getElementById('buscar-alumnos').value.trim();
                         const estatus = document.getElementById('filtro-estatus-alumno').value;
@@ -2731,10 +2985,18 @@
                         sincronizarSelectores();
                     }
 
+                    function resolverAlianzaAlumno(a) {
+                        const aliadoNombre = a.nombre_aliado || a.aliado_nombre || '';
+                        const codigoRef = a.codigo_referido || a.codigo_capturado || '';
+                        const aliadoId = a.aliado_id || '';
+                        if (!aliadoNombre && !codigoRef && !aliadoId) return null;
+                        return { aliadoId, aliadoNombre, codigoRef };
+                    }
+
                     function renderAlumnos() {
                         const tbody = document.getElementById('tbody-alumnos');
                         if (!state.alumnos.length) {
-                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">No se encontraron alumnos.</td></tr>';
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No se encontraron alumnos.</td></tr>';
                             return;
                         }
                         const estatusOpts = [
@@ -2746,11 +3008,16 @@
                         tbody.innerHTML = state.alumnos.map((a) => {
                             const nom = [a.nombre, a.apellido_paterno, a.apellido_materno].filter(Boolean).join(' ');
                             const est = a.estatus_inscripcion || a.estatus_general || '';
+                            const ali = resolverAlianzaAlumno(a);
+                            const aliHtml = ali
+                                ? `<span class="ce-badge ok">${escapeHtml(ali.aliadoNombre || 'Aliado')}</span>${ali.codigoRef ? `<br><span class="text-muted">Ref: ${escapeHtml(ali.codigoRef)}</span>` : ''}`
+                                : '<span class="text-muted">Directo / Sin alianza</span>';
                             return `
                             <tr>
                                 <td><strong>${escapeHtml(a.matricula)}</strong></td>
                                 <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span></td>
                                 <td>${a.nombre_plan ? `${escapeHtml(a.nombre_plan)} (#${a.plan_id})` : '<span class="text-muted">Sin inscripción</span>'}</td>
+                                <td>${aliHtml}</td>
                                 <td>${escapeHtml(a.codigo_ciclo || a.ciclo_ingreso_id || '—')} / ${escapeHtml(a.generacion || '—')}</td>
                                 <td><span class="ce-badge ${est === 'activo' || est === 'titulado' || est === 'egresado' ? 'ok' : 'neutral'}">${escapeHtml(est)}</span></td>
                                 <td>
@@ -2760,6 +3027,7 @@
                                             <button type="button" class="admin-btn secondary sm btn-edit-insc" data-insc="${a.inscripcion_id}">Inscripción</button>
                                             <button type="button" class="admin-btn secondary sm btn-ver-exp" data-insc="${a.inscripcion_id}">Expediente</button>
                                         ` : ''}
+                                        ${ali?.aliadoId ? `<button type="button" class="admin-btn secondary sm btn-ver-aliado-alum" data-aliado="${escapeHtml(ali.aliadoId)}">Aliado</button>` : ''}
                                     </div>
                                 </td>
                             </tr>
@@ -2798,8 +3066,15 @@
                         tbody.querySelectorAll('.btn-ver-exp').forEach((btn) => {
                             btn.addEventListener('click', async () => {
                                 document.getElementById('exp-inscripcion-id').value = btn.dataset.insc;
-                                document.querySelector('.admin-tabs .tab-btn[data-tab="expediente"]')?.click();
+                                activarTab('expediente');
                                 await cargarExpediente(btn.dataset.insc).catch((e) => logSalida({ ok: false, error: e.message }));
+                            });
+                        });
+                        tbody.querySelectorAll('.btn-ver-aliado-alum').forEach((btn) => {
+                            btn.addEventListener('click', async () => {
+                                document.getElementById('select-aliado-referidos').value = btn.dataset.aliado;
+                                activarTab('alianzas');
+                                await cargarReferidosAliado(btn.dataset.aliado).catch((e) => logSalida({ ok: false, error: e.message }));
                             });
                         });
                     }
@@ -2972,7 +3247,7 @@
                         tbody.querySelectorAll('.btn-ver-kardex-grupo').forEach((btn) => {
                             btn.addEventListener('click', async () => {
                                 document.getElementById('filtro-grupo-kardex').value = btn.dataset.id;
-                                document.querySelector('.admin-tabs .tab-btn[data-tab="kardex"]')?.click();
+                                activarTab('kardex');
                                 await cargarKardex().catch((e) => logSalida({ ok: false, error: e.message }));
                             });
                         });
@@ -3313,7 +3588,7 @@
                     });
                     document.getElementById('btn-buscar-cierre').addEventListener('click', () => cargarCierre().catch((e) => logSalida({ ok: false, error: e.message })));
 
-                    // 13. FINANZAS Y CONVENIOS
+                    // 13. FINANZAS, COMISIONES DE ALIANZAS Y CONVENIOS
                     async function cargarFinanzas() {
                         const [concRes, becaRes, cargoRes, convRes] = await Promise.all([
                             apiFetch('/api/finanzas/conceptos'),
@@ -3326,6 +3601,7 @@
                         state.cargos = cargoRes.data || [];
                         state.convenios = convRes.data || [];
                         renderCargos();
+                        renderComisionesFinanzas();
                         renderConvenios();
                         sincronizarSelectores();
                     }
@@ -3366,10 +3642,28 @@
                                         method: 'POST',
                                         body: JSON.stringify({ cargo_id: btn.dataset.id, monto_pagado: Number(montoStr), metodo_pago: 'transferencia' })
                                     });
-                                    logSalida(res); await cargarFinanzas();
+                                    logSalida(res); await Promise.all([cargarFinanzas(), cargarComisiones()]);
                                 } catch (err) { logSalida({ ok: false, error: err.message }); }
                             });
                         });
+                    }
+
+                    function renderComisionesFinanzas() {
+                        const tbody = document.getElementById('tbody-comisiones-finanzas');
+                        if (!state.comisiones.length) {
+                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">Sin comisiones de aliados registradas.</td></tr>';
+                            return;
+                        }
+                        tbody.innerHTML = state.comisiones.map((cm) => `
+                        <tr>
+                            <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
+                            <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
+                            <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
+                            <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
+                            <td>Disp: ${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}<br><span class="text-muted">Liq: ${escapeHtml(cm.referencia_liquidacion || '—')}</span></td>
+                            <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
+                        </tr>
+                    `).join('');
                     }
 
                     function renderConvenios() {
@@ -3431,8 +3725,203 @@
                     });
                     document.getElementById('btn-buscar-cargos').addEventListener('click', renderCargos);
                     document.getElementById('filtro-estatus-cargo').addEventListener('change', renderCargos);
+                    document.getElementById('btn-aprobar-comisiones-fin').addEventListener('click', () => aprobarComisionesDisponibles().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-ir-alianzas-fin').addEventListener('click', () => activarTab('alianzas'));
 
-                    // 14. SERVICIO SOCIAL Y TITULACIÓN
+                    // 14. ALIANZAS, REFERIDOS Y COMISIONES
+                    async function cargarAlianzas() {
+                        const q = document.getElementById('buscar-alianzas').value.trim().toLowerCase();
+                        const res = await apiFetch('/api/alianzas');
+                        const rows = res.data || [];
+                        state.alianzas = q
+                            ? rows.filter((al) => `${al.nombre_aliado || ''} ${al.codigo_referido || ''} ${al.email_contacto || ''}`.toLowerCase().includes(q))
+                            : rows;
+                        renderAlianzas();
+                        sincronizarSelectores();
+                    }
+
+                    function renderAlianzas() {
+                        const tbody = document.getElementById('tbody-alianzas');
+                        if (!state.alianzas.length) {
+                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">Sin aliados comerciales registrados.</td></tr>';
+                            return;
+                        }
+                        tbody.innerHTML = state.alianzas.map((al) => {
+                            const aid = al.aliado_id;
+                            const comTxt = al.tipo_comision === 'monto_fijo' ? `$${escapeHtml(al.valor_comision)} fijo` : `${escapeHtml(al.valor_comision)}%`;
+                            return `
+                            <tr>
+                                <td><strong>${escapeHtml(al.nombre_aliado)}</strong><br><span class="ce-badge neutral">${escapeHtml(al.codigo_referido)}</span></td>
+                                <td>${escapeHtml(al.email_contacto || '—')}</td>
+                                <td><strong>${comTxt}</strong><br><span class="text-muted">Base: ${escapeHtml(al.base_calculo || 'monto_neto')}</span></td>
+                                <td>${escapeHtml(al.dias_garantia ?? 15)} días</td>
+                                <td><span class="ce-badge ${al.webhook_activo ? 'ok' : 'off'}">${al.webhook_activo ? 'Activo' : 'Inactivo'}</span><br><span class="text-muted">${escapeHtml(al.webhook_url || 'Sin URL')}</span></td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="button" class="admin-btn sm btn-ver-refs" data-id="${escapeHtml(aid)}">Referidos</button>
+                                        <button type="button" class="admin-btn secondary sm btn-edit-webhook" data-id="${escapeHtml(aid)}">Webhook</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-ver-refs').forEach((btn) => {
+                            btn.addEventListener('click', async () => {
+                                document.getElementById('select-aliado-referidos').value = btn.dataset.id;
+                                await cargarReferidosAliado(btn.dataset.id).catch((e) => logSalida({ ok: false, error: e.message }));
+                            });
+                        });
+
+                        tbody.querySelectorAll('.btn-edit-webhook').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const al = state.alianzas.find((x) => String(x.aliado_id) === String(btn.dataset.id));
+                                if (!al) return;
+                                openEditModal(`Webhook — ${al.nombre_aliado}`, 'alianzaWebhook', al.aliado_id, [
+                                    { name: 'webhook_url', label: 'Webhook URL (https://)', value: al.webhook_url },
+                                    { name: 'webhook_secret', label: 'Webhook Secret (opcional)', value: al.webhook_secret },
+                                    { name: 'webhook_activo', label: 'Webhook activo', type: 'checkbox', value: Boolean(al.webhook_activo) }
+                                ]);
+                            });
+                        });
+                    }
+
+                    async function cargarReferidosAliado(aliadoIdOverride = null) {
+                        const aliadoId = (aliadoIdOverride || document.getElementById('select-aliado-referidos').value).trim();
+                        if (!aliadoId) throw new Error('Selecciona un aliado para consultar sus referidos.');
+                        const estInsc = document.getElementById('filtro-ref-inscripcion').value;
+                        const estCom = document.getElementById('filtro-ref-comision').value;
+                        const params = new URLSearchParams();
+                        if (estInsc) params.set('estatus_inscripcion', estInsc);
+                        if (estCom) params.set('estatus_comision', estCom);
+
+                        const res = await apiFetch(`/api/alianzas/${encodeURIComponent(aliadoId)}/referidos${params.toString() ? `?${params.toString()}` : ''}`);
+                        state.referidosAliado = res.data || [];
+                        renderReferidosAliado();
+                    }
+
+                    function renderReferidosAliado() {
+                        const tbody = document.getElementById('tbody-referidos-aliado');
+                        if (!state.referidosAliado.length) {
+                            tbody.innerHTML = '<tr><td colspan="6" class="text-muted">Sin referidos encontrados para este aliado.</td></tr>';
+                            return;
+                        }
+                        tbody.innerHTML = state.referidosAliado.map((r) => {
+                            const nom = [r.nombre, r.apellido_paterno, r.apellido_materno].filter(Boolean).join(' ');
+                            const alumTxt = r.matricula ? `<strong>${escapeHtml(r.matricula)}</strong> — ${escapeHtml(nom)}` : escapeHtml(nom);
+                            const inscTxt = r.inscripcion_id
+                                ? `<span class="ce-badge ${r.estatus_inscripcion === 'activo' || r.estatus_inscripcion === 'egresado' || r.estatus_inscripcion === 'titulado' ? 'ok' : 'neutral'}">${escapeHtml(r.estatus_inscripcion || '—')}</span> ${r.generacion ? `<span class="text-muted">(${escapeHtml(r.generacion)})</span>` : ''}`
+                                : '<span class="text-muted">Sin inscripción aún</span>';
+                            const comTxt = r.comision_id
+                                ? `<strong>$${escapeHtml(r.monto_comision)}</strong> <span class="ce-badge neutral">${escapeHtml(r.estatus_comision)}</span>`
+                                : '<span class="text-muted">Sin comisión generada</span>';
+                            return `
+                            <tr>
+                                <td>${alumTxt}</td>
+                                <td>${inscTxt}</td>
+                                <td><strong>${escapeHtml(r.codigo_capturado || r.codigo_referido)}</strong>${r.es_ultima_atribucion ? '<br><span class="text-muted">Última atribución</span>' : ''}</td>
+                                <td><strong>$${escapeHtml(r.total_pagado_confirmado ?? 0)}</strong> (${escapeHtml(r.pagos_confirmados ?? 0)} pagos)</td>
+                                <td>${comTxt}</td>
+                                <td>
+                                    ${r.inscripcion_id ? `<button type="button" class="admin-btn sm btn-ref-exp" data-insc="${escapeHtml(r.inscripcion_id)}">Expediente</button>` : '—'}
+                                </td>
+                            </tr>
+                        `;
+                        }).join('');
+
+                        tbody.querySelectorAll('.btn-ref-exp').forEach((btn) => {
+                            btn.addEventListener('click', async () => {
+                                document.getElementById('exp-inscripcion-id').value = btn.dataset.insc;
+                                activarTab('expediente');
+                                await cargarExpediente(btn.dataset.insc).catch((e) => logSalida({ ok: false, error: e.message }));
+                            });
+                        });
+                    }
+
+                    async function cargarComisiones() {
+                        const aliadoId = document.getElementById('filtro-com-aliado').value;
+                        const estatus = document.getElementById('filtro-com-estatus').value;
+                        const params = new URLSearchParams();
+                        if (aliadoId) params.set('aliado_id', aliadoId);
+                        if (estatus) params.set('estatus', estatus);
+                        const res = await apiFetch(`/api/alianzas/comisiones${params.toString() ? `?${params.toString()}` : ''}`);
+                        state.comisiones = res.data || [];
+                        renderComisiones();
+                        renderComisionesFinanzas();
+                    }
+
+                    function renderComisiones() {
+                        const tbody = document.getElementById('tbody-comisiones');
+                        if (!state.comisiones.length) {
+                            tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Sin comisiones registradas.</td></tr>';
+                            return;
+                        }
+                        tbody.innerHTML = state.comisiones.map((cm) => `
+                        <tr>
+                            <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
+                            <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
+                            <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
+                            <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
+                            <td>${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}</td>
+                            <td>${cm.referencia_liquidacion ? `${escapeHtml(cm.referencia_liquidacion)} (${escapeHtml(String(cm.fecha_liquidacion || '').slice(0, 10))})` : '—'}</td>
+                            <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
+                        </tr>
+                    `).join('');
+                    }
+
+                    async function aprobarComisionesDisponibles() {
+                        const res = await apiFetch('/api/alianzas/comisiones/aprobar-disponibles', {
+                            method: 'POST',
+                            body: JSON.stringify({})
+                        });
+                        logSalida(res);
+                        await cargarComisiones();
+                    }
+
+                    document.getElementById('form-crear-alianza').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/alianzas', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    nombre_aliado: fd.get('nombre_aliado'),
+                                    codigo_referido: fd.get('codigo_referido'),
+                                    email_contacto: fd.get('email_contacto') || null,
+                                    tipo_comision: fd.get('tipo_comision'),
+                                    valor_comision: Number(fd.get('valor_comision')),
+                                    base_calculo: fd.get('base_calculo'),
+                                    dias_garantia: Number(fd.get('dias_garantia') || 15),
+                                    webhook_url: fd.get('webhook_url') || null,
+                                    webhook_secret: fd.get('webhook_secret') || null,
+                                    webhook_activo: e.target.querySelector('[name="webhook_activo"]').checked
+                                })
+                            });
+                            logSalida(res); e.target.reset(); await cargarAlianzas();
+                        } catch (err) { logSalida({ ok: false, error: err.message }); }
+                    });
+                    document.getElementById('btn-buscar-alianzas').addEventListener('click', () => cargarAlianzas().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-cargar-referidos').addEventListener('click', () => cargarReferidosAliado().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-aprobar-disponibles').addEventListener('click', () => aprobarComisionesDisponibles().catch((e) => logSalida({ ok: false, error: e.message })));
+                    document.getElementById('btn-buscar-comisiones').addEventListener('click', () => cargarComisiones().catch((e) => logSalida({ ok: false, error: e.message })));
+
+                    document.getElementById('form-liquidar-comisiones').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.target);
+                        try {
+                            const res = await apiFetch('/api/alianzas/comisiones/liquidar', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    aliado_id: fd.get('aliado_id'),
+                                    referencia_liquidacion: fd.get('referencia_liquidacion'),
+                                    fecha_liquidacion: fd.get('fecha_liquidacion') || null
+                                })
+                            });
+                            logSalida(res); e.target.reset(); await cargarComisiones();
+                        } catch (err) { logSalida({ ok: false, error: err.message }); }
+                    });
+
+                    // 15. SERVICIO SOCIAL Y TITULACIÓN
                     async function cargarTitulacion() {
                         const [spRes, titRes] = await Promise.all([
                             apiFetch('/api/titulacion/servicio-practicas'),
@@ -3510,7 +3999,7 @@
                         } catch (err) { logSalida({ ok: false, error: err.message }); }
                     });
 
-                    // 15. AVISOS, USUARIOS Y AUDITORÍA
+                    // 16. AVISOS, USUARIOS Y AUDITORÍA
                     async function cargarAuditoria() {
                         const res = await apiFetch('/api/operacion-ce/auditoria?limit=50');
                         state.auditoria = res.data || [];
@@ -3596,6 +4085,8 @@
                             cargarCierre(),
                             cargarConstancias(),
                             cargarFinanzas(),
+                            cargarAlianzas(),
+                            cargarComisiones(),
                             cargarTitulacion(),
                             cargarSistema(),
                             cargarAuditoria()
