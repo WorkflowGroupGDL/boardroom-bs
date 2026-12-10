@@ -45,7 +45,9 @@ const paginas = [
     'strategic-leadership-program',
     'terminos',
     'cursos',
-    'metodo-boardroom'
+    'metodo-boardroom',
+    'newsletters',
+    'noticias'
 ];
 
 const dominioBase = 'https://boardroom-business.school';
