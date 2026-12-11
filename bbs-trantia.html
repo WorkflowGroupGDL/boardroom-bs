@@ -894,8 +894,8 @@
                         <input type="hidden" name="inputFieldOfStudy" id="inputFieldOfStudy" value="">
                         <input type="hidden" name="inputMensaje" id="inputMensaje"
                           value="Registro desde Alianza TRANTIA × BBS (Código TRANTIA-BBS)">
-                        <input type="hidden" name="utm_source" id="utmSourceHidden" value="TRANTIA-BBS">
-                        <input type="hidden" name="codigo_referido" id="codigoReferidoHidden" value="TRANTIA-BBS">
+                        <input type="hidden" name="utm_source" id="utmSourceHidden" value="">
+                        <input type="hidden" name="codigo_referido" id="codigoReferidoHidden" value="">
 
                         <div class="text-center mb-4">
                           <h2 class="fw-bold text-dark mb-3 h3" id="form-title">
@@ -1435,28 +1435,33 @@
           yearEl.textContent = new Date().getFullYear();
         }
 
-        // Asegurar código TRANTIA-BBS si no viene otro utm_source
+        // Captura únicamentesi viene un parámetro real en la URL (o mantiene lo ya guardado vigente)
         if (typeof window.captureReferralSource === 'function') {
-          const urlParams = new URLSearchParams(window.location.search);
-          if (!urlParams.get('utm_source') && !window.getReferralSource?.()) {
-            window.captureReferralSource(8);
-          }
+          window.captureReferralSource(8);
         }
 
-        const refActual = (typeof window.getReferralSource === 'function' && window.getReferralSource()) || 'TRANTIA-BBS';
+        const refActiva =
+          typeof window.getReferralSource === 'function'
+            ? (window.getReferralSource() || '').trim()
+            : '';
+
         const utmHidden = document.getElementById('utmSourceHidden');
         const codHidden = document.getElementById('codigoReferidoHidden');
         const labelEl = document.getElementById('activeReferralCodeLabel');
-        if (utmHidden) utmHidden.value = refActual;
-        if (codHidden) codHidden.value = refActual;
-        if (labelEl) labelEl.textContent = refActual;
 
-        // Botón copiar código
+        // Si no hay referido activo, se deja vacío para no atribuir comisiones indebidas
+        if (utmHidden) utmHidden.value = refActiva;
+        if (codHidden) codHidden.value = refActiva;
+        if (labelEl) {
+          labelEl.textContent = refActiva || 'Sin código de referido';
+        }
+
+        // Botón copiar código (solo copia si hay un código activo)
         const copyBtn = document.getElementById('copyCodeBtn');
         if (copyBtn) {
           copyBtn.addEventListener('click', function () {
-            const codeText = labelEl ? labelEl.textContent.trim() : 'TRANTIA-BBS';
-            navigator.clipboard?.writeText(codeText).catch(() => { });
+            if (!refActiva) return;
+            navigator.clipboard?.writeText(refActiva).catch(() => { });
             copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copiado';
             setTimeout(() => {
               copyBtn.innerHTML = '<i class="far fa-copy me-1"></i>Copiar';
