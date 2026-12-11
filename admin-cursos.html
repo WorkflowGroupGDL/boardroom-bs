@@ -1326,52 +1326,35 @@
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
-        <script src="auth-check.js"></script>
         <script>
-            if (typeof checkAuth === 'requireAuth()') checkAuth();
+            if (typeof requireAuth === 'function') {
+                requireAuth();
+            }
         </script>
         <script>
+            const DEFAULT_API_BASE = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
+                ? API_BASE_URL
+                : 'https://boardroom-bs-api.onrender.com';
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');
 
-            apiBaseInput.value = localStorage.getItem('bbs_api_base') || window.location.origin;
+            apiBaseInput.value = localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE;
             apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
 
-            async function apiFetch(path, opts = {}) {
-                const res = await fetch(`${getApiBase()}${path}`, {
-                    ...opts,
-                    headers: { ...getHeaders(), ...(opts.headers || {}) }
-                });
-                if (res.status === 204) return null;
-                const rawText = await res.text();
-                let data = {};
-                try {
-                    data = rawText ? JSON.parse(rawText) : {};
-                } catch {
-                    throw new Error(rawText.trim() || `Error HTTP ${res.status}`);
-                }
-                if (!res.ok || data.ok === false) {
-                    throw new Error(data.error || data.message || `Error HTTP ${res.status}`);
-                }
-                return data;
-            }
-
-            document.getElementById('btnGuardarKey').addEventListener('click', () => {
-                localStorage.setItem('bbs_api_base', apiBaseInput.value.trim().replace(/\/+$/, ''));
-                localStorage.setItem('bbs_api_key', apiKeyInput.value.trim());
-                showToast('Configuración guardada.');
-                cargarTodo();
-            });
-
             function getApiBase() {
-                return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || window.location.origin).replace(/\/+$/, '');
+                return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
             }
 
             function getHeaders() {
                 const h = { 'Content-Type': 'application/json' };
                 const apiKey = apiKeyInput.value.trim() || localStorage.getItem('bbs_api_key') || '';
                 if (apiKey) h['x-api-key'] = apiKey;
-                const token = localStorage.getItem('token') || localStorage.getItem('bbs_token') || '';
+                const token =
+                    (typeof getToken === 'function' ? getToken() : '') ||
+                    localStorage.getItem('jwt_token') ||
+                    localStorage.getItem('token') ||
+                    localStorage.getItem('bbs_token') ||
+                    '';
                 if (token) h['Authorization'] = `Bearer ${token}`;
                 return h;
             }
@@ -1399,12 +1382,27 @@
                     headers: { ...getHeaders(), ...(opts.headers || {}) }
                 });
                 if (res.status === 204) return null;
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok || data.ok === false) {
+                const rawText = await res.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch {
+                    throw new Error(rawText.trim() || `Error HTTP ${res.status}`);
+                }
+                if (!res.ok || data.ok === false || data.success === false) {
                     throw new Error(data.error || data.message || `Error HTTP ${res.status}`);
                 }
                 return data;
             }
+
+            document.getElementById('btnGuardarKey').addEventListener('click', () => {
+                const cleanBase = (apiBaseInput.value.trim() || DEFAULT_API_BASE).replace(/\/+$/, '');
+                apiBaseInput.value = cleanBase;
+                localStorage.setItem('bbs_api_base', cleanBase);
+                localStorage.setItem('bbs_api_key', apiKeyInput.value.trim());
+                showToast('Configuración guardada.');
+                cargarTodo();
+            });
 
             // Tabs
             document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -1523,21 +1521,21 @@
                     return;
                 }
                 tbody.innerHTML = cursosCache.map((c) => `
-                        <tr>
-                          <td><span class="badge">${esc(c.tipo)}</span></td>
-                          <td>
-                            <strong>${esc(c.titulo)}</strong><br>
-                            <small style="color:var(--muted)">${esc(c.clave || '')} · ${esc(c.modalidad || '')}</small>
-                          </td>
-                          <td>${esc(c.total_inscritos ?? 0)} / ${c.cupo_maximo ? esc(c.cupo_maximo) : '∞'}</td>
-                          <td>$${Number(c.precio || 0).toLocaleString('es-MX')} ${esc(c.moneda || 'MXN')}</td>
-                          <td><span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
-                          <td class="actions">
-                            <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
-                            <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
-                          </td>
-                        </tr>
-                      `).join('');
+                    <tr>
+                        <td><span class="badge">${esc(c.tipo)}</span></td>
+                        <td>
+                        <strong>${esc(c.titulo)}</strong><br>
+                        <small style="color:var(--muted)">${esc(c.clave || '')} · ${esc(c.modalidad || '')}</small>
+                        </td>
+                        <td>${esc(c.total_inscritos ?? 0)} / ${c.cupo_maximo ? esc(c.cupo_maximo) : '∞'}</td>
+                        <td>$${Number(c.precio || 0).toLocaleString('es-MX')} ${esc(c.moneda || 'MXN')}</td>
+                        <td><span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                        <td class="actions">
+                        <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
+                        <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
+                        </td>
+                    </tr>
+                    `).join('');
             }
 
             function renderInscripciones() {
@@ -1550,31 +1548,31 @@
                     const nom = [i.nombre, i.apellido_paterno, i.apellido_materno].filter(Boolean).join(' ');
                     const badgePago = i.estatus_pago === 'pagado' ? 'ok' : (i.estatus_pago === 'parcial' ? 'warn' : 'off');
                     return `
-                          <tr>
-                            <td>
-                              <strong>${esc(i.folio_inscripcion)}</strong><br>
-                              ${esc(nom)}<br>
-                              <small style="color:var(--muted)">${esc(i.email_personal)} ${i.matricula ? `· Mat: ${esc(i.matricula)}` : ''}</small>
-                            </td>
-                            <td>
-                              <span class="badge">${esc(i.tipo_programa)}</span><br>
-                              <strong>${esc(i.titulo_programa)}</strong>
-                            </td>
-                            <td>
-                              Neto: $${Number(i.monto_neto || 0).toLocaleString('es-MX')}<br>
-                              <small style="color:var(--accent-2)">Pagado: $${Number(i.total_pagado || 0).toLocaleString('es-MX')}</small>
-                            </td>
-                            <td>
-                              <strong>$${Number(i.saldo_pendiente || 0).toLocaleString('es-MX')}</strong><br>
-                              <span class="badge ${badgePago}">${esc(i.estatus_pago)}</span>
-                            </td>
-                            <td><span class="badge">${esc(i.estatus)}</span></td>
-                            <td class="actions">
-                              <button type="button" class="success sm" onclick="abrirModalPagos('${esc(i.inscripcion_cd_id)}')">Cobrar / Pagos</button>
-                              <button type="button" class="secondary sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
-                            </td>
-                          </tr>
-                        `;
+                        <tr>
+                        <td>
+                            <strong>${esc(i.folio_inscripcion)}</strong><br>
+                            ${esc(nom)}<br>
+                            <small style="color:var(--muted)">${esc(i.email_personal)} ${i.matricula ? `· Mat: ${esc(i.matricula)}` : ''}</small>
+                        </td>
+                        <td>
+                            <span class="badge">${esc(i.tipo_programa)}</span><br>
+                            <strong>${esc(i.titulo_programa)}</strong>
+                        </td>
+                        <td>
+                            Neto: $${Number(i.monto_neto || 0).toLocaleString('es-MX')}<br>
+                            <small style="color:var(--accent-2)">Pagado: $${Number(i.total_pagado || 0).toLocaleString('es-MX')}</small>
+                        </td>
+                        <td>
+                            <strong>$${Number(i.saldo_pendiente || 0).toLocaleString('es-MX')}</strong><br>
+                            <span class="badge ${badgePago}">${esc(i.estatus_pago)}</span>
+                        </td>
+                        <td><span class="badge">${esc(i.estatus)}</span></td>
+                        <td class="actions">
+                            <button type="button" class="success sm" onclick="abrirModalPagos('${esc(i.inscripcion_cd_id)}')">Cobrar / Pagos</button>
+                            <button type="button" class="secondary sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
+                        </td>
+                        </tr>
+                    `;
                 }).join('');
             }
 
@@ -1598,19 +1596,19 @@
                 tbody.innerHTML = lista.map((i) => {
                     const nom = [i.nombre, i.apellido_paterno, i.apellido_materno].filter(Boolean).join(' ');
                     return `
-                          <tr>
-                            <td><strong>${esc(i.folio_inscripcion)}</strong></td>
-                            <td>${esc(nom)}<br><small style="color:var(--muted)">${esc(i.email_personal)}</small></td>
-                            <td>${esc(i.titulo_programa)}</td>
-                            <td>${esc(i.porcentaje_asistencia ?? 100)}%</td>
-                            <td><strong>${i.calificacion_final !== null && i.calificacion_final !== undefined ? esc(i.calificacion_final) : '—'}</strong></td>
-                            <td><span class="badge ${i.estatus === 'aprobado' || i.estatus === 'constancia_emitida' ? 'ok' : ''}">${esc(i.estatus)}</span></td>
-                            <td>${i.folio_constancia ? `<span class="badge ok">${esc(i.folio_constancia)}</span>` : '<span style="color:var(--muted)">Pendiente</span>'}</td>
-                            <td>
-                              <button type="button" class="sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Calificar / Constancia</button>
-                            </td>
-                          </tr>
-                        `;
+                                  <tr>
+                                    <td><strong>${esc(i.folio_inscripcion)}</strong></td>
+                                    <td>${esc(nom)}<br><small style="color:var(--muted)">${esc(i.email_personal)}</small></td>
+                                    <td>${esc(i.titulo_programa)}</td>
+                                    <td>${esc(i.porcentaje_asistencia ?? 100)}%</td>
+                                    <td><strong>${i.calificacion_final !== null && i.calificacion_final !== undefined ? esc(i.calificacion_final) : '—'}</strong></td>
+                                    <td><span class="badge ${i.estatus === 'aprobado' || i.estatus === 'constancia_emitida' ? 'ok' : ''}">${esc(i.estatus)}</span></td>
+                                    <td>${i.folio_constancia ? `<span class="badge ok">${esc(i.folio_constancia)}</span>` : '<span style="color:var(--muted)">Pendiente</span>'}</td>
+                                    <td>
+                                      <button type="button" class="sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Calificar / Constancia</button>
+                                    </td>
+                                  </tr>
+                                `;
                 }).join('');
             }
 
@@ -1673,11 +1671,11 @@
                 document.getElementById('pago_monto').value = Number(insc.saldo_pendiente || 0).toFixed(2);
                 document.getElementById('modalPagosTitulo').textContent = `Cobranza — ${insc.folio_inscripcion}`;
                 document.getElementById('modalPagosResumen').innerHTML = `
-                        <strong>${esc(insc.nombre)} ${esc(insc.apellido_paterno)}</strong> · ${esc(insc.titulo_programa)}<br>
-                        Costo Neto: <strong>$${Number(insc.monto_neto).toLocaleString('es-MX')}</strong> ·
-                        Pagado: <strong style="color:var(--accent-2)">$${Number(insc.total_pagado).toLocaleString('es-MX')}</strong> ·
-                        Saldo Pendiente: <strong style="color:var(--warn)">$${Number(insc.saldo_pendiente).toLocaleString('es-MX')}</strong>
-                      `;
+                                <strong>${esc(insc.nombre)} ${esc(insc.apellido_paterno)}</strong> · ${esc(insc.titulo_programa)}<br>
+                                Costo Neto: <strong>$${Number(insc.monto_neto).toLocaleString('es-MX')}</strong> ·
+                                Pagado: <strong style="color:var(--accent-2)">$${Number(insc.total_pagado).toLocaleString('es-MX')}</strong> ·
+                                Saldo Pendiente: <strong style="color:var(--warn)">$${Number(insc.saldo_pendiente).toLocaleString('es-MX')}</strong>
+                              `;
 
                 document.getElementById('modalPagos').classList.add('open');
                 await cargarHistorialPagos(inscripcionCdId);
@@ -1698,14 +1696,14 @@
                         return;
                     }
                     tbody.innerHTML = pagos.map((p) => `
-                          <tr>
-                            <td>${esc(String(p.fecha_pago || '').slice(0, 10))}</td>
-                            <td><strong>$${Number(p.monto_pagado).toLocaleString('es-MX')}</strong></td>
-                            <td>${esc(p.metodo_pago)}</td>
-                            <td>${esc(p.referencia_pago || '—')}</td>
-                            <td>${esc(p.notas || '—')}</td>
-                          </tr>
-                        `).join('');
+                                  <tr>
+                                    <td>${esc(String(p.fecha_pago || '').slice(0, 10))}</td>
+                                    <td><strong>$${Number(p.monto_pagado).toLocaleString('es-MX')}</strong></td>
+                                    <td>${esc(p.metodo_pago)}</td>
+                                    <td>${esc(p.referencia_pago || '—')}</td>
+                                    <td>${esc(p.notas || '—')}</td>
+                                  </tr>
+                                `).join('');
                 } catch (err) {
                     tbody.innerHTML = `<tr><td colspan="5" style="color:var(--danger);">${esc(err.message)}</td></tr>`;
                 }

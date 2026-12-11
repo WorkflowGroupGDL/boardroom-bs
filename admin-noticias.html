@@ -705,10 +705,14 @@
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
         <script>
-            if (typeof checkAuth === 'requireAuth()') checkAuth();
+            if (typeof requireAuth === 'function') {
+                requireAuth();
+            }
         </script>
         <script>
-            const DEFAULT_API_BASE = 'https://boardroom-bs-api.onrender.com';
+            const DEFAULT_API_BASE = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
+                ? API_BASE_URL
+                : 'https://boardroom-bs-api.onrender.com';
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');
 
@@ -723,7 +727,12 @@
                 const h = { 'Content-Type': 'application/json' };
                 const apiKey = apiKeyInput.value.trim() || localStorage.getItem('bbs_api_key') || '';
                 if (apiKey) h['x-api-key'] = apiKey;
-                const token = localStorage.getItem('token') || localStorage.getItem('bbs_token') || '';
+                const token =
+                    (typeof getToken === 'function' ? getToken() : '') ||
+                    localStorage.getItem('jwt_token') ||
+                    localStorage.getItem('token') ||
+                    localStorage.getItem('bbs_token') ||
+                    '';
                 if (token) h['Authorization'] = `Bearer ${token}`;
                 return h;
             }
@@ -731,14 +740,16 @@
             function showToast(msg, isError = false) {
                 const toastEl = document.getElementById('liveToast');
                 const msgEl = document.getElementById('toastMessage');
-                msgEl.textContent = msg;
-                toastEl.classList.remove('bg-dark', 'bg-danger', 'bg-success');
-                toastEl.classList.add(isError ? 'bg-danger' : 'bg-dark');
-                if (window.bootstrap && bootstrap.Toast) {
-                    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3800 }).show();
-                } else {
-                    alert(msg);
+                if (toastEl && msgEl) {
+                    msgEl.textContent = msg;
+                    toastEl.classList.remove('bg-dark', 'bg-danger', 'bg-success');
+                    toastEl.classList.add(isError ? 'bg-danger' : 'bg-dark');
+                    if (window.bootstrap && bootstrap.Toast) {
+                        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3800 }).show();
+                        return;
+                    }
                 }
+                alert(msg);
             }
 
             function esc(str) {
@@ -833,25 +844,25 @@
                     const fecha = String(n.fecha_publicacion || n.created_at || '').slice(0, 10);
 
                     return `
-                        <tr>
-                            <td>
-                                <div class="fw-bold text-dark">${esc(n.titulo || 'Sin título')}</div>
-                                <div class="text-muted small">${esc(fecha || '')}</div>
-                            </td>
-                            <td>
-                                ${n.categoria ? `<span class="badge bg-info text-dark mb-1">${esc(n.categoria)}</span><br>` : ''}
-                                <span class="text-muted small">${esc(n.autor || 'Boardroom')}</span>
-                            </td>
-                            <td><span class="badge ${badgeClass}">${esc(est)}</span></td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <button type="button" class="btn btn-sm btn-outline-dark mb-0" data-action="edit" data-id="${esc(id)}">Editar</button>
-                                    <a href="noticia-detalle.html?slug=${encodeURIComponent(slug)}" target="_blank" class="btn btn-sm btn-outline-info mb-0">Ver</a>
-                                    <button type="button" class="btn btn-sm btn-danger mb-0" data-action="delete" data-id="${esc(id)}">Eliminar</button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">${esc(n.titulo || 'Sin título')}</div>
+                                        <div class="text-muted small">${esc(fecha || '')}</div>
+                                    </td>
+                                    <td>
+                                        ${n.categoria ? `<span class="badge bg-info text-dark mb-1">${esc(n.categoria)}</span><br>` : ''}
+                                        <span class="text-muted small">${esc(n.autor || 'Boardroom')}</span>
+                                    </td>
+                                    <td><span class="badge ${badgeClass}">${esc(est)}</span></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-dark mb-0" data-action="edit" data-id="${esc(id)}">Editar</button>
+                                            <a href="noticia-detalle.html?slug=${encodeURIComponent(slug)}" target="_blank" class="btn btn-sm btn-outline-info mb-0">Ver</a>
+                                            <button type="button" class="btn btn-sm btn-danger mb-0" data-action="delete" data-id="${esc(id)}">Eliminar</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                 }).join('');
             }
 
