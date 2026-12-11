@@ -120,6 +120,83 @@ function logout() {
   window.location.href = 'login.html';
 }
 
+const INACTIVITY_MINUTES = 15;
+const INACTIVITY_MS = INACTIVITY_MINUTES * 60 * 1000;
+const LAST_ACTIVITY_KEY = 'bbs_last_activity_at';
+
+let inactivityTimerId = null;
+
+function hasActiveSession() {
+  return Boolean(typeof getToken === 'function' && getToken());
+}
+
+function handleInactivityLogout() {
+  if (!hasActiveSession()) return;
+  try {
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+  } catch (_) {}
+  if (typeof logout === 'function') {
+    logout();
+  } else {
+    removeToken();
+    window.location.href = 'login.html';
+  }
+}
+
+function resetInactivityTimer() {
+  if (!hasActiveSession()) {
+    if (inactivityTimerId) {
+      clearTimeout(inactivityTimerId);
+      inactivityTimerId = null;
+    }
+    return;
+  }
+
+  const now = Date.now();
+  try {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+  } catch (_) {}
+
+  if (inactivityTimerId) {
+    clearTimeout(inactivityTimerId);
+  }
+
+  inactivityTimerId = setTimeout(handleInactivityLogout, INACTIVITY_MS);
+}
+
+function initInactivityWatcher() {
+  if (!hasActiveSession()) return;
+
+  // Verifica si ya expiró mientras la pestaña estuvo cerrada o en segundo plano
+  try {
+    const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+    if (lastActivity && Date.now() - lastActivity >= INACTIVITY_MS) {
+      handleInactivityLogout();
+      return;
+    }
+  } catch (_) {}
+
+  const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+  events.forEach((evt) => {
+    window.addEventListener(evt, resetInactivityTimer, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      try {
+        const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+        if (lastActivity && Date.now() - lastActivity >= INACTIVITY_MS) {
+          handleInactivityLogout();
+          return;
+        }
+      } catch (_) {}
+      resetInactivityTimer();
+    }
+  });
+
+  resetInactivityTimer();
+}
+
 async function renderAuthNavigation(userData = null) {
   const navContainer = document.getElementById('auth-nav-container');
   if (!navContainer) return;
@@ -213,4 +290,5 @@ window.sendWithReferral = sendWithReferral;
 document.addEventListener('DOMContentLoaded', () => {
   captureReferralSource(REF_DAYS);
   renderAuthNavigation();
+  initInactivityWatcher();
 });

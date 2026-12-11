@@ -13,6 +13,8 @@
 
         <meta charset="utf-8">
         <link rel="canonical" href="https://boardroom-business.school/noticias.html">
+        <link rel="alternate" type="application/rss+xml" title="Noticias — Boardroom Business School (RSS)"
+            href="https://boardroom-bs-api.onrender.com/api/noticias/rss">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta name="description"
             content="Noticias y Actualidad - Boardroom Business School: novedades ejecutivas, anuncios institucionales, eventos y análisis de liderazgo empresarial.">
@@ -76,6 +78,34 @@
         <link id="pagestyle" href="assets/css/material-kit.min.css" rel="stylesheet" />
 
         <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
+
+        <style>
+            .feed-card-modern {
+                transition: transform 0.22s ease, box-shadow 0.22s ease;
+                border-radius: 0.85rem;
+            }
+
+            .feed-card-modern:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1) !important;
+            }
+
+            @keyframes fadeSlideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(14px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .feed-item-reveal {
+                animation: fadeSlideUp 0.35s ease forwards;
+            }
+        </style>
     </head>
 
     <body>
@@ -247,7 +277,7 @@
                 </div>
 
                 <div class="container py-4">
-                    <!-- Filtros y búsqueda -->
+                    <!-- Filtros, búsqueda y RSS -->
                     <div class="row g-3 align-items-center mb-4">
                         <div class="col-md-5">
                             <input id="searchInput" type="search" class="form-control border px-3"
@@ -258,14 +288,29 @@
                                 <option value="">Todas las categorías</option>
                             </select>
                         </div>
-                        <div class="col-md-3 text-md-end">
+                        <div class="col-md-3 text-md-end d-flex align-items-center justify-content-md-end gap-2">
                             <span id="counterLabel" class="text-muted small"></span>
+                            <a id="rssFeedLink" href="https://boardroom-bs-api.onrender.com/api/noticias/rss"
+                                target="_blank" rel="noopener noreferrer"
+                                class="btn btn-sm btn-outline-warning text-dark mb-0"
+                                title="Suscribirse al feed RSS de Noticias">
+                                <i class="fas fa-rss me-1"></i>RSS
+                            </a>
                         </div>
                     </div>
 
-                    <!-- Estado / Listado -->
+                    <!-- Estado / Listado con Scroll Infinito -->
                     <div id="statusBox" class="text-center py-5 text-muted">Cargando noticias...</div>
                     <div id="noticiasGrid" class="row g-4"></div>
+
+                    <!-- Sentinela de Scroll Infinito -->
+                    <div id="infiniteSentinel" class="text-center py-4 d-none">
+                        <div id="infiniteSpinner" class="spinner-border spinner-border-sm text-dark d-none"
+                            role="status">
+                            <span class="visually-hidden">Cargando más...</span>
+                        </div>
+                        <p id="infiniteStatusText" class="text-muted small mb-0 mt-2"></p>
+                    </div>
                 </div>
 
                 <!-- Botón Scroll to Top -->
@@ -512,10 +557,101 @@
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
         <script>
+                // 1. Cierre de sesión automático por inactividad (SOLO si existe sesión activa)
+                (function initSessionInactivityGuard() {
+                    const INACTIVITY_MS = 15 * 60 * 1000; // 15 minutos
+                    const LAST_ACT_KEY = 'bbs_last_activity_at';
+                    let timerId = null;
+
+                    function hasSession() {
+                        const tk = typeof window.getToken === 'function'
+                            ? window.getToken()
+                            : localStorage.getItem('jwt_token');
+                        return Boolean(tk && String(tk).trim());
+                    }
+
+                    function clearGuard() {
+                        if (timerId) {
+                            clearTimeout(timerId);
+                            timerId = null;
+                        }
+                        try { localStorage.removeItem(LAST_ACT_KEY); } catch (_) { }
+                    }
+
+                    function expireSession() {
+                        if (!hasSession()) {
+                            clearGuard();
+                            return;
+                        }
+                        clearGuard();
+                        if (typeof window.logout === 'function') {
+                            window.logout();
+                        } else {
+                            localStorage.removeItem('jwt_token');
+                            localStorage.removeItem('user');
+                            window.location.href = 'login.html';
+                        }
+                    }
+
+                    function resetTimer() {
+                        if (!hasSession()) {
+                            clearGuard();
+                            return;
+                        }
+                        try { localStorage.setItem(LAST_ACT_KEY, String(Date.now())); } catch (_) { }
+                        if (timerId) clearTimeout(timerId);
+                        timerId = setTimeout(expireSession, INACTIVITY_MS);
+                    }
+
+                    if (!hasSession()) return;
+
+                    try {
+                        const last = Number(localStorage.getItem(LAST_ACT_KEY) || 0);
+                        if (last && Date.now() - last >= INACTIVITY_MS) {
+                            expireSession();
+                            return;
+                        }
+                    } catch (_) { }
+
+                    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
+                        window.addEventListener(evt, resetTimer, { passive: true });
+                    });
+
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden && hasSession()) {
+                            try {
+                                const last = Number(localStorage.getItem(LAST_ACT_KEY) || 0);
+                                if (last && Date.now() - last >= INACTIVITY_MS) {
+                                    expireSession();
+                                    return;
+                                }
+                            } catch (_) { }
+                            resetTimer();
+                        }
+                    });
+
+                    window.addEventListener('storage', (e) => {
+                        if (e.key === 'jwt_token' && !e.newValue) {
+                            clearGuard();
+                        }
+                    });
+
+                    resetTimer();
+                })();
+
+            // 2. Carga desde BD, Scroll Infinito moderno y RSS
             const DEFAULT_API_BASE = 'https://boardroom-bs-api.onrender.com';
+            const BATCH_SIZE = 6;
 
             function getApiBase() {
                 return (localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
+            }
+
+            function syncRssUrl() {
+                const rssEl = document.getElementById('rssFeedLink');
+                if (rssEl) {
+                    rssEl.href = `${getApiBase()}/api/noticias/rss`;
+                }
             }
 
             function getHeaders() {
@@ -540,6 +676,9 @@
             }
 
             let allItems = [];
+            let filteredItems = [];
+            let renderedCount = 0;
+            let isAppending = false;
 
             function poblarCategorias(items) {
                 const select = document.getElementById('categorySelect');
@@ -550,14 +689,77 @@
                 if (cats.includes(actual)) select.value = actual;
             }
 
+            function buildCardHtml(item) {
+                const slug = item.slug || item.noticia_id || item.id || '';
+                const detailUrl = `noticia-detalle.html?slug=${encodeURIComponent(slug)}`;
+                const img = item.imagen_url || item.imagen || '';
+                const plano = textoPlano(item.contenido || item.cuerpo || '');
+                const resumen = item.resumen || item.subtitulo || (plano.slice(0, 150) + (plano.length > 150 ? '...' : ''));
+                const fecha = String(item.fecha_publicacion || item.created_at || '').slice(0, 10);
+
+                return `
+                    <div class="col-md-6 col-lg-4 feed-item-reveal">
+                        <div class="card border shadow-sm h-100 overflow-hidden feed-card-modern">
+                            ${img
+                        ? `<a href="${detailUrl}" class="d-block bg-dark"><img src="${esc(img)}" alt="${esc(item.titulo || 'Noticia')}" class="card-img-top" style="height:190px; object-fit:cover;" loading="lazy" /></a>`
+                        : `<a href="${detailUrl}" class="d-flex align-items-center justify-content-center bg-dark text-info fw-bold text-uppercase small text-decoration-none" style="height:190px;">Boardroom Noticias</a>`
+                    }
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                                    ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : '<span class="badge bg-light text-dark border">Noticia</span>'}
+                                    <span>${esc(fecha)}</span>
+                                </div>
+                                <h3 class="h5 fw-bold text-dark mb-2">
+                                    <a href="${detailUrl}" class="text-dark text-decoration-none">${esc(item.titulo || 'Sin título')}</a>
+                                </h3>
+                                <p class="card-text text-secondary small flex-grow-1 mb-3">${esc(resumen)}</p>
+                                <a href="${detailUrl}" class="btn btn-sm btn-outline-dark align-self-start mb-0">
+                                    Leer noticia completa <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function appendNextBatch() {
+                if (isAppending || renderedCount >= filteredItems.length) return;
+                isAppending = true;
+
+                const grid = document.getElementById('noticiasGrid');
+                const sentinel = document.getElementById('infiniteSentinel');
+                const spinner = document.getElementById('infiniteSpinner');
+                const statusText = document.getElementById('infiniteStatusText');
+
+                spinner.classList.remove('d-none');
+
+                const nextSlice = filteredItems.slice(renderedCount, renderedCount + BATCH_SIZE);
+                grid.insertAdjacentHTML('beforeend', nextSlice.map(buildCardHtml).join(''));
+                renderedCount += nextSlice.length;
+
+                spinner.classList.add('d-none');
+                sentinel.classList.remove('d-none');
+
+                if (renderedCount >= filteredItems.length) {
+                    statusText.textContent = filteredItems.length > BATCH_SIZE
+                        ? 'Has llegado al final de las noticias.'
+                        : '';
+                } else {
+                    statusText.textContent = `Mostrando ${renderedCount} de ${filteredItems.length} noticias — desliza para ver más`;
+                }
+
+                isAppending = false;
+            }
+
             function renderGrid() {
                 const q = document.getElementById('searchInput').value.trim().toLowerCase();
                 const cat = document.getElementById('categorySelect').value.trim().toLowerCase();
                 const grid = document.getElementById('noticiasGrid');
                 const statusBox = document.getElementById('statusBox');
                 const counter = document.getElementById('counterLabel');
+                const sentinel = document.getElementById('infiniteSentinel');
 
-                const filtrados = allItems.filter((item) => {
+                filteredItems = allItems.filter((item) => {
                     const est = String(item.estado || item.status || (item.publicado === false ? 'borrador' : 'publicado')).toLowerCase();
                     if (est === 'borrador' || est === 'archivado') return false;
 
@@ -569,51 +771,32 @@
                     return haystack.includes(q);
                 });
 
-                counter.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'noticia' : 'noticias'}`;
+                counter.textContent = `${filteredItems.length} ${filteredItems.length === 1 ? 'noticia' : 'noticias'}`;
+                grid.innerHTML = '';
+                renderedCount = 0;
 
-                if (!filtrados.length) {
-                    grid.innerHTML = '';
+                if (!filteredItems.length) {
+                    sentinel.classList.add('d-none');
                     statusBox.style.display = 'block';
                     statusBox.textContent = 'No se encontraron noticias disponibles.';
                     return;
                 }
 
                 statusBox.style.display = 'none';
-                grid.innerHTML = filtrados.map((item) => {
-                    const slug = item.slug || item.noticia_id || item.id || '';
-                    const detailUrl = `noticia-detalle.html?slug=${encodeURIComponent(slug)}`;
-                    const img = item.imagen_url || item.imagen || '';
-                    const plano = textoPlano(item.contenido || item.cuerpo || '');
-                    const resumen = item.resumen || item.subtitulo || (plano.slice(0, 150) + (plano.length > 150 ? '...' : ''));
-                    const fecha = String(item.fecha_publicacion || item.created_at || '').slice(0, 10);
-
-                    return `
-                        <div class="col-md-6 col-lg-4">
-                            <div class="card border shadow-sm h-100 overflow-hidden">
-                                ${img
-                            ? `<a href="${detailUrl}" class="d-block bg-dark"><img src="${esc(img)}" alt="${esc(item.titulo || 'Noticia')}" class="card-img-top" style="height:190px; object-fit:cover;" loading="lazy" /></a>`
-                            : `<a href="${detailUrl}" class="d-flex align-items-center justify-content-center bg-dark text-info fw-bold text-uppercase small text-decoration-none" style="height:190px;">Boardroom Noticias</a>`
-                        }
-                                <div class="card-body d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
-                                        ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : '<span class="badge bg-light text-dark border">Noticia</span>'}
-                                        <span>${esc(fecha)}</span>
-                                    </div>
-                                    <h3 class="h5 fw-bold text-dark mb-2">
-                                        <a href="${detailUrl}" class="text-dark text-decoration-none">${esc(item.titulo || 'Sin título')}</a>
-                                    </h3>
-                                    <p class="card-text text-secondary small flex-grow-1 mb-3">${esc(resumen)}</p>
-                                    <a href="${detailUrl}" class="btn btn-sm btn-outline-dark align-self-start mb-0">
-                                        Leer noticia completa <i class="fas fa-arrow-right ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                appendNextBatch();
             }
 
+            const infiniteObserver = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        appendNextBatch();
+                    }
+                },
+                { rootMargin: '220px' }
+            );
+
             async function cargarPublicos() {
+                syncRssUrl();
                 const statusBox = document.getElementById('statusBox');
                 try {
                     const res = await fetch(`${getApiBase()}/api/noticias`, { headers: getHeaders() });
@@ -628,6 +811,7 @@
 
             document.getElementById('searchInput').addEventListener('input', renderGrid);
             document.getElementById('categorySelect').addEventListener('change', renderGrid);
+            infiniteObserver.observe(document.getElementById('infiniteSentinel'));
             cargarPublicos();
         </script>
     </body>
