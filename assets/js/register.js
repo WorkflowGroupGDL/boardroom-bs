@@ -3,6 +3,44 @@ const REGISTRO_API_URL =
     ? API_BASE_URL
     : 'https://boardroom-bs-api.onrender.com';
 
+const REF_COOKIE_NAME = 'escuela_codigo_referido';
+const REF_EXP_STORAGE_KEY = 'escuela_codigo_referido_exp';
+
+function obtenerReferenciaRegistro() {
+  if (typeof window.getReferralSource === 'function') {
+    const ref = window.getReferralSource();
+    if (ref && String(ref).trim()) return String(ref).trim();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = (
+    params.get('utm_source') ||
+    params.get('ref') ||
+    params.get('codigo_referido') ||
+    ''
+  ).trim();
+  if (fromQuery) return fromQuery;
+
+  const match = document.cookie.match(new RegExp('(?:^|; )' + REF_COOKIE_NAME + '=([^;]*)'));
+  if (match && match[1]) {
+    try {
+      return decodeURIComponent(match[1]).trim();
+    } catch (_) {
+      return match[1].trim();
+    }
+  }
+
+  try {
+    const exp = Number(localStorage.getItem(REF_EXP_STORAGE_KEY) || 0);
+    const val = localStorage.getItem(REF_COOKIE_NAME);
+    if (val && (!exp || Date.now() < exp)) {
+      return val.trim();
+    }
+  } catch (_) {}
+
+  return null;
+}
+
 function sincronizarFieldOfStudyDesdeCiclo() {
   const cicloSelect = document.getElementById('inputCicloEscolar');
   const fieldOfStudyInput = document.getElementById('inputFieldOfStudy');
@@ -104,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const selectedCicloOption = cicloSelect.options[cicloSelect.selectedIndex];
     const areaEstudioValue = document.getElementById('inputFieldOfStudy')?.value || '';
+    const utmSource = obtenerReferenciaRegistro();
 
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
@@ -126,15 +165,22 @@ document.addEventListener('DOMContentLoaded', () => {
       linkedin: document.getElementById('inputLinkedIn')?.value.trim() || '',
       plan_id: planId,
       ciclo_ingreso_id: cicloIngresoId,
-      generacion: selectedCicloOption?.dataset.nombreCiclo || selectedCicloOption?.textContent || ''
+      generacion: selectedCicloOption?.dataset.nombreCiclo || selectedCicloOption?.textContent || '',
+      utm_source: utmSource,
+      codigo_referido: utmSource
     };
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (utmSource) {
+      headers['X-Referral-Source'] = utmSource;
+    }
 
     try {
       const url = `${REGISTRO_API_URL}/api/registro-alumno-db`;
 
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
 
