@@ -1,8 +1,84 @@
 // Cambia esto a la URL pública de tu Render Web Service cuando esté desplegado:
 // Ej: 'https://boardroom-api.onrender.com'
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-  ? 'http://localhost:3000' 
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3000'
   : 'https://boardroom-bs-api.onrender.com';
+
+const REF_COOKIE_NAME = 'escuela_codigo_referido';
+const REF_EXP_STORAGE_KEY = 'escuela_codigo_referido_exp';
+const REF_DAYS = 8;
+
+function setCookie(name, value, days) {
+  const maxAge = days * 24 * 60 * 60;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secure}`;
+}
+
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function deleteCookie(name) {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax${secure}`;
+}
+
+function getReferralSource() {
+  const fromCookie = getCookie(REF_COOKIE_NAME);
+  if (fromCookie) {
+    return fromCookie;
+  }
+
+  try {
+    const exp = Number(localStorage.getItem(REF_EXP_STORAGE_KEY) || 0);
+    const fromStorage = localStorage.getItem(REF_COOKIE_NAME);
+    if (fromStorage && (!exp || Date.now() < exp)) {
+      return fromStorage;
+    }
+    if (exp && Date.now() >= exp) {
+      localStorage.removeItem(REF_COOKIE_NAME);
+      localStorage.removeItem(REF_EXP_STORAGE_KEY);
+    }
+  } catch (_) {}
+
+  return null;
+}
+
+function captureReferralSource(days = REF_DAYS) {
+  const params = new URLSearchParams(window.location.search);
+  const utmSource = (params.get('utm_source') || '').trim();
+  const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+
+  if (utmSource) {
+    setCookie(REF_COOKIE_NAME, utmSource, days);
+    try {
+      localStorage.setItem(REF_COOKIE_NAME, utmSource);
+      localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
+    } catch (_) {}
+    return utmSource;
+  }
+
+  const existingCookie = getReferralSource();
+  if (existingCookie) {
+    setCookie(REF_COOKIE_NAME, existingCookie, days);
+    try {
+      localStorage.setItem(REF_COOKIE_NAME, existingCookie);
+      localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
+    } catch (_) {}
+    return existingCookie;
+  }
+
+  return null;
+}
+
+function clearReferralSource() {
+  deleteCookie(REF_COOKIE_NAME);
+  try {
+    localStorage.removeItem(REF_COOKIE_NAME);
+    localStorage.removeItem(REF_EXP_STORAGE_KEY);
+  } catch (_) {}
+}
 
 function getToken() { return localStorage.getItem('jwt_token'); }
 function setToken(token) { localStorage.setItem('jwt_token', token); }
@@ -80,6 +156,47 @@ async function renderAuthNavigation(userData = null) {
   }
 }
 
+async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
+  const utmSource = getReferralSource();
+  const token = getToken();
+
+  const payload = {
+    ...body,
+    utm_source: body.utm_source ?? utmSource ?? null,
+    codigo_referido: body.codigo_referido ?? utmSource ?? null,
+  };
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...extraHeaders,
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  if (utmSource) {
+    headers['X-Referral-Source'] = utmSource;
+  }
+
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || data.error || `Error HTTP ${res.status}`);
+  }
+
+  return data;
+}
+
 window.API_BASE_URL = API_BASE_URL;
 window.getToken = getToken;
 window.setToken = setToken;
@@ -87,8 +204,13 @@ window.removeToken = removeToken;
 window.checkAuth = checkAuth;
 window.requireAuth = requireAuth;
 window.logout = logout;
+window.captureReferralSource = captureReferralSource;
+window.getReferralSource = getReferralSource;
+window.clearReferralSource = clearReferralSource;
+window.sendWithReferral = sendWithReferral;
 
 // EJECUCIÓN AUTOMÁTICA AL CARGAR CUALQUIER PÁGINA
 document.addEventListener('DOMContentLoaded', () => {
+  captureReferralSource(REF_DAYS);
   renderAuthNavigation();
 });

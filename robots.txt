@@ -58,6 +58,17 @@ User-agent: *
 Disallow: /lp
 Disallow: /feedback
 Disallow: /langtest
-Disallow: su-noticias-admin.html
+Disallow: /su-noticias-admin.html
+Disallow: /diego-donadei.html
+Disallow: /dashboard.html
+Disallow: /administracion.html
+Disallow: /admin-cursos.html
+Disallow: /admin-newsletters.html
+Disallow: /admin-noticias.html
+Disallow: /api-clients.js
+Disallow: /auth-check.js
+Disallow: /main.js
+Disallow: /referral-tracker.js
+
 
 Sitemap: https://boardroom-business.school/sitemap.xml
