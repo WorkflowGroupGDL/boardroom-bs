@@ -47,7 +47,8 @@ const paginas = [
     'cursos',
     'metodo-boardroom',
     'newsletters',
-    'noticias'
+    'noticias',
+    'bbs-trantia'
 ];
 
 const dominioBase = 'https://boardroom-business.school';
