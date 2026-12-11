@@ -46,13 +46,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       const paginaActual = window.location.pathname.split('/').pop();
       const opcionesMenu = [...data.items];
 
-      if (['admin', 'superadmin'].includes(String(data.rol).trim().toLowerCase())) {
-        opcionesMenu.push({
-          titulo: 'Administrar noticias',
-          url: 'noticias-admin.html',
-          icono: 'fa-newspaper'
-        });
-      }
+      // if (['admin', 'superadmin'].includes(String(data.rol).trim().toLowerCase())) {
+      //   opcionesMenu.push({
+      //     titulo: 'Administrar noticias',
+      //     url: 'noticias-admin.html',
+      //     icono: 'fa-newspaper'
+      //   });
+      // }
   
       const botonesHtml = opcionesMenu.map((opcion) => {
         const urlPagina = opcion.url.split('/').pop();

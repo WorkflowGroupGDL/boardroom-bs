@@ -1323,8 +1323,13 @@
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
 
+
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
+        <script src="auth-check.js"></script>
+        <script>
+            if (typeof checkAuth === 'requireAuth()') checkAuth();
+        </script>
         <script>
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');

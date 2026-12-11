@@ -705,6 +705,9 @@
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
         <script>
+            if (typeof checkAuth === 'requireAuth()') checkAuth();
+        </script>
+        <script>
             const DEFAULT_API_BASE = 'https://boardroom-bs-api.onrender.com';
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');
