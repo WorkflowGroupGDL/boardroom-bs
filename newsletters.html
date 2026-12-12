@@ -13,23 +13,22 @@
 
         <meta charset="utf-8">
         <link rel="canonical" href="https://boardroom-business.school/newsletters.html">
-        <link rel="alternate" type="application/rss+xml" title="Newsletters — Boardroom Business School (RSS)"
-            href="https://boardroom-bs-api.onrender.com/api/newsletters/rss">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="description"
-            content="Newsletters y Publicaciones - Boardroom Business School: boletines ejecutivos, artículos especializados, insights de negocio y recursos para líderes.">
+        <meta name="description" content="Newsletters y Publicaciones - Boardroom Business School">
         <meta name="author" content="Boardroom Business School">
+        <link rel="alternate" type="application/rss+xml" title="Newsletters — Boardroom Business School (RSS)"
+            href="https://boardroom-bs-api.onrender.com/api/newsletters/rss" />
         <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900"
             rel="stylesheet">
 
-        <title>Newsletters — Boardroom Business School</title>
+        <title>Newsletters y Publicaciones — Boardroom Business School</title>
 
         <!-- OPEN GRAPH / SEO -->
         <meta property="og:locale" content="es_MX">
         <meta property="og:type" content="website">
-        <meta property="og:title" content="Newsletters — Boardroom Business School">
+        <meta property="og:title" content="Newsletters y Publicaciones — Boardroom Business School">
         <meta property="og:description"
-            content="Ediciones editoriales, insights directivos y newsletters de Boardroom Business School.">
+            content="Ediciones editoriales, análisis ejecutivos y newsletters de Boardroom Business School.">
         <meta property="og:url" content="https://boardroom-business.school/newsletters.html">
         <meta property="og:site_name" content="Boardroom Business School">
         <meta property="og:image"
@@ -40,9 +39,9 @@
 
         <!-- TWITTER CARDS -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Newsletters | Boardroom Business School">
+        <meta name="twitter:title" content="Newsletters y Publicaciones | Boardroom Business School">
         <meta name="twitter:description"
-            content="Ediciones editoriales, insights directivos y newsletters de Boardroom Business School.">
+            content="Ediciones editoriales, análisis ejecutivos y newsletters de Boardroom Business School.">
         <meta name="twitter:image"
             content="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg">
 
@@ -77,35 +76,31 @@
 
         <link id="pagestyle" href="assets/css/material-kit.min.css" rel="stylesheet" />
 
-        <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
-
         <style>
-            .feed-card-modern {
-                transition: transform 0.22s ease, box-shadow 0.22s ease;
-                border-radius: 0.85rem;
+            .nl-card {
+                border: 1px solid #e5e7eb;
+                border-radius: 1rem;
+                background: #ffffff;
+                overflow: hidden;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
             }
 
-            .feed-card-modern:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1) !important;
+            .nl-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
             }
 
-            @keyframes fadeSlideUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(14px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            .feed-item-reveal {
-                animation: fadeSlideUp 0.35s ease forwards;
+            .nl-card-img {
+                width: 100%;
+                height: 200px;
+                object-fit: cover;
             }
         </style>
+
+        <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
     </head>
 
     <body>
@@ -149,12 +144,9 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
 
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -193,7 +185,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -202,7 +193,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -211,7 +201,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -224,7 +213,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -242,7 +230,6 @@
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -254,7 +241,7 @@
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
-                        <h6>EDICIONES DIRECTIVAS</h6>
+                        <h6>PUBLICACIONES Y ANÁLISIS</h6>
                         <h1 class="text-white text-uppercase">Newsletters</h1>
                     </div>
                 </div>
@@ -277,11 +264,10 @@
                 </div>
 
                 <div class="container py-4">
-                    <!-- Filtros, búsqueda y RSS -->
-                    <div class="row g-3 align-items-center mb-4">
+                    <div class="row g-2 align-items-center mb-4">
                         <div class="col-md-5">
                             <input id="searchInput" type="search" class="form-control border px-3"
-                                placeholder="Buscar por tema, título o autor..." />
+                                placeholder="Buscar newsletter por título, edición, tema o autor..." />
                         </div>
                         <div class="col-md-4">
                             <select id="categorySelect" class="form-select border px-3">
@@ -299,17 +285,13 @@
                         </div>
                     </div>
 
-                    <!-- Estado / Listado con Scroll Infinito -->
-                    <div id="statusBox" class="text-center py-5 text-muted">Cargando newsletters...</div>
-                    <div id="newslettersGrid" class="row g-4"></div>
+                    <div id="nlGrid" class="row g-4"></div>
 
-                    <!-- Sentinela de Scroll Infinito -->
-                    <div id="infiniteSentinel" class="text-center py-4 d-none">
-                        <div id="infiniteSpinner" class="spinner-border spinner-border-sm text-dark d-none"
-                            role="status">
-                            <span class="visually-hidden">Cargando más...</span>
+                    <div id="nlSentinel" class="py-4 text-center">
+                        <div id="nlSpinner" class="spinner-border text-primary d-none" role="status">
+                            <span class="visually-hidden">Cargando...</span>
                         </div>
-                        <p id="infiniteStatusText" class="text-muted small mb-0 mt-2"></p>
+                        <p id="nlStatus" class="small text-muted mt-2 mb-0"></p>
                     </div>
                 </div>
 
@@ -554,111 +536,59 @@
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
 
-        <!-- Autenticación y sesión -->
+        <!-- Autenticación y cierre por inactividad solo con sesión activa -->
         <script src="auth-check.js"></script>
         <script>
-                // 1. Cierre de sesión automático por inactividad (SOLO si existe sesión activa)
-                (function initSessionInactivityGuard() {
-                    const INACTIVITY_MS = 15 * 60 * 1000; // 15 minutos
-                    const LAST_ACT_KEY = 'bbs_last_activity_at';
+                (() => {
+                    const token = localStorage.getItem('jwt_token') || localStorage.getItem('token') || localStorage.getItem('bbs_token');
+                    if (!token) return;
+                    const INACTIVITY_MS = 15 * 60 * 1000;
                     let timerId = null;
 
-                    function hasSession() {
-                        const tk = typeof window.getToken === 'function'
-                            ? window.getToken()
-                            : localStorage.getItem('jwt_token');
-                        return Boolean(tk && String(tk).trim());
+                    function cerrarSesionPorInactividad() {
+                        localStorage.removeItem('jwt_token');
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('bbs_token');
+                        window.location.href = 'login.html?reason=inactivity';
                     }
 
-                    function clearGuard() {
-                        if (timerId) {
-                            clearTimeout(timerId);
-                            timerId = null;
-                        }
-                        try { localStorage.removeItem(LAST_ACT_KEY); } catch (_) { }
-                    }
-
-                    function expireSession() {
-                        if (!hasSession()) {
-                            clearGuard();
-                            return;
-                        }
-                        clearGuard();
-                        if (typeof window.logout === 'function') {
-                            window.logout();
-                        } else {
-                            localStorage.removeItem('jwt_token');
-                            localStorage.removeItem('user');
-                            window.location.href = 'login.html';
-                        }
-                    }
-
-                    function resetTimer() {
-                        if (!hasSession()) {
-                            clearGuard();
-                            return;
-                        }
-                        try { localStorage.setItem(LAST_ACT_KEY, String(Date.now())); } catch (_) { }
+                    function reiniciarTemporizador() {
                         if (timerId) clearTimeout(timerId);
-                        timerId = setTimeout(expireSession, INACTIVITY_MS);
+                        timerId = setTimeout(cerrarSesionPorInactividad, INACTIVITY_MS);
                     }
-
-                    if (!hasSession()) return;
-
-                    try {
-                        const last = Number(localStorage.getItem(LAST_ACT_KEY) || 0);
-                        if (last && Date.now() - last >= INACTIVITY_MS) {
-                            expireSession();
-                            return;
-                        }
-                    } catch (_) { }
 
                     ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
-                        window.addEventListener(evt, resetTimer, { passive: true });
+                        window.addEventListener(evt, reiniciarTemporizador, { passive: true });
                     });
-
-                    document.addEventListener('visibilitychange', () => {
-                        if (!document.hidden && hasSession()) {
-                            try {
-                                const last = Number(localStorage.getItem(LAST_ACT_KEY) || 0);
-                                if (last && Date.now() - last >= INACTIVITY_MS) {
-                                    expireSession();
-                                    return;
-                                }
-                            } catch (_) { }
-                            resetTimer();
-                        }
-                    });
-
-                    window.addEventListener('storage', (e) => {
-                        if (e.key === 'jwt_token' && !e.newValue) {
-                            clearGuard();
-                        }
-                    });
-
-                    resetTimer();
+                    reiniciarTemporizador();
                 })();
+        </script>
 
-            // 2. Carga desde BD, Scroll Infinito moderno y RSS
-            const DEFAULT_API_BASE = 'https://boardroom-bs-api.onrender.com';
+        <script>
+            const DEFAULT_API_BASE = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
+                ? API_BASE_URL
+                : 'https://boardroom-bs-api.onrender.com';
             const BATCH_SIZE = 6;
+
+            const gridEl = document.getElementById('nlGrid');
+            const searchInput = document.getElementById('searchInput');
+            const categorySelect = document.getElementById('categorySelect');
+            const counterLabel = document.getElementById('counterLabel');
+            const sentinelEl = document.getElementById('nlSentinel');
+            const spinnerEl = document.getElementById('nlSpinner');
+            const statusEl = document.getElementById('nlStatus');
+            const rssLinkEl = document.getElementById('rssFeedLink');
+
+            let allItems = [];
+            let filteredItems = [];
+            let renderedCount = 0;
 
             function getApiBase() {
                 return (localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
             }
 
-            function syncRssUrl() {
-                const rssEl = document.getElementById('rssFeedLink');
-                if (rssEl) {
-                    rssEl.href = `${getApiBase()}/api/newsletters/rss`;
-                }
-            }
-
-            function getHeaders() {
-                const h = { 'Content-Type': 'application/json' };
-                const apiKey = localStorage.getItem('bbs_api_key') || '';
-                if (apiKey) h['x-api-key'] = apiKey;
-                return h;
+            if (rssLinkEl) {
+                rssLinkEl.href = `${getApiBase()}/api/newsletters/rss`;
             }
 
             function esc(str) {
@@ -670,149 +600,153 @@
             }
 
             function textoPlano(htmlOrText) {
-                const div = document.createElement('div');
-                div.innerHTML = String(htmlOrText || '');
-                return (div.textContent || div.innerText || '').trim();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = String(htmlOrText ?? '');
+                return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
             }
 
-            let allItems = [];
-            let filteredItems = [];
-            let renderedCount = 0;
-            let isAppending = false;
-
-            function poblarCategorias(items) {
-                const select = document.getElementById('categorySelect');
-                const actual = select.value;
-                const cats = [...new Set(items.map((x) => (x.categoria || '').trim()).filter(Boolean))].sort();
-                select.innerHTML = '<option value="">Todas las categorías</option>' +
-                    cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-                if (cats.includes(actual)) select.value = actual;
+            function formatFecha(fecha) {
+                if (!fecha) return '';
+                const d = new Date(fecha);
+                if (Number.isNaN(d.getTime())) return String(fecha).slice(0, 10);
+                return d.toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' });
             }
 
-            function buildCardHtml(item) {
-                const slug = item.slug || item.newsletter_id || item.id || '';
-                const detailUrl = `newsletter-detalle.html?slug=${encodeURIComponent(slug)}`;
-                const img = item.imagen_url || item.imagen || '';
-                const plano = textoPlano(item.contenido || item.cuerpo || '');
-                const resumen = item.resumen || item.subtitulo || (plano.slice(0, 150) + (plano.length > 150 ? '...' : ''));
-                const fecha = String(item.fecha_publicacion || item.created_at || '').slice(0, 10);
+            function isPublicado(item) {
+                const est = String(item.estado || item.status || (item.publicado === false ? 'borrador' : 'publicado')).toLowerCase();
+                return est !== 'borrador' && est !== 'archivado';
+            }
+
+            function populateCategories(items) {
+                const set = new Set();
+                items.forEach((n) => {
+                    const cat = String(n.categoria || '').trim();
+                    if (cat) set.add(cat);
+                });
+                const currentVal = categorySelect.value;
+                categorySelect.innerHTML = '<option value="">Todas las categorías</option>' +
+                    Array.from(set).sort((a, b) => a.localeCompare(b, 'es')).map((c) =>
+                        `<option value="${esc(c)}">${esc(c)}</option>`
+                    ).join('');
+                if (Array.from(set).includes(currentVal)) {
+                    categorySelect.value = currentVal;
+                }
+            }
+
+            function buildCardHtml(n) {
+                const slugOrId = encodeURIComponent(n.slug || n.newsletter_id || n.id || '');
+                const detalleUrl = `newsletter-detalle.html?slug=${slugOrId}`;
+                const imgUrl = n.imagen_url || n.imagen || 'assets/images/logo/boardroom-horizontal-50kb.jpeg';
+                const resumenRaw = n.resumen || n.subtitulo || textoPlano(n.contenido || n.cuerpo || '');
+                const resumen = resumenRaw.length > 165 ? `${resumenRaw.slice(0, 165).trim()}...` : resumenRaw;
+                const fechaStr = formatFecha(n.fecha_publicacion || n.created_at);
 
                 return `
-                    <div class="col-md-6 col-lg-4 feed-item-reveal">
-                        <div class="card border shadow-sm h-100 overflow-hidden feed-card-modern">
-                            ${img
-                        ? `<a href="${detailUrl}" class="d-block bg-dark"><img src="${esc(img)}" alt="${esc(item.titulo || 'Newsletter')}" class="card-img-top" style="height:190px; object-fit:cover;" loading="lazy" /></a>`
-                        : `<a href="${detailUrl}" class="d-flex align-items-center justify-content-center bg-dark text-info fw-bold text-uppercase small text-decoration-none" style="height:190px;">${esc(item.edicion || 'Boardroom Newsletter')}</a>`
-                    }
-                            <div class="card-body d-flex flex-column">
-                                <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
-                                    ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : '<span class="badge bg-light text-dark border">Newsletter</span>'}
-                                    <span>${esc(fecha)}</span>
+                    <div class="col-md-6 col-lg-4">
+                        <article class="nl-card">
+                            <a href="${detalleUrl}">
+                                <img src="${esc(imgUrl)}" alt="${esc(n.titulo || 'Newsletter')}" class="nl-card-img" loading="lazy">
+                            </a>
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="badge bg-light text-dark border">${esc(n.categoria || 'Newsletter')}</span>
+                                    <small class="text-muted">${esc(n.edicion || fechaStr)}</small>
                                 </div>
-                                <h3 class="h5 fw-bold text-dark mb-2">
-                                    <a href="${detailUrl}" class="text-dark text-decoration-none">${esc(item.titulo || 'Sin título')}</a>
+                                <h3 class="h6 fw-bold mb-2">
+                                    <a href="${detalleUrl}" class="text-dark text-decoration-none">${esc(n.titulo || 'Sin título')}</a>
                                 </h3>
-                                <p class="card-text text-secondary small flex-grow-1 mb-3">${esc(resumen)}</p>
-                                <a href="${detailUrl}" class="btn btn-sm btn-outline-dark align-self-start mb-0">
-                                    Leer edición completa <i class="fas fa-arrow-right ms-1"></i>
-                                </a>
+                                <p class="small text-muted mb-3">${esc(resumen)}</p>
+                                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                    <small class="text-muted">${esc(n.autor || 'Boardroom')}</small>
+                                    <a href="${detalleUrl}" class="btn btn-sm btn-outline-dark mb-0">Leer edición</a>
+                                </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 `;
             }
 
-            function appendNextBatch() {
-                if (isAppending || renderedCount >= filteredItems.length) return;
-                isAppending = true;
-
-                const grid = document.getElementById('newslettersGrid');
-                const sentinel = document.getElementById('infiniteSentinel');
-                const spinner = document.getElementById('infiniteSpinner');
-                const statusText = document.getElementById('infiniteStatusText');
-
-                spinner.classList.remove('d-none');
-
-                const nextSlice = filteredItems.slice(renderedCount, renderedCount + BATCH_SIZE);
-                grid.insertAdjacentHTML('beforeend', nextSlice.map(buildCardHtml).join(''));
-                renderedCount += nextSlice.length;
-
-                spinner.classList.add('d-none');
-                sentinel.classList.remove('d-none');
-
-                if (renderedCount >= filteredItems.length) {
-                    statusText.textContent = filteredItems.length > BATCH_SIZE
-                        ? 'Has llegado al final de las ediciones.'
-                        : '';
+            function updateCounterAndStatus() {
+                counterLabel.textContent = `Mostrando ${Math.min(renderedCount, filteredItems.length)} de ${filteredItems.length}`;
+                if (!filteredItems.length) {
+                    statusEl.textContent = 'No se encontraron newsletters con ese criterio.';
+                } else if (renderedCount >= filteredItems.length) {
+                    statusEl.textContent = 'Has visto todos los newsletters disponibles.';
                 } else {
-                    statusText.textContent = `Mostrando ${renderedCount} de ${filteredItems.length} ediciones — desliza para ver más`;
+                    statusEl.textContent = 'Desplázate hacia abajo para cargar más ediciones';
                 }
-
-                isAppending = false;
             }
 
-            function renderGrid() {
-                const q = document.getElementById('searchInput').value.trim().toLowerCase();
-                const cat = document.getElementById('categorySelect').value.trim().toLowerCase();
-                const grid = document.getElementById('newslettersGrid');
-                const statusBox = document.getElementById('statusBox');
-                const counter = document.getElementById('counterLabel');
-                const sentinel = document.getElementById('infiniteSentinel');
-
-                filteredItems = allItems.filter((item) => {
-                    const est = String(item.estado || item.status || (item.publicado === false ? 'borrador' : 'publicado')).toLowerCase();
-                    if (est === 'borrador' || est === 'archivado') return false;
-
-                    const itemCat = String(item.categoria || '').toLowerCase();
-                    if (cat && itemCat !== cat) return false;
-
-                    if (!q) return true;
-                    const haystack = `${item.titulo || ''} ${item.resumen || item.subtitulo || ''} ${item.categoria || ''} ${item.autor || ''} ${textoPlano(item.contenido || item.cuerpo || '')}`.toLowerCase();
-                    return haystack.includes(q);
-                });
-
-                counter.textContent = `${filteredItems.length} ${filteredItems.length === 1 ? 'edición' : 'ediciones'}`;
-                grid.innerHTML = '';
-                renderedCount = 0;
-
-                if (!filteredItems.length) {
-                    sentinel.classList.add('d-none');
-                    statusBox.style.display = 'block';
-                    statusBox.textContent = 'No se encontraron newsletters disponibles.';
+            function renderNextBatch() {
+                if (renderedCount >= filteredItems.length) {
+                    updateCounterAndStatus();
                     return;
                 }
-
-                statusBox.style.display = 'none';
-                appendNextBatch();
+                spinnerEl.classList.remove('d-none');
+                const slice = filteredItems.slice(renderedCount, renderedCount + BATCH_SIZE);
+                gridEl.insertAdjacentHTML('beforeend', slice.map(buildCardHtml).join(''));
+                renderedCount += slice.length;
+                spinnerEl.classList.add('d-none');
+                updateCounterAndStatus();
             }
 
-            const infiniteObserver = new IntersectionObserver(
-                (entries) => {
-                    if (entries.some((entry) => entry.isIntersecting)) {
-                        appendNextBatch();
-                    }
-                },
-                { rootMargin: '220px' }
-            );
+            function applyFiltersAndReset() {
+                const q = searchInput.value.trim().toLowerCase();
+                const cat = categorySelect.value.trim().toLowerCase();
 
-            async function cargarPublicos() {
-                syncRssUrl();
-                const statusBox = document.getElementById('statusBox');
+                filteredItems = allItems.filter((n) => {
+                    const nCat = String(n.categoria || '').toLowerCase();
+                    const texto = `${n.titulo || ''} ${n.subtitulo || ''} ${n.resumen || ''} ${n.edicion || ''} ${n.autor || ''} ${nCat} ${textoPlano(n.contenido || n.cuerpo || '')}`.toLowerCase();
+                    if (cat && nCat !== cat) return false;
+                    if (q && !texto.includes(q)) return false;
+                    return true;
+                });
+
+                gridEl.innerHTML = '';
+                renderedCount = 0;
+                renderNextBatch();
+            }
+
+            async function loadNewsletters() {
+                spinnerEl.classList.remove('d-none');
+                statusEl.textContent = 'Cargando newsletters...';
+
                 try {
-                    const res = await fetch(`${getApiBase()}/api/newsletters`, { headers: getHeaders() });
+                    const headers = {};
+                    const apiKey = localStorage.getItem('bbs_api_key');
+                    if (apiKey) headers['x-api-key'] = apiKey;
+
+                    const res = await fetch(`${getApiBase()}/api/newsletters`, { headers });
+                    if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
                     const data = await res.json();
-                    allItems = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.newsletters) ? data.newsletters : []));
-                    poblarCategorias(allItems);
-                    renderGrid();
+                    const rows = Array.isArray(data) ? data : (data.data || data.newsletters || data.items || []);
+
+                    allItems = rows.filter(isPublicado);
+                    populateCategories(allItems);
+                    applyFiltersAndReset();
                 } catch (err) {
-                    statusBox.textContent = `No se pudieron cargar los newsletters: ${err.message}`;
+                    spinnerEl.classList.add('d-none');
+                    statusEl.textContent = 'No fue posible cargar los newsletters en este momento.';
+                    counterLabel.textContent = '0 resultados';
                 }
             }
 
-            document.getElementById('searchInput').addEventListener('input', renderGrid);
-            document.getElementById('categorySelect').addEventListener('change', renderGrid);
-            infiniteObserver.observe(document.getElementById('infiniteSentinel'));
-            cargarPublicos();
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting) && renderedCount < filteredItems.length) {
+                        renderNextBatch();
+                    }
+                },
+                { rootMargin: '200px' }
+            );
+
+            searchInput.addEventListener('input', applyFiltersAndReset);
+            categorySelect.addEventListener('change', applyFiltersAndReset);
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (sentinelEl) observer.observe(sentinelEl);
+                loadNewsletters();
+            });
         </script>
     </body>
 

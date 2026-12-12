@@ -46,6 +46,9 @@
         <!-- Bootstrap core CSS -->
         <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 
+        <!-- Quill WYSIWYG CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+
         <!-- Favicons -->
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -73,6 +76,25 @@
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
         <link id="pagestyle" href="assets/css/material-kit.min.css" rel="stylesheet" />
+
+        <style>
+            .wysiwyg-wrapper .ql-toolbar.ql-snow {
+                border-top-left-radius: 0.5rem;
+                border-top-right-radius: 0.5rem;
+                border-color: #dee2e6;
+                background: #f8f9fa;
+            }
+
+            .wysiwyg-wrapper .ql-container.ql-snow {
+                border-bottom-left-radius: 0.5rem;
+                border-bottom-right-radius: 0.5rem;
+                border-color: #dee2e6;
+                min-height: 220px;
+                background: #ffffff;
+                font-family: inherit;
+                font-size: 0.95rem;
+            }
+        </style>
 
         <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
     </head>
@@ -118,12 +140,9 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
 
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -162,7 +181,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -171,7 +189,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -180,7 +197,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -193,7 +209,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -211,7 +226,6 @@
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -248,7 +262,6 @@
                 </div>
 
                 <div class="container py-4">
-                    <!-- Encabezado y conexión API -->
                     <div class="row align-items-center g-3 mb-4">
                         <div class="col-lg-5">
                             <h2 class="h4 mb-1 text-dark">Gestión y Redacción de Noticias</h2>
@@ -269,7 +282,6 @@
                         </div>
                     </div>
 
-                    <!-- Indicadores rápidos -->
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6 col-lg-3">
                             <div class="card border shadow-sm h-100">
@@ -305,7 +317,6 @@
                         </div>
                     </div>
 
-                    <!-- Editor y Listado -->
                     <div class="row g-4 align-items-start">
                         <div class="col-lg-5">
                             <div class="card border shadow-sm">
@@ -330,9 +341,10 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="noticia_categoria"
-                                                    class="form-label small text-muted mb-1">Categoría</label>
+                                                    class="form-label small text-muted mb-1">Categoría *</label>
                                                 <input id="noticia_categoria" type="text"
-                                                    class="form-control border px-3" placeholder="Institucional" />
+                                                    class="form-control border px-3" required
+                                                    placeholder="Institucional" />
                                             </div>
                                         </div>
 
@@ -341,7 +353,7 @@
                                                 <label for="noticia_autor"
                                                     class="form-label small text-muted mb-1">Autor</label>
                                                 <input id="noticia_autor" type="text" class="form-control border px-3"
-                                                    placeholder="James Lass" />
+                                                    placeholder="Sala de Prensa Boardroom" />
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="noticia_fecha"
@@ -376,13 +388,12 @@
                                                 placeholder="Síntesis breve para el listado..."></textarea>
                                         </div>
 
-                                        <div class="mb-3">
-                                            <label for="noticia_contenido"
-                                                class="form-label small text-muted mb-1">Contenido (HTML o texto)
+                                        <div class="mb-3 wysiwyg-wrapper">
+                                            <label for="wysiwygEditor"
+                                                class="form-label small text-muted mb-1">Contenido (Editor WYSIWYG)
                                                 *</label>
-                                            <textarea id="noticia_contenido" rows="8"
-                                                class="form-control border px-3 font-monospace small" required
-                                                placeholder="Escribe aquí el cuerpo de la noticia o HTML..."></textarea>
+                                            <div id="wysiwygEditor"></div>
+                                            <textarea id="noticia_contenido" class="d-none"></textarea>
                                         </div>
 
                                         <div class="form-check mb-3">
@@ -702,6 +713,9 @@
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
 
+        <!-- Quill WYSIWYG JS -->
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
         <script>
@@ -719,20 +733,77 @@
             apiBaseInput.value = localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE;
             apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
 
+            const quillEditor = new Quill('#wysiwygEditor', {
+                theme: 'snow',
+                placeholder: 'Redacta y da formato al contenido de la noticia...',
+                modules: {
+                    toolbar: [
+                        [{ header: [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['link', 'blockquote', 'code-block'],
+                        ['clean']
+                    ]
+                }
+            });
+
+            const contenidoHidden = document.getElementById('noticia_contenido');
+
+            function htmlToPlainText(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = String(html || '');
+                return (tmp.textContent || tmp.innerText || '')
+                    .replace(/\u00a0/g, ' ')
+                    .replace(/\n{3,}/g, '\n\n')
+                    .trim();
+            }
+
+            function getEditorHtml() {
+                const html = quillEditor.root.innerHTML;
+                const isEmpty = quillEditor.getText().trim().length === 0 && !html.includes('<img');
+                const cleanHtml = isEmpty ? '' : html;
+                contenidoHidden.value = cleanHtml;
+                return cleanHtml;
+            }
+
+            function setEditorHtml(html = '') {
+                const safeHtml = html || '';
+                contenidoHidden.value = safeHtml;
+                if (!safeHtml) {
+                    quillEditor.setText('');
+                    return;
+                }
+                if (/<[a-z][\s\S]*>/i.test(safeHtml)) {
+                    const delta = quillEditor.clipboard.convert({ html: safeHtml });
+                    quillEditor.setContents(delta, 'silent');
+                } else {
+                    quillEditor.setText(safeHtml, 'silent');
+                }
+            }
+
+            quillEditor.on('text-change', () => {
+                getEditorHtml();
+            });
+
             function getApiBase() {
                 return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
+            }
+
+            function getTokenValue() {
+                const rawToken =
+                    (typeof getToken === 'function' ? getToken() : '') ||
+                    localStorage.getItem('jwt_token') ||
+                    localStorage.getItem('token') ||
+                    localStorage.getItem('bbs_token') ||
+                    '';
+                return String(rawToken || '').replace(/^Bearer\s+/i, '').trim();
             }
 
             function getHeaders() {
                 const h = { 'Content-Type': 'application/json' };
                 const apiKey = apiKeyInput.value.trim() || localStorage.getItem('bbs_api_key') || '';
                 if (apiKey) h['x-api-key'] = apiKey;
-                const token =
-                    (typeof getToken === 'function' ? getToken() : '') ||
-                    localStorage.getItem('jwt_token') ||
-                    localStorage.getItem('token') ||
-                    localStorage.getItem('bbs_token') ||
-                    '';
+                const token = getTokenValue();
                 if (token) h['Authorization'] = `Bearer ${token}`;
                 return h;
             }
@@ -770,6 +841,35 @@
                     .replace(/^-+|-+$/g, '');
             }
 
+            function getEstadoNoticia(n) {
+                const st = String(n?.status ?? n?.estado ?? '').toLowerCase().trim();
+                if (st === 'publicado' || st === 'published') return 'publicado';
+                if (st === 'archivado' || st === 'archived') return 'archivado';
+                if (st === 'borrador' || st === 'draft') return 'borrador';
+                if (n?.publicado === true) return 'publicado';
+                if (n?.activo === true) return 'publicado';
+                return 'borrador';
+            }
+
+            function getDestacadaNoticia(n) {
+                if (typeof n?.destacada === 'boolean') return n.destacada;
+                if (typeof n?.es_exclusivo === 'boolean') return n.es_exclusivo;
+                if (typeof n?.destacado === 'boolean') return n.destacado;
+                return Boolean(n?.destacada ?? n?.es_exclusivo ?? n?.destacado);
+            }
+
+            function getAutorNoticia(n) {
+                return n?.autor ?? n?.autor_nombre ?? '';
+            }
+
+            function getImagenNoticia(n) {
+                return n?.imagen_portada ?? n?.imagen_destacada_url ?? n?.imagen_url ?? n?.imagen ?? '';
+            }
+
+            function getFechaNoticia(n) {
+                return n?.fecha_publicacion ?? n?.published_at ?? n?.fecha_creacion ?? n?.created_at ?? '';
+            }
+
             async function apiFetch(path, opts = {}) {
                 const res = await fetch(`${getApiBase()}${path}`, {
                     ...opts,
@@ -799,14 +899,14 @@
             }
 
             function getId(item) {
-                return item.noticia_id || item.id || item._id || '';
+                return item?.id ?? item?.noticia_id ?? item?._id ?? '';
             }
 
             function actualizarKPIs() {
                 const total = noticiasCache.length;
-                const publicadas = noticiasCache.filter((n) => (n.estado || n.status || '').toLowerCase() === 'publicado' || n.publicado === true).length;
-                const borradores = noticiasCache.filter((n) => (n.estado || n.status || '').toLowerCase() === 'borrador').length;
-                const destacadas = noticiasCache.filter((n) => Boolean(n.destacado)).length;
+                const publicadas = noticiasCache.filter((n) => getEstadoNoticia(n) === 'publicado').length;
+                const borradores = noticiasCache.filter((n) => getEstadoNoticia(n) === 'borrador').length;
+                const destacadas = noticiasCache.filter((n) => getDestacadaNoticia(n)).length;
 
                 document.getElementById('kpiTotal').textContent = total;
                 document.getElementById('kpiPublicadas').textContent = publicadas;
@@ -821,9 +921,10 @@
                 const qFiltro = document.getElementById('filtroBusqueda').value.trim().toLowerCase();
 
                 const lista = noticiasCache.filter((n) => {
-                    const est = String(n.estado || n.status || (n.publicado ? 'publicado' : 'borrador')).toLowerCase();
+                    const est = getEstadoNoticia(n);
                     const cat = String(n.categoria || '').toLowerCase();
-                    const texto = `${n.titulo || ''} ${n.subtitulo || ''} ${n.autor || ''} ${cat}`.toLowerCase();
+                    const autor = getAutorNoticia(n);
+                    const texto = `${n.titulo || ''} ${n.subtitulo || ''} ${n.resumen || ''} ${autor} ${cat}`.toLowerCase();
 
                     if (estadoFiltro && est !== estadoFiltro) return false;
                     if (catFiltro && !cat.includes(catFiltro)) return false;
@@ -839,9 +940,10 @@
                 tbody.innerHTML = lista.map((n) => {
                     const id = getId(n);
                     const slug = n.slug || id;
-                    const est = String(n.estado || n.status || (n.publicado ? 'publicado' : 'borrador')).toLowerCase();
+                    const est = getEstadoNoticia(n);
                     const badgeClass = est === 'publicado' ? 'bg-success' : (est === 'borrador' ? 'bg-warning text-dark' : 'bg-secondary');
-                    const fecha = String(n.fecha_publicacion || n.created_at || '').slice(0, 10);
+                    const fecha = String(getFechaNoticia(n) || '').slice(0, 10);
+                    const autor = getAutorNoticia(n);
 
                     return `
                                 <tr>
@@ -851,13 +953,13 @@
                                     </td>
                                     <td>
                                         ${n.categoria ? `<span class="badge bg-info text-dark mb-1">${esc(n.categoria)}</span><br>` : ''}
-                                        <span class="text-muted small">${esc(n.autor || 'Boardroom')}</span>
+                                        <span class="text-muted small">${esc(autor || 'Sala de Prensa Boardroom')}</span>
                                     </td>
                                     <td><span class="badge ${badgeClass}">${esc(est)}</span></td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             <button type="button" class="btn btn-sm btn-outline-dark mb-0" data-action="edit" data-id="${esc(id)}">Editar</button>
-                                            <a href="noticia-detalle.html?slug=${encodeURIComponent(slug)}" target="_blank" class="btn btn-sm btn-outline-info mb-0">Ver</a>
+                                            <a href="noticias-detalle.html?slug=${encodeURIComponent(slug)}" target="_blank" class="btn btn-sm btn-outline-info mb-0">Ver</a>
                                             <button type="button" class="btn btn-sm btn-danger mb-0" data-action="delete" data-id="${esc(id)}">Eliminar</button>
                                         </div>
                                     </td>
@@ -867,7 +969,16 @@
             }
 
             async function cargarNoticias() {
-                const res = await apiFetch('/api/noticias');
+                let res;
+                if (getTokenValue()) {
+                    try {
+                        res = await apiFetch('/api/noticias/admin/todas');
+                    } catch {
+                        res = await apiFetch('/api/noticias');
+                    }
+                } else {
+                    res = await apiFetch('/api/noticias');
+                }
                 noticiasCache = extraerLista(res);
                 renderTabla();
                 actualizarKPIs();
@@ -877,26 +988,67 @@
                 document.getElementById('noticia_id').value = '';
                 document.getElementById('noticiaForm').reset();
                 document.getElementById('noticia_estado').value = 'publicado';
+                setEditorHtml('');
                 document.getElementById('noticiaFormTitle').textContent = 'Nueva Noticia';
             }
 
-            function cargarEnEditor(id) {
-                const item = noticiasCache.find((x) => String(getId(x)) === String(id));
+            function poblarEditorConItem(item) {
                 if (!item) return;
 
                 document.getElementById('noticia_id').value = getId(item);
                 document.getElementById('noticia_titulo').value = item.titulo || '';
                 document.getElementById('noticia_slug').value = item.slug || '';
                 document.getElementById('noticia_categoria').value = item.categoria || '';
-                document.getElementById('noticia_autor').value = item.autor || '';
-                document.getElementById('noticia_fecha').value = item.fecha_publicacion ? String(item.fecha_publicacion).slice(0, 10) : '';
-                document.getElementById('noticia_imagen').value = item.imagen_url || item.imagen || '';
-                document.getElementById('noticia_estado').value = item.estado || item.status || (item.publicado ? 'publicado' : 'borrador');
+                document.getElementById('noticia_autor').value = getAutorNoticia(item);
+
+                const fechaRaw = getFechaNoticia(item);
+                document.getElementById('noticia_fecha').value = fechaRaw ? String(fechaRaw).slice(0, 10) : '';
+
+                document.getElementById('noticia_imagen').value = getImagenNoticia(item);
+                document.getElementById('noticia_estado').value = getEstadoNoticia(item);
                 document.getElementById('noticia_resumen').value = item.resumen || item.subtitulo || '';
-                document.getElementById('noticia_contenido').value = item.contenido || item.cuerpo || '';
-                document.getElementById('noticia_destacado').checked = Boolean(item.destacado);
+
+                const cuerpo =
+                    item.contenido_html ||
+                    item.contenido ||
+                    item.contenido_principal ||
+                    item.contenido_texto ||
+                    item.cuerpo ||
+                    '';
+                setEditorHtml(cuerpo);
+
+                document.getElementById('noticia_destacado').checked = getDestacadaNoticia(item);
                 document.getElementById('noticiaFormTitle').textContent = 'Editar Noticia';
                 document.getElementById('noticiaForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            async function cargarEnEditor(id) {
+                let item = noticiasCache.find((x) => String(getId(x)) === String(id)) || null;
+                if (item) {
+                    poblarEditorConItem(item);
+                }
+
+                try {
+                    let detalle;
+                    if (getTokenValue()) {
+                        try {
+                            detalle = await apiFetch(`/api/noticias/admin/${encodeURIComponent(id)}`);
+                        } catch {
+                            detalle = await apiFetch(`/api/noticias/${encodeURIComponent(id)}`);
+                        }
+                    } else {
+                        detalle = await apiFetch(`/api/noticias/${encodeURIComponent(id)}`);
+                    }
+                    const fresco = detalle?.data || detalle?.noticia || detalle;
+                    if (fresco && typeof fresco === 'object') {
+                        item = fresco;
+                        poblarEditorConItem(item);
+                    }
+                } catch (err) {
+                    if (!item) {
+                        showToast(`No se pudo cargar la noticia: ${err.message}`, true);
+                    }
+                }
             }
 
             async function eliminarNoticia(id) {
@@ -920,30 +1072,68 @@
 
             document.getElementById('noticiaForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                const contenidoHtml = getEditorHtml();
+                const contenidoTexto = htmlToPlainText(contenidoHtml);
+                if (!contenidoHtml || !contenidoTexto) {
+                    showToast('Escribe el contenido de la noticia antes de guardar.', true);
+                    quillEditor.focus();
+                    return;
+                }
+
                 const id = document.getElementById('noticia_id').value.trim();
                 const titulo = document.getElementById('noticia_titulo').value.trim();
-                const estado = document.getElementById('noticia_estado').value;
+                const categoria = document.getElementById('noticia_categoria').value.trim();
+                if (!titulo || !categoria) {
+                    showToast('El título y la categoría son obligatorios.', true);
+                    return;
+                }
+
+                const estado = document.getElementById('noticia_estado').value || 'borrador';
+                const autor = document.getElementById('noticia_autor').value.trim() || 'Sala de Prensa Boardroom';
+                const fechaRaw = document.getElementById('noticia_fecha').value || null;
+                const imagenUrl = document.getElementById('noticia_imagen').value.trim() || null;
+                const resumen = document.getElementById('noticia_resumen').value.trim() || null;
+                const destacada = Boolean(document.getElementById('noticia_destacado').checked);
+                const slug = document.getElementById('noticia_slug').value.trim() || slugify(titulo);
 
                 const payload = {
                     titulo,
-                    slug: document.getElementById('noticia_slug').value.trim() || slugify(titulo),
-                    categoria: document.getElementById('noticia_categoria').value.trim() || null,
-                    autor: document.getElementById('noticia_autor').value.trim() || null,
-                    fecha_publicacion: document.getElementById('noticia_fecha').value || null,
-                    imagen_url: document.getElementById('noticia_imagen').value.trim() || null,
-                    estado,
-                    publicado: estado === 'publicado',
-                    resumen: document.getElementById('noticia_resumen').value.trim() || null,
-                    contenido: document.getElementById('noticia_contenido').value,
-                    destacado: document.getElementById('noticia_destacado').checked
+                    slug,
+                    categoria,
+                    resumen,
+                    contenido_principal: contenidoTexto,
+                    contenido: contenidoHtml,
+                    contenido_html: contenidoHtml,
+                    contenido_texto: contenidoTexto,
+                    imagen_portada: imagenUrl,
+                    imagen_destacada_url: imagenUrl,
+                    autor,
+                    autor_nombre: autor,
+                    destacada,
+                    es_exclusivo: destacada,
+                    activo: estado === 'publicado',
+                    status: estado,
+                    fecha_publicacion: fechaRaw,
+                    published_at: fechaRaw
                 };
 
                 try {
                     if (id) {
-                        await apiFetch(`/api/noticias/${encodeURIComponent(id)}`, {
-                            method: 'PUT',
-                            body: JSON.stringify(payload)
-                        });
+                        try {
+                            await apiFetch(`/api/noticias/${encodeURIComponent(id)}`, {
+                                method: 'PUT',
+                                body: JSON.stringify(payload)
+                            });
+                        } catch (err) {
+                            if (/Cannot PUT|404|405/i.test(err.message)) {
+                                await apiFetch(`/api/noticias/${encodeURIComponent(id)}`, {
+                                    method: 'PATCH',
+                                    body: JSON.stringify(payload)
+                                });
+                            } else {
+                                throw err;
+                            }
+                        }
                         showToast('Noticia actualizada correctamente.');
                     } else {
                         await apiFetch('/api/noticias', {

@@ -6,6 +6,7 @@
   "dependencies": {
     "@botbye/client": "^2.1.1",
     "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "quill": "^2.0.2"
   }
 }

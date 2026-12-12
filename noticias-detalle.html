@@ -526,12 +526,25 @@
                     .replace(/"/g, '&quot;');
             }
 
-            function formatearContenido(raw) {
-                const str = String(raw || '').trim();
-                if (!str) return '<p class="text-muted">Sin contenido disponible.</p>';
-                const pareceHtml = /<\/?[a-z][\s\S]*>/i.test(str);
-                if (pareceHtml) return str;
-                return str
+            function formatearContenido(item) {
+                const html = String(item?.contenido_html || '').trim();
+                if (html && /<[a-z][\s\S]*>/i.test(html)) {
+                    return html;
+                }
+
+                const raw = String(
+                    item?.contenido_texto ||
+                    item?.contenido_principal ||
+                    item?.contenido ||
+                    item?.cuerpo ||
+                    html ||
+                    ''
+                ).trim();
+
+                if (!raw) return '<p class="text-muted">Sin contenido disponible.</p>';
+                if (/<[a-z][\s\S]*>/i.test(raw)) return raw;
+
+                return raw
                     .split(/\n{2,}/)
                     .map((p) => `<p class="mb-3">${esc(p).replace(/\n/g, '<br>')}</p>`)
                     .join('');
@@ -541,10 +554,26 @@
                 const statusEl = document.getElementById('detailStatus');
                 const container = document.getElementById('articleContainer');
                 const titulo = item.titulo || 'Noticia';
-                const fecha = String(item.fecha_publicacion || item.created_at || '').slice(0, 10);
-                const img = item.imagen_url || item.imagen || '';
+                const fecha = String(
+                    item.fecha_publicacion || item.published_at || item.fecha_creacion || item.created_at || ''
+                ).slice(0, 10);
+                const img =
+                    item.imagen_portada ||
+                    item.imagen_destacada_url ||
+                    item.imagen_url ||
+                    item.imagen ||
+                    '';
+                const autor = item.autor || item.autor_nombre || 'Sala de Prensa Boardroom';
+                const cargoAutor = item.cargo_autor || '';
+                const tiempoLectura = item.tiempo_lectura_min ? `${item.tiempo_lectura_min} min de lectura` : '';
+                const edicion = item.edicion || '';
 
-                document.title = `${titulo} — Boardroom Business School`;
+                document.title = item.meta_title || `${titulo} — Boardroom Business School`;
+                const metaDesc = document.querySelector('meta[name="description"]');
+                if (metaDesc && (item.meta_description || item.resumen || item.subtitulo)) {
+                    metaDesc.setAttribute('content', item.meta_description || item.resumen || item.subtitulo);
+                }
+
                 document.getElementById('heroTitle').textContent = titulo;
                 document.getElementById('breadcrumbCurrent').textContent = titulo;
 
@@ -553,17 +582,19 @@
                 container.innerHTML = `
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 text-muted small">
                         ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : ''}
-                        ${item.autor ? `<span>· Por ${esc(item.autor)}</span>` : ''}
+                        ${edicion ? `<span class="badge bg-light text-dark border">${esc(edicion)}</span>` : ''}
+                        <span>· Por ${esc(autor)}${cargoAutor ? ` (${esc(cargoAutor)})` : ''}</span>
                         ${fecha ? `<span>· ${esc(fecha)}</span>` : ''}
+                        ${tiempoLectura ? `<span>· ${esc(tiempoLectura)}</span>` : ''}
                     </div>
 
                     <h2 class="h2 fw-bold text-dark mb-3">${esc(titulo)}</h2>
-                    ${item.resumen || item.subtitulo ? `<p class="lead text-secondary mb-4">${esc(item.resumen || item.subtitulo)}</p>` : ''}
+                    ${item.subtitulo || item.resumen ? `<p class="lead text-secondary mb-4">${esc(item.subtitulo || item.resumen)}</p>` : ''}
 
-                    ${img ? `<img src="${esc(img)}" alt="${esc(titulo)}" class="img-fluid rounded-3 w-100 mb-4" style="max-height:420px; object-fit:cover;" />` : ''}
+                    ${img ? `<img src="${esc(img)}" alt="${esc(item.alt_imagen || titulo)}" class="img-fluid rounded-3 w-100 mb-4" style="max-height:420px; object-fit:cover;" />` : ''}
 
                     <div class="fs-6 lh-lg text-dark">
-                        ${formatearContenido(item.contenido || item.cuerpo || '')}
+                        ${formatearContenido(item)}
                     </div>
                 `;
             }
@@ -582,9 +613,7 @@
 
                 try {
                     let item = null;
-                    const directUrl = slug
-                        ? `${getApiBase()}/api/noticias/slug/${encodeURIComponent(slug)}`
-                        : `${getApiBase()}/api/noticias/${encodeURIComponent(id)}`;
+                    const directUrl = `${getApiBase()}/api/noticias/${encodeURIComponent(identifier)}`;
 
                     const directRes = await fetch(directUrl, { headers: getHeaders() });
                     if (directRes.ok) {
@@ -592,7 +621,7 @@
                         item = directJson?.data || directJson?.noticia || directJson;
                     }
 
-                    if (!item || (!item.titulo && !item.contenido && !item.cuerpo)) {
+                    if (!item || (!item.titulo && !item.contenido_html && !item.contenido_texto && !item.contenido_principal && !item.contenido && !item.cuerpo)) {
                         const listRes = await fetch(`${getApiBase()}/api/noticias`, { headers: getHeaders() });
                         const listJson = await listRes.json();
                         const lista = Array.isArray(listJson)

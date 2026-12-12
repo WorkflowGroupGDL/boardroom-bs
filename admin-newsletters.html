@@ -46,6 +46,9 @@
         <!-- Bootstrap core CSS -->
         <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 
+        <!-- Quill WYSIWYG CSS (opcional / no bloqueante) -->
+        <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+
         <!-- Favicons -->
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -73,6 +76,25 @@
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
         <link id="pagestyle" href="assets/css/material-kit.min.css" rel="stylesheet" />
+
+        <style>
+            .wysiwyg-wrapper .ql-toolbar.ql-snow {
+                border-top-left-radius: 0.5rem;
+                border-top-right-radius: 0.5rem;
+                border-color: #dee2e6;
+                background: #f8f9fa;
+            }
+
+            .wysiwyg-wrapper .ql-container.ql-snow {
+                border-bottom-left-radius: 0.5rem;
+                border-bottom-right-radius: 0.5rem;
+                border-color: #dee2e6;
+                min-height: 180px;
+                background: #ffffff;
+                font-family: inherit;
+                font-size: 0.95rem;
+            }
+        </style>
 
         <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
     </head>
@@ -118,12 +140,9 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
 
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -162,7 +181,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -171,7 +189,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -180,7 +197,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -193,7 +209,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -211,7 +226,6 @@
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -249,7 +263,6 @@
                 </div>
 
                 <div class="container py-4">
-                    <!-- Encabezado y conexión API -->
                     <div class="row align-items-center g-3 mb-4">
                         <div class="col-lg-5">
                             <h2 class="h4 mb-1 text-dark">Gestión y Redacción de Newsletters</h2>
@@ -272,7 +285,6 @@
                         </div>
                     </div>
 
-                    <!-- Indicadores rápidos -->
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6 col-lg-3">
                             <div class="card border shadow-sm h-100">
@@ -308,7 +320,6 @@
                         </div>
                     </div>
 
-                    <!-- Editor y Listado -->
                     <div class="row g-4 align-items-start">
                         <div class="col-lg-5">
                             <div class="card border shadow-sm">
@@ -319,8 +330,10 @@
 
                                         <div class="mb-3">
                                             <label for="nl_titulo" class="form-label small text-muted mb-1">Título del
-                                                Newsletter *</label>
-                                            <input id="nl_titulo" type="text" class="form-control border px-3" required
+                                                Newsletter (obligatorio) *</label>
+                                            <input id="nl_titulo" name="titulo" type="text"
+                                                class="form-control border px-3" required
+                                                value="Neuroestrategia para Consejos Directivos"
                                                 placeholder="Ej. Neuroestrategia para Consejos Directivos" />
                                         </div>
 
@@ -328,13 +341,16 @@
                                             <div class="col-md-6">
                                                 <label for="nl_slug"
                                                     class="form-label small text-muted mb-1">Slug</label>
-                                                <input id="nl_slug" type="text" class="form-control border px-3"
+                                                <input id="nl_slug" name="slug" type="text"
+                                                    class="form-control border px-3"
+                                                    value="neuroestrategia-para-consejos-directivos"
                                                     placeholder="auto-generado si vacío" />
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="nl_edicion"
                                                     class="form-label small text-muted mb-1">Edición</label>
-                                                <input id="nl_edicion" type="text" class="form-control border px-3"
+                                                <input id="nl_edicion" name="edicion" type="text"
+                                                    class="form-control border px-3" value="Ed. #14 — Diciembre 2026"
                                                     placeholder="Ej. Ed. #14 — Dic 2026" />
                                             </div>
                                         </div>
@@ -343,19 +359,22 @@
                                             <div class="col-md-4">
                                                 <label for="nl_categoria"
                                                     class="form-label small text-muted mb-1">Categoría</label>
-                                                <input id="nl_categoria" type="text" class="form-control border px-3"
+                                                <input id="nl_categoria" name="categoria" type="text"
+                                                    class="form-control border px-3" value="Liderazgo Directivo"
                                                     placeholder="Liderazgo" />
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="nl_autor"
                                                     class="form-label small text-muted mb-1">Autor</label>
-                                                <input id="nl_autor" type="text" class="form-control border px-3"
+                                                <input id="nl_autor" name="autor" type="text"
+                                                    class="form-control border px-3" value="James Lass"
                                                     placeholder="James Lass" />
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="nl_fecha"
                                                     class="form-label small text-muted mb-1">Fecha</label>
-                                                <input id="nl_fecha" type="date" class="form-control border px-3" />
+                                                <input id="nl_fecha" name="fecha_publicacion" type="date"
+                                                    class="form-control border px-3" value="2026-12-11" />
                                             </div>
                                         </div>
 
@@ -363,14 +382,16 @@
                                             <div class="col-md-7">
                                                 <label for="nl_imagen" class="form-label small text-muted mb-1">URL
                                                     Imagen Portada</label>
-                                                <input id="nl_imagen" type="text" class="form-control border px-3"
+                                                <input id="nl_imagen" name="imagen_url" type="text"
+                                                    class="form-control border px-3"
+                                                    value="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg"
                                                     placeholder="https://..." />
                                             </div>
                                             <div class="col-md-5">
                                                 <label for="nl_estado"
                                                     class="form-label small text-muted mb-1">Estado</label>
-                                                <select id="nl_estado" class="form-select border px-3">
-                                                    <option value="publicado">Publicado</option>
+                                                <select id="nl_estado" name="estado" class="form-select border px-3">
+                                                    <option value="publicado" selected>Publicado</option>
                                                     <option value="borrador">Borrador</option>
                                                     <option value="archivado">Archivado</option>
                                                 </select>
@@ -380,20 +401,32 @@
                                         <div class="mb-3">
                                             <label for="nl_resumen" class="form-label small text-muted mb-1">Resumen /
                                                 Bajada</label>
-                                            <textarea id="nl_resumen" rows="2" class="form-control border px-3"
-                                                placeholder="Síntesis breve para el listado..."></textarea>
+                                            <textarea id="nl_resumen" name="resumen" rows="2"
+                                                class="form-control border px-3"
+                                                placeholder="Síntesis breve para el listado...">Claves prácticas para tomar decisiones estratégicas de alto impacto en consejos directivos y comités ejecutivos.</textarea>
                                         </div>
 
+                                        <!-- Único campo de contenido (con apoyo visual opcional de Quill) -->
                                         <div class="mb-3">
+                                            <div class="wysiwyg-wrapper mb-2" id="quillBox">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="small text-muted">Editor Visual</span>
+                                                    <span id="quillStatusBadge" class="badge bg-secondary">Modo
+                                                        directo</span>
+                                                </div>
+                                                <div id="wysiwygEditor"></div>
+                                            </div>
+
                                             <label for="nl_contenido" class="form-label small text-muted mb-1">Contenido
-                                                (HTML o texto) *</label>
-                                            <textarea id="nl_contenido" rows="8"
-                                                class="form-control border px-3 font-monospace small" required
-                                                placeholder="Escribe aquí el contenido o HTML..."></textarea>
+                                                (obligatorio) *</label>
+                                            <textarea id="nl_contenido" name="contenido" rows="6"
+                                                class="form-control border px-3 small" required
+                                                placeholder="Escribe aquí el contenido del newsletter..."><p>Decisiones con claridad estratégica. Los consejos directivos más efectivos combinan disciplina financiera, criterio ético y visión de largo plazo.</p></textarea>
                                         </div>
 
                                         <div class="form-check mb-3">
-                                            <input class="form-check-input" id="nl_destacado" type="checkbox" />
+                                            <input class="form-check-input" id="nl_destacado" name="destacado"
+                                                type="checkbox" checked />
                                             <label class="form-check-label small" for="nl_destacado">Destacar en
                                                 portada</label>
                                         </div>
@@ -710,6 +743,9 @@
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
 
+        <!-- Quill WYSIWYG JS (independiente: si falla, el textarea funciona directo) -->
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
         <script>
@@ -726,6 +762,132 @@
 
             apiBaseInput.value = localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE;
             apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
+
+            const contenidoField = document.getElementById('nl_contenido');
+            const quillStatusBadge = document.getElementById('quillStatusBadge');
+            let quillInstance = null;
+            let syncingFromEditor = false;
+
+            function esc(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function slugify(text) {
+                return String(text || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .trim()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+
+            function htmlToPlainText(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = String(html || '');
+                return (tmp.textContent || tmp.innerText || '')
+                    .replace(/\u00a0/g, ' ')
+                    .replace(/\n{3,}/g, '\n\n')
+                    .trim();
+            }
+
+            function contentToHtml(rawContent) {
+                const raw = String(rawContent || '').trim();
+                if (!raw) return '';
+                if (/<[a-z][\s\S]*>/i.test(raw)) {
+                    return raw;
+                }
+                return raw
+                    .split(/\n\s*\n/)
+                    .map((bloque) => bloque.trim())
+                    .filter(Boolean)
+                    .map((bloque) => `<p>${esc(bloque).replace(/\n/g, '<br>')}</p>`)
+                    .join('\n');
+            }
+
+            function initQuillSafe() {
+                try {
+                    if (typeof window.Quill !== 'function') {
+                        if (quillStatusBadge) {
+                            quillStatusBadge.textContent = 'Modo directo';
+                            quillStatusBadge.className = 'badge bg-warning text-dark';
+                        }
+                        return;
+                    }
+
+                    quillInstance = new window.Quill('#wysiwygEditor', {
+                        theme: 'snow',
+                        placeholder: 'Redacta o ajusta el formato visual...',
+                        modules: {
+                            toolbar: [
+                                [{ header: [1, 2, 3, false] }],
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ list: 'ordered' }, { list: 'bullet' }],
+                                ['link', 'blockquote', 'code-block'],
+                                ['clean']
+                            ]
+                        }
+                    });
+
+                    if (contenidoField.value) {
+                        syncingFromEditor = true;
+                        const delta = quillInstance.clipboard.convert({ html: contenidoField.value });
+                        quillInstance.setContents(delta, 'silent');
+                        syncingFromEditor = false;
+                    }
+
+                    quillInstance.on('text-change', () => {
+                        if (syncingFromEditor) return;
+                        const hasContent = quillInstance.getText().trim().length > 0 || quillInstance.root.innerHTML.includes('<img');
+                        contenidoField.value = hasContent ? quillInstance.root.innerHTML : '';
+                    });
+
+                    contenidoField.addEventListener('input', () => {
+                        if (!quillInstance) return;
+                        syncingFromEditor = true;
+                        if (!contenidoField.value) {
+                            quillInstance.setText('', 'silent');
+                        } else {
+                            const delta = quillInstance.clipboard.convert({ html: contenidoField.value });
+                            quillInstance.setContents(delta, 'silent');
+                        }
+                        syncingFromEditor = false;
+                    });
+
+                    if (quillStatusBadge) {
+                        quillStatusBadge.textContent = 'Quill activo';
+                        quillStatusBadge.className = 'badge bg-success';
+                    }
+                } catch (err) {
+                    quillInstance = null;
+                    if (quillStatusBadge) {
+                        quillStatusBadge.textContent = 'Modo directo';
+                        quillStatusBadge.className = 'badge bg-warning text-dark';
+                    }
+                }
+            }
+
+            function setContenidoValue(val = '') {
+                const safeVal = String(val || '');
+                contenidoField.value = safeVal;
+
+                if (quillInstance) {
+                    syncingFromEditor = true;
+                    if (!safeVal.trim()) {
+                        quillInstance.setText('', 'silent');
+                    } else {
+                        const delta = quillInstance.clipboard.convert({ html: safeVal });
+                        quillInstance.setContents(delta, 'silent');
+                    }
+                    syncingFromEditor = false;
+                }
+            }
+
+            initQuillSafe();
 
             function getApiBase() {
                 return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
@@ -760,24 +922,6 @@
                 alert(msg);
             }
 
-            function esc(str) {
-                return String(str ?? '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-            }
-
-            function slugify(text) {
-                return String(text || '')
-                    .toLowerCase()
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-+|-+$/g, '');
-            }
-
             async function apiFetch(path, opts = {}) {
                 const res = await fetch(`${getApiBase()}${path}`, {
                     ...opts,
@@ -789,7 +933,8 @@
                 try {
                     data = rawText ? JSON.parse(rawText) : {};
                 } catch {
-                    throw new Error(rawText.trim() || `Error HTTP ${res.status}`);
+                    const cleanText = rawText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                    throw new Error(cleanText || `Error HTTP ${res.status}`);
                 }
                 if (!res.ok || data.ok === false || data.success === false) {
                     throw new Error(data.error || data.message || `Error HTTP ${res.status}`);
@@ -806,15 +951,41 @@
                 return [];
             }
 
+            function extraerObjeto(res) {
+                if (!res || typeof res !== 'object') return null;
+                if (res.data && typeof res.data === 'object' && !Array.isArray(res.data)) return res.data;
+                if (res.newsletter && typeof res.newsletter === 'object') return res.newsletter;
+                return res;
+            }
+
             function getId(item) {
-                return item.newsletter_id || item.id || item._id || '';
+                return item?.id ?? item?.newsletter_id ?? item?._id ?? '';
+            }
+
+            function parseBoolean(val) {
+                if (typeof val === 'boolean') return val;
+                if (typeof val === 'number') return val === 1;
+                if (typeof val === 'string') return ['true', '1', 'si', 'sí', 'yes'].includes(val.trim().toLowerCase());
+                return false;
+            }
+
+            function formatDateInput(val) {
+                if (!val) return '';
+                const str = String(val).trim();
+                const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+                if (match) return match[1];
+                const d = new Date(str);
+                if (!Number.isNaN(d.getTime())) {
+                    return d.toISOString().slice(0, 10);
+                }
+                return '';
             }
 
             function actualizarKPIs() {
                 const total = newslettersCache.length;
-                const publicados = newslettersCache.filter((n) => (n.estado || n.status || '').toLowerCase() === 'publicado' || n.publicado === true).length;
-                const borradores = newslettersCache.filter((n) => (n.estado || n.status || '').toLowerCase() === 'borrador').length;
-                const destacados = newslettersCache.filter((n) => Boolean(n.destacado)).length;
+                const publicados = newslettersCache.filter((n) => String(n.status || n.estado || '').toLowerCase() === 'publicado').length;
+                const borradores = newslettersCache.filter((n) => String(n.status || n.estado || '').toLowerCase() === 'borrador').length;
+                const destacados = newslettersCache.filter((n) => parseBoolean(n.es_exclusivo ?? n.destacado)).length;
 
                 document.getElementById('kpiTotal').textContent = total;
                 document.getElementById('kpiPublicados').textContent = publicados;
@@ -829,9 +1000,11 @@
                 const qFiltro = document.getElementById('filtroBusqueda').value.trim().toLowerCase();
 
                 const lista = newslettersCache.filter((n) => {
-                    const est = String(n.estado || n.status || (n.publicado ? 'publicado' : 'borrador')).toLowerCase();
-                    const cat = String(n.categoria || '').toLowerCase();
-                    const texto = `${n.titulo || ''} ${n.subtitulo || ''} ${n.autor || ''} ${n.edicion || ''} ${cat}`.toLowerCase();
+                    const est = String(n.status || n.estado || 'publicado').toLowerCase();
+                    const cat = String(n.categoria ?? n['categoría'] ?? n.category ?? '').toLowerCase();
+                    const ed = String(n.edicion ?? n['edición'] ?? n.numero_edicion ?? n.edition ?? '').toLowerCase();
+                    const autor = String(n.autor_nombre || n.autor || '').toLowerCase();
+                    const texto = `${n.titulo || ''} ${n.subtitulo || ''} ${autor} ${ed} ${cat}`.toLowerCase();
 
                     if (estadoFiltro && est !== estadoFiltro) return false;
                     if (catFiltro && !cat.includes(catFiltro)) return false;
@@ -845,21 +1018,24 @@
                 }
 
                 tbody.innerHTML = lista.map((n) => {
-                    const id = getId(n);
+                    const id = String(getId(n));
                     const slug = n.slug || id;
-                    const est = String(n.estado || n.status || (n.publicado ? 'publicado' : 'borrador')).toLowerCase();
+                    const est = String(n.status || n.estado || 'publicado').toLowerCase();
                     const badgeClass = est === 'publicado' ? 'bg-success' : (est === 'borrador' ? 'bg-warning text-dark' : 'bg-secondary');
-                    const fecha = String(n.fecha_publicacion || n.created_at || '').slice(0, 10);
+                    const fecha = formatDateInput(n.published_at || n.fecha_publicacion || n.created_at);
+                    const autor = n.autor_nombre || n.autor || 'Equipo Boardroom';
+                    const cat = n.categoria ?? n['categoría'] ?? n.category ?? '';
+                    const ed = n.edicion ?? n['edición'] ?? n.numero_edicion ?? n.edition ?? '';
 
                     return `
                                 <tr>
                                     <td>
                                         <div class="fw-bold text-dark">${esc(n.titulo || 'Sin título')}</div>
-                                        <div class="text-muted small">${esc(n.edicion || '')}${fecha ? ` · ${esc(fecha)}` : ''}</div>
+                                        <div class="text-muted small">${esc(ed)}${fecha ? ` · ${esc(fecha)}` : ''}</div>
                                     </td>
                                     <td>
-                                        ${n.categoria ? `<span class="badge bg-info text-dark mb-1">${esc(n.categoria)}</span><br>` : ''}
-                                        <span class="text-muted small">${esc(n.autor || 'Boardroom')}</span>
+                                        ${cat ? `<span class="badge bg-info text-dark mb-1">${esc(cat)}</span><br>` : ''}
+                                        <span class="text-muted small">${esc(autor)}</span>
                                     </td>
                                     <td><span class="badge ${badgeClass}">${esc(est)}</span></td>
                                     <td>
@@ -875,7 +1051,12 @@
             }
 
             async function cargarNewsletters() {
-                const res = await apiFetch('/api/newsletters');
+                let res;
+                try {
+                    res = await apiFetch('/api/newsletters?todos=1');
+                } catch {
+                    res = await apiFetch('/api/newsletters');
+                }
                 newslettersCache = extraerLista(res);
                 renderTabla();
                 actualizarKPIs();
@@ -885,37 +1066,99 @@
                 document.getElementById('nl_id').value = '';
                 document.getElementById('nlForm').reset();
                 document.getElementById('nl_estado').value = 'publicado';
+                setContenidoValue('');
                 document.getElementById('nlFormTitle').textContent = 'Nuevo Newsletter';
             }
 
-            function cargarEnEditor(id) {
-                const item = newslettersCache.find((x) => String(getId(x)) === String(id));
+            function poblarCamposFormulario(item) {
                 if (!item) return;
 
-                document.getElementById('nl_id').value = getId(item);
-                document.getElementById('nl_titulo').value = item.titulo || '';
-                document.getElementById('nl_slug').value = item.slug || '';
-                document.getElementById('nl_edicion').value = item.edicion || '';
-                document.getElementById('nl_categoria').value = item.categoria || '';
-                document.getElementById('nl_autor').value = item.autor || '';
-                document.getElementById('nl_fecha').value = item.fecha_publicacion ? String(item.fecha_publicacion).slice(0, 10) : '';
-                document.getElementById('nl_imagen').value = item.imagen_url || item.imagen || '';
-                document.getElementById('nl_estado').value = item.estado || item.status || (item.publicado ? 'publicado' : 'borrador');
-                document.getElementById('nl_resumen').value = item.resumen || item.subtitulo || '';
-                document.getElementById('nl_contenido').value = item.contenido || item.cuerpo || '';
-                document.getElementById('nl_destacado').checked = Boolean(item.destacado);
+                const idVal = String(getId(item));
+                if (idVal) document.getElementById('nl_id').value = idVal;
+
+                document.getElementById('nl_titulo').value = item.titulo ?? item.title ?? '';
+                document.getElementById('nl_slug').value = item.slug ?? '';
+
+                document.getElementById('nl_edicion').value =
+                    item.edicion ?? item['edición'] ?? item.numero_edicion ?? item.edition ?? '';
+
+                document.getElementById('nl_categoria').value =
+                    item.categoria ?? item['categoría'] ?? item.category ?? '';
+
+                document.getElementById('nl_autor').value =
+                    item.autor_nombre ?? item.autor ?? item.author ?? '';
+
+                document.getElementById('nl_fecha').value = formatDateInput(
+                    item.published_at ?? item.fecha_publicacion ?? item.created_at
+                );
+
+                document.getElementById('nl_imagen').value =
+                    item.imagen_destacada_url ??
+                    item.imagen_url ??
+                    item.imagen ??
+                    item.portada ??
+                    item.cover_url ??
+                    '';
+
+                const estadoRaw = String(item.status ?? item.estado ?? 'publicado').toLowerCase();
+                document.getElementById('nl_estado').value = ['publicado', 'borrador', 'archivado'].includes(estadoRaw)
+                    ? estadoRaw
+                    : 'publicado';
+
+                document.getElementById('nl_resumen').value =
+                    item.subtitulo ?? item.resumen ?? '';
+
+                const cuerpo =
+                    item.contenido_html ??
+                    item.contenido ??
+                    item.contenido_texto ??
+                    '';
+                setContenidoValue(cuerpo);
+
+                document.getElementById('nl_destacado').checked = parseBoolean(item.es_exclusivo ?? item.destacado);
+            }
+
+            async function cargarEnEditor(id) {
+                const cached = newslettersCache.find((x) => String(getId(x)) === String(id));
+                if (!cached) {
+                    showToast('No se encontró el newsletter seleccionado en caché.', true);
+                    return;
+                }
+
+                poblarCamposFormulario(cached);
                 document.getElementById('nlFormTitle').textContent = 'Editar Newsletter';
                 document.getElementById('nlForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                const identificadorDetalle = cached.slug || id;
+                if (identificadorDetalle) {
+                    try {
+                        const res = await apiFetch(`/api/newsletters/${encodeURIComponent(identificadorDetalle)}`);
+                        const fullItem = extraerObjeto(res);
+                        if (fullItem && typeof fullItem === 'object') {
+                            poblarCamposFormulario({ ...cached, ...fullItem });
+                        }
+                    } catch {
+                        // Se conservan los datos cargados del listado si el detalle no responde
+                    }
+                }
             }
 
             async function eliminarNewsletter(id) {
+                const cleanId = String(id ?? '').trim();
+                if (!cleanId) {
+                    showToast('ID de newsletter inválido para eliminar.', true);
+                    return;
+                }
                 if (!confirm('¿Eliminar este newsletter de forma permanente?')) return;
                 try {
-                    await apiFetch(`/api/newsletters/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    await apiFetch(`/api/newsletters/${encodeURIComponent(cleanId)}`, { method: 'DELETE' });
+                    if (document.getElementById('nl_id').value === cleanId) {
+                        resetForm();
+                    }
                     showToast('Newsletter eliminado.');
                     await cargarNewsletters();
                 } catch (err) {
-                    showToast(err.message, true);
+                    showToast(`Error al eliminar: ${err.message}`, true);
                 }
             }
 
@@ -929,23 +1172,51 @@
 
             document.getElementById('nlForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const id = document.getElementById('nl_id').value.trim();
+
                 const titulo = document.getElementById('nl_titulo').value.trim();
+                const rawContenido = quillInstance
+                    ? (quillInstance.getText().trim().length > 0 || quillInstance.root.innerHTML.includes('<img')
+                        ? quillInstance.root.innerHTML
+                        : contenidoField.value)
+                    : contenidoField.value;
+
+                const contenidoHtml = contentToHtml(rawContenido);
+                const contenidoTexto = htmlToPlainText(contenidoHtml);
+
+                if (!titulo || !contenidoHtml || !contenidoTexto) {
+                    showToast('El título, contenido_html y contenido_texto son obligatorios.', true);
+                    return;
+                }
+
+                const id = document.getElementById('nl_id').value.trim();
                 const estado = document.getElementById('nl_estado').value;
+                const edicionVal = document.getElementById('nl_edicion').value.trim() || null;
+                const categoriaVal = document.getElementById('nl_categoria').value.trim() || null;
+                const subtituloVal = document.getElementById('nl_resumen').value.trim() || null;
+                const imagenVal = document.getElementById('nl_imagen').value.trim() || null;
+                const autorVal = document.getElementById('nl_autor').value.trim() || 'Equipo Boardroom';
+                const fechaVal = document.getElementById('nl_fecha').value || null;
+                const destacadoVal = document.getElementById('nl_destacado').checked;
 
                 const payload = {
                     titulo,
                     slug: document.getElementById('nl_slug').value.trim() || slugify(titulo),
-                    edicion: document.getElementById('nl_edicion').value.trim() || null,
-                    categoria: document.getElementById('nl_categoria').value.trim() || null,
-                    autor: document.getElementById('nl_autor').value.trim() || null,
-                    fecha_publicacion: document.getElementById('nl_fecha').value || null,
-                    imagen_url: document.getElementById('nl_imagen').value.trim() || null,
+                    edicion: edicionVal,
+                    categoria: categoriaVal,
+                    subtitulo: subtituloVal,
+                    resumen: subtituloVal,
+                    contenido_html: contenidoHtml,
+                    contenido_texto: contenidoTexto,
+                    imagen_destacada_url: imagenVal,
+                    imagen_url: imagenVal,
+                    autor_nombre: autorVal,
+                    autor: autorVal,
+                    es_exclusivo: destacadoVal,
+                    destacado: destacadoVal,
+                    status: estado,
                     estado,
-                    publicado: estado === 'publicado',
-                    resumen: document.getElementById('nl_resumen').value.trim() || null,
-                    contenido: document.getElementById('nl_contenido').value,
-                    destacado: document.getElementById('nl_destacado').checked
+                    published_at: fechaVal,
+                    fecha_publicacion: fechaVal
                 };
 
                 try {

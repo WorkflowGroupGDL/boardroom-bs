@@ -12,21 +12,21 @@
         <!-- End Google Tag Manager -->
 
         <meta charset="utf-8">
-        <link rel="canonical" href="https://boardroom-business.school/noticias-detalle.html">
+        <link rel="canonical" href="https://boardroom-business.school/newsletter-detalle.html">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="description" content="Detalle de Noticia - Boardroom Business School">
+        <meta name="description" content="Detalle de Newsletter - Boardroom Business School">
         <meta name="author" content="Boardroom Business School">
         <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900"
             rel="stylesheet">
 
-        <title>Detalle de Noticia — Boardroom Business School</title>
+        <title>Detalle de Newsletter — Boardroom Business School</title>
 
         <!-- OPEN GRAPH / SEO -->
         <meta property="og:locale" content="es_MX">
         <meta property="og:type" content="article">
-        <meta property="og:title" content="Detalle de Noticia — Boardroom Business School">
-        <meta property="og:description" content="Lectura completa de noticia en Boardroom Business School.">
-        <meta property="og:url" content="https://boardroom-business.school/noticias-detalle.html">
+        <meta property="og:title" content="Detalle de Newsletter — Boardroom Business School">
+        <meta property="og:description" content="Lectura completa de newsletter en Boardroom Business School.">
+        <meta property="og:url" content="https://boardroom-business.school/newsletter-detalle.html">
         <meta property="og:site_name" content="Boardroom Business School">
         <meta property="og:image"
             content="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg">
@@ -36,8 +36,8 @@
 
         <!-- TWITTER CARDS -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Detalle de Noticia | Boardroom Business School">
-        <meta name="twitter:description" content="Lectura completa de noticia en Boardroom Business School.">
+        <meta name="twitter:title" content="Detalle de Newsletter | Boardroom Business School">
+        <meta name="twitter:description" content="Lectura completa de newsletter en Boardroom Business School.">
         <meta name="twitter:image"
             content="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg">
 
@@ -116,12 +116,9 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
 
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -160,7 +157,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -169,7 +165,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -178,7 +173,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -191,7 +185,6 @@
                                     </ul>
                                 </li>
 
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -209,7 +202,6 @@
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -221,8 +213,8 @@
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
-                        <h6>NOTICIA</h6>
-                        <h1 id="heroTitle" class="text-white text-uppercase">Detalle de Noticia</h1>
+                        <h6>NEWSLETTER</h6>
+                        <h1 id="heroTitle" class="text-white text-uppercase">Detalle de Newsletter</h1>
                     </div>
                 </div>
             </div>
@@ -238,7 +230,7 @@
                                 <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
                                         href="index.html">Inicio</a></li>
                                 <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
-                                        href="noticias.html">Noticias</a></li>
+                                        href="newsletters.html">Newsletters</a></li>
                                 <li id="breadcrumbCurrent" class="breadcrumb-item text-dark active" aria-current="page">
                                     Detalle</li>
                             </ol>
@@ -250,12 +242,12 @@
                     <div class="row justify-content-center">
                         <div class="col-lg-9">
                             <div class="mb-4">
-                                <a href="noticias.html" class="btn btn-sm btn-outline-dark">
-                                    <i class="fas fa-arrow-left me-1"></i> Volver a todas las noticias
+                                <a href="newsletters.html" class="btn btn-sm btn-outline-dark">
+                                    <i class="fas fa-arrow-left me-1"></i> Volver a todos los newsletters
                                 </a>
                             </div>
 
-                            <div id="detailStatus" class="text-center py-5 text-muted">Cargando noticia...</div>
+                            <div id="detailStatus" class="text-center py-5 text-muted">Cargando newsletter...</div>
                             <article id="articleContainer" class="d-none"></article>
                         </div>
                     </div>
@@ -540,9 +532,17 @@
             function renderDetalle(item) {
                 const statusEl = document.getElementById('detailStatus');
                 const container = document.getElementById('articleContainer');
-                const titulo = item.titulo || 'Noticia';
-                const fecha = String(item.fecha_publicacion || item.created_at || '').slice(0, 10);
-                const img = item.imagen_url || item.imagen || '';
+                const titulo = item.titulo || 'Newsletter';
+                const fecha = String(item.published_at || item.fecha_publicacion || item.created_at || '').slice(0, 10);
+                const img = item.imagen_destacada_url || item.imagen_url || item.imagen || '';
+                const autor = item.autor_nombre || item.autor || '';
+                const resumen = item.subtitulo || item.resumen || '';
+                const cuerpo =
+                    item.contenido_html ||
+                    item.contenido ||
+                    item.cuerpo ||
+                    item.contenido_texto ||
+                    '';
 
                 document.title = `${titulo} — Boardroom Business School`;
                 document.getElementById('heroTitle').textContent = titulo;
@@ -551,21 +551,51 @@
                 statusEl.classList.add('d-none');
                 container.classList.remove('d-none');
                 container.innerHTML = `
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 text-muted small">
-                        ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : ''}
-                        ${item.autor ? `<span>· Por ${esc(item.autor)}</span>` : ''}
-                        ${fecha ? `<span>· ${esc(fecha)}</span>` : ''}
-                    </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 text-muted small">
+                                ${item.categoria ? `<span class="badge bg-info text-dark">${esc(item.categoria)}</span>` : ''}
+                                ${item.edicion ? `<span>· ${esc(item.edicion)}</span>` : ''}
+                                ${autor ? `<span>· Por ${esc(autor)}</span>` : ''}
+                                ${fecha ? `<span>· ${esc(fecha)}</span>` : ''}
+                            </div>
+        
+                            <h2 class="h2 fw-bold text-dark mb-3">${esc(titulo)}</h2>
+                            ${resumen ? `<p class="lead text-secondary mb-4">${esc(resumen)}</p>` : ''}
+        
+                            ${img ? `<img src="${esc(img)}" alt="${esc(titulo)}" class="img-fluid rounded-3 w-100 mb-4" style="max-height:420px; object-fit:cover;" />` : ''}
+        
+                            <div class="fs-6 lh-lg text-dark">
+                                ${formatearContenido(cuerpo)}
+                            </div>
+                        `;
+            }
 
-                    <h2 class="h2 fw-bold text-dark mb-3">${esc(titulo)}</h2>
-                    ${item.resumen || item.subtitulo ? `<p class="lead text-secondary mb-4">${esc(item.resumen || item.subtitulo)}</p>` : ''}
+            function extractNewsletterItem(payload, identifier) {
+                if (!payload) return null;
+                const candidates = Array.isArray(payload)
+                    ? payload
+                    : (Array.isArray(payload.data)
+                        ? payload.data
+                        : (Array.isArray(payload.newsletters)
+                            ? payload.newsletters
+                            : (payload.data && typeof payload.data === 'object'
+                                ? [payload.data]
+                                : (payload.newsletter && typeof payload.newsletter === 'object'
+                                    ? [payload.newsletter]
+                                    : (typeof payload === 'object' ? [payload] : [])))));
 
-                    ${img ? `<img src="${esc(img)}" alt="${esc(titulo)}" class="img-fluid rounded-3 w-100 mb-4" style="max-height:420px; object-fit:cover;" />` : ''}
+                const exactMatch = candidates.find((x) =>
+                    String(x?.slug || '') === identifier ||
+                    String(x?.newsletter_id || '') === identifier ||
+                    String(x?.id || '') === identifier ||
+                    String(x?._id || '') === identifier
+                );
 
-                    <div class="fs-6 lh-lg text-dark">
-                        ${formatearContenido(item.contenido || item.cuerpo || '')}
-                    </div>
-                `;
+                if (exactMatch) return exactMatch;
+
+                const single = candidates.find((x) =>
+                    x && (x.titulo || x.contenido_html || x.contenido || x.cuerpo || x.contenido_texto)
+                );
+                return single || null;
             }
 
             async function cargarDetalle() {
@@ -576,43 +606,59 @@
                 const statusEl = document.getElementById('detailStatus');
 
                 if (!identifier) {
-                    statusEl.textContent = 'No se especificó ninguna noticia para mostrar.';
+                    statusEl.textContent = 'No se especificó ningún newsletter para mostrar.';
                     return;
                 }
 
                 try {
                     let item = null;
-                    const directUrl = slug
-                        ? `${getApiBase()}/api/noticias/slug/${encodeURIComponent(slug)}`
-                        : `${getApiBase()}/api/noticias/${encodeURIComponent(id)}`;
+                    const endpointsToTry = slug
+                        ? [
+                            `${getApiBase()}/api/newsletters/${encodeURIComponent(slug)}`,
+                            `${getApiBase()}/api/newsletters/slug/${encodeURIComponent(slug)}`
+                        ]
+                        : [
+                            `${getApiBase()}/api/newsletters/${encodeURIComponent(id)}`
+                        ];
 
-                    const directRes = await fetch(directUrl, { headers: getHeaders() });
-                    if (directRes.ok) {
-                        const directJson = await directRes.json();
-                        item = directJson?.data || directJson?.noticia || directJson;
-                    }
-
-                    if (!item || (!item.titulo && !item.contenido && !item.cuerpo)) {
-                        const listRes = await fetch(`${getApiBase()}/api/noticias`, { headers: getHeaders() });
-                        const listJson = await listRes.json();
-                        const lista = Array.isArray(listJson)
-                            ? listJson
-                            : (Array.isArray(listJson?.data) ? listJson.data : (Array.isArray(listJson?.noticias) ? listJson.noticias : []));
-                        item = lista.find((x) =>
-                            String(x.slug || '') === identifier ||
-                            String(x.noticia_id || '') === identifier ||
-                            String(x.id || '') === identifier
-                        );
+                    for (const url of endpointsToTry) {
+                        const res = await fetch(url, { headers: getHeaders() });
+                        if (res.ok) {
+                            const json = await res.json();
+                            const found = extractNewsletterItem(json, identifier);
+                            if (found && (found.titulo || found.contenido_html || found.contenido || found.cuerpo || found.contenido_texto)) {
+                                item = found;
+                                break;
+                            }
+                        }
                     }
 
                     if (!item) {
-                        statusEl.textContent = 'No se encontró la noticia solicitada.';
+                        const listRes = await fetch(`${getApiBase()}/api/newsletters`, { headers: getHeaders() });
+                        if (listRes.ok) {
+                            const listJson = await listRes.json();
+                            const lista = Array.isArray(listJson)
+                                ? listJson
+                                : (Array.isArray(listJson?.data)
+                                    ? listJson.data
+                                    : (Array.isArray(listJson?.newsletters) ? listJson.newsletters : []));
+                            item = lista.find((x) =>
+                                String(x.slug || '') === identifier ||
+                                String(x.newsletter_id || '') === identifier ||
+                                String(x.id || '') === identifier ||
+                                String(x._id || '') === identifier
+                            );
+                        }
+                    }
+
+                    if (!item) {
+                        statusEl.textContent = 'No se encontró el newsletter solicitado.';
                         return;
                     }
 
                     renderDetalle(item);
                 } catch (err) {
-                    statusEl.textContent = `Error al cargar la noticia: ${err.message}`;
+                    statusEl.textContent = `Error al cargar el newsletter: ${err.message}`;
                 }
             }
 
