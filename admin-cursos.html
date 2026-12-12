@@ -76,7 +76,6 @@
 
         <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
 
-        <!-- Estilos aislados para menú principal y área operativa de administración -->
         <style>
             :root {
                 --bg: #0f172a;
@@ -161,7 +160,6 @@
                 font-size: 0.8rem;
             }
 
-            /* KPI Strip */
             .kpi-grid {
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
@@ -195,7 +193,6 @@
                 margin-top: 4px;
             }
 
-            /* Tabs */
             .tabs {
                 display: flex;
                 gap: 8px;
@@ -355,7 +352,6 @@
                 border-top: 1px dashed var(--border);
             }
 
-            /* Modal */
             .modal-backdrop {
                 position: fixed;
                 inset: 0;
@@ -453,12 +449,8 @@
                                 <img src="assets/images/logo/boardroom-horizontal_175x75.webp"
                                     alt="Boardroom Business School Logo" class="logo-light-bg" width="175" height="75">
                             </a>
-                            <!-- ***** Logo End ***** -->
-                            <!-- ***** Menu Start ***** -->
                             <ul class="nav">
                                 <li><a target="_self" href="index.html">Inicio</a></li>
-
-                                <!-- Multilevel Item: Programas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#programas">Programas</a>
                                     <ul class="sub-menu">
@@ -488,7 +480,6 @@
                                                         href="strategic-leadership-program.html">Directores</a></li>
                                             </ul>
                                         </li>
-
                                         <li><a target="_self" href="#">MBA</a></li>
                                         <li><a target="_self" href="diplomados.html">Diplomados</a></li>
                                         <li><a target="_self" href="cursos.html">Cursos & Mini Cursos</a></li>
@@ -496,8 +487,6 @@
                                         <li><a target="_self" href="metodo-boardroom.html">Metodo BBS</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Admisiones y Becas -->
                                 <li class="has-sub">
                                     <a target="_self" href="#admision-y-becas">Admisiones y Becas</a>
                                     <ul class="sub-menu">
@@ -505,8 +494,6 @@
                                         <li><a target="_self" href="becas.html">Becas</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Soluciones Empresariales -->
                                 <li class="has-sub">
                                     <a target="_self" href="#soluciones-empresariales">Soluciones Empresariales</a>
                                     <ul class="sub-menu">
@@ -514,8 +501,6 @@
                                         <li><a target="_self" href="incubadora.html">Incubadora</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Eventos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#eventos">Eventos</a>
                                     <ul class="sub-menu">
@@ -527,8 +512,6 @@
                                         <li><a target="_self" href="conferencias-y-catedras.html">Conferencias</a></li>
                                     </ul>
                                 </li>
-
-                                <!-- Multilevel Item: Conócenos -->
                                 <li class="has-sub">
                                     <a target="_self" href="#">Conócenos</a>
                                     <ul class="sub-menu">
@@ -540,13 +523,11 @@
                                         <li><a target="_self" href="alianzas.html">Alianzas</a></li>
                                     </ul>
                                 </li>
-
                                 <li><a target="_self" href="contacto.html">Contacto</a></li>
                             </ul>
                             <a class='menu-trigger'>
                                 <span>Menu</span>
                             </a>
-                            <!-- ***** Menu End ***** -->
                         </nav>
                     </div>
                 </div>
@@ -583,7 +564,6 @@
                     </div>
                 </div>
 
-                <!-- Contenido íntegro de control_escolar_cursos_diplomados_2.html -->
                 <div class="container">
                     <div class="row">
                         <div>
@@ -599,7 +579,7 @@
                             <button id="btnRefrescarTodo" class="success">Sincronizar Todo</button>
                         </div>
                     </div>
-                    <!-- Indicadores rápidos -->
+
                     <div class="kpi-grid">
                         <div class="kpi-card">
                             <div class="kpi-label">Programas Activos</div>
@@ -619,7 +599,6 @@
                         </div>
                     </div>
 
-                    <!-- Navegación por módulo -->
                     <div class="tabs">
                         <button type="button" class="tab-btn active" data-tab="inscripciones">1. Inscripciones y
                             Pagos</button>
@@ -629,9 +608,7 @@
                             Diplomados</button>
                     </div>
 
-                    <!-- =====================================================================
-                         TAB 1: INSCRIPCIONES Y COBRANZA
-                         ===================================================================== -->
+                    <!-- TAB 1: INSCRIPCIONES Y COBRANZA -->
                     <div id="tab-inscripciones" class="tab-panel active">
                         <div class="grid-2">
                             <div class="card">
@@ -775,9 +752,7 @@
                         </div>
                     </div>
 
-                    <!-- =====================================================================
-                         TAB 2: SEGUIMIENTO ACADÉMICO Y CONSTANCIAS
-                         ===================================================================== -->
+                    <!-- TAB 2: SEGUIMIENTO ACADÉMICO Y CONSTANCIAS -->
                     <div id="tab-academico" class="tab-panel">
                         <div class="card">
                             <h2>Calificaciones, Asistencia y Emisión de Constancias</h2>
@@ -810,9 +785,7 @@
                         </div>
                     </div>
 
-                    <!-- =====================================================================
-                         TAB 3: CATÁLOGO DE CURSOS, DIPLOMADOS Y MINI CURSOS
-                         ===================================================================== -->
+                    <!-- TAB 3: CATÁLOGO DE CURSOS, DIPLOMADOS Y MINI CURSOS -->
                     <div id="tab-catalogo" class="tab-panel">
                         <div class="grid-2">
                             <div class="card">
@@ -857,6 +830,22 @@
                                         </div>
                                     </div>
 
+                                    <div class="row-2">
+                                        <div class="field">
+                                            <label for="cursoNivel">Nivel</label>
+                                            <select id="cursoNivel" name="nivel">
+                                                <option value="Foundation">Foundation</option>
+                                                <option value="Intermediate">Intermediate</option>
+                                                <option value="Advanced">Advanced</option>
+                                                <option value="Expert">Expert</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="curso_moneda">Moneda</label>
+                                            <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
+                                        </div>
+                                    </div>
+
                                     <div class="field">
                                         <label for="curso_subtitulo">Subtítulo</label>
                                         <input id="curso_subtitulo" type="text" />
@@ -873,18 +862,32 @@
                                             placeholder="Módulo 1: Fundamentos&#10;Módulo 2: Estrategia"></textarea>
                                     </div>
 
-                                    <div class="row-3">
+                                    <div class="row-2">
                                         <div class="field">
                                             <label for="curso_duracion_horas">Horas</label>
                                             <input id="curso_duracion_horas" type="number" step="0.5" min="0" />
                                         </div>
                                         <div class="field">
-                                            <label for="curso_precio">Precio</label>
+                                            <label for="curso_precio">Precio Base</label>
                                             <input id="curso_precio" type="number" step="0.01" min="0" value="0" />
                                         </div>
+                                    </div>
+
+                                    <div class="row-3">
                                         <div class="field">
-                                            <label for="curso_moneda">Moneda</label>
-                                            <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
+                                            <label for="precioAutodidacta">Precio Autodidacta</label>
+                                            <input type="number" step="0.01" min="0" id="precioAutodidacta"
+                                                name="precio_autodidacta" value="0" required />
+                                        </div>
+                                        <div class="field">
+                                            <label for="precio1x1">Precio 1x1</label>
+                                            <input type="number" step="0.01" min="0" id="precio1x1" name="precio_1x1"
+                                                value="0" required />
+                                        </div>
+                                        <div class="field">
+                                            <label for="precioGrupal">Precio Grupal</label>
+                                            <input type="number" step="0.01" min="0" id="precioGrupal"
+                                                name="precio_grupal" value="0" required />
                                         </div>
                                     </div>
 
@@ -937,6 +940,13 @@
                                         <option value="Diplomado">Diplomado</option>
                                         <option value="Mini Curso">Mini Curso</option>
                                     </select>
+                                    <select id="filtroCursoNivel">
+                                        <option value="">Todos los niveles</option>
+                                        <option value="Foundation">Foundation</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Advanced">Advanced</option>
+                                        <option value="Expert">Expert</option>
+                                    </select>
                                     <input id="filtroCursoQ" type="text" placeholder="Buscar por título o clave..." />
                                     <button type="button" id="btnRecargarCursos" class="secondary">Listar /
                                         Actualizar</button>
@@ -945,10 +955,10 @@
                                     <table>
                                         <thead>
                                             <tr>
-                                                <th>Tipo</th>
+                                                <th>Tipo / Nivel</th>
                                                 <th>Título</th>
                                                 <th>Inscritos / Cupo</th>
-                                                <th>Precio</th>
+                                                <th>Precios</th>
                                                 <th>Estado</th>
                                                 <th>Acciones</th>
                                             </tr>
@@ -961,9 +971,7 @@
                     </div>
                 </div>
 
-                <!-- =====================================================================
-                MODAL DE PAGOS / ABONOS E HISTORIAL
-                ===================================================================== -->
+                <!-- MODAL DE PAGOS -->
                 <div id="modalPagos" class="modal-backdrop">
                     <div class="modal-box">
                         <div class="modal-header">
@@ -1024,9 +1032,7 @@
                     </div>
                 </div>
 
-                <!-- =====================================================================
-                MODAL DE EVALUACIÓN Y CONSTANCIA
-                ===================================================================== -->
+                <!-- MODAL ACADÉMICO Y CONSTANCIAS -->
                 <div id="modalAcademico" class="modal-backdrop">
                     <div class="modal-box">
                         <div class="modal-header">
@@ -1082,90 +1088,64 @@
 
                 <div id="toast" class="toast"></div>
 
-                <!-- Botón Scroll to Top -->
                 <a target="_self" href="#top" class="btn btn-primary btn-lg rounded-circle" id="btn-back-to-top"
                     title="Volver arriba">↑</a>
                 <br><br>
             </div>
         </section>
 
-        <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
+        <!-- Footer -->
         <section class="contact-us" id="contact">
             <div class="container position-relative">
                 <div class="row pt-5">
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Conócenos</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="nosotros.html">Nosotros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="historia.html">Nuestra Historia</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="equipo.html">Equipo Directivo</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Insights</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="nosotros.html">Nosotros</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="historia.html">Nuestra
+                                    Historia</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="equipo.html">Equipo
+                                    Directivo</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Insights</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Programas</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="strategic-leadership-program.html">Directivos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="strategic-execution-people-leadership.html">Management</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8"
-                                    href="frontline-leadership-excellence.html">Supervisores</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="programas-in-house.html">In-House</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="strategic-leadership-program.html">Directivos</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="strategic-execution-people-leadership.html">Management</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="frontline-leadership-excellence.html">Supervisores</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="programas-in-house.html">In-House</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Paginas</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Podcast</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="#">Blog</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="bolsa-de-trabajo.html">Trabaja con
-                                    Nosotros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="consulting.html">Consulting</a>
-                            </li>
-                            <li>
-                                <a class="nav-link text-white opacity-8" href="newsletters.html">Newsletters</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Podcast</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="#">Blog</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="bolsa-de-trabajo.html">Trabaja con Nosotros</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8"
+                                    href="consulting.html">Consulting</a></li>
+                            <li><a class="nav-link text-white opacity-8" href="newsletters.html">Newsletters</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-2 col-md-2 col-4">
                         <h6 class="text-white text-sm">Legal</h6>
                         <ul class="flex-column ms-n3 nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="cookies.html">Uso de Cookies</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="politica.html">Politica de Privacidad</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="terminos.html">Terminos y Condiciones</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white opacity-8" href="noticias.html">Press/ Noticias</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="cookies.html">Uso de
+                                    Cookies</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="politica.html">Politica
+                                    de Privacidad</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="terminos.html">Terminos
+                                    y Condiciones</a></li>
+                            <li class="nav-item"><a class="nav-link text-white opacity-8" href="noticias.html">Press/
+                                    Noticias</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 col-8 ms-md-auto">
@@ -1174,7 +1154,7 @@
                             <li class="nav-item mt-3">
                                 <div class="input-group input-group-outline mb-4">
                                     <select class="form-control text-white" name="language-button" id="language-button"
-                                        placeholder="Language" disabled>
+                                        disabled>
                                         <option value="Choice 1" selected>Español</option>
                                         <option value="Choice 2">Ingles</option>
                                         <option value="Choice 3">Aleman</option>
@@ -1185,7 +1165,7 @@
                             <li class="nav-item mt-3">
                                 <div class="input-group input-group-outline mb-4">
                                     <select class="form-control text-white" name="currency-button" id="currency-button"
-                                        placeholder="Currency" disabled>
+                                        disabled>
                                         <option value="Choice 1" selected>MXN</option>
                                         <option value="Choice 2">USD</option>
                                         <option value="Choice 3">EUR</option>
@@ -1260,9 +1240,7 @@
 
                                     fetch(submitURL, {
                                         method: 'POST',
-                                        headers: {
-                                            'Content-Type': 'application/json'
-                                        },
+                                        headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify(jsonPayload)
                                     })
                                         .then(response => response.json())
@@ -1294,8 +1272,7 @@
                         <p class="text-white mb-0 opacity-8">
                             <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
                                 <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
-                            </a>Todos los derechos
-                            reservados. Boardroom Leadership Group ©.
+                            </a>Todos los derechos reservados. Boardroom Leadership Group ©.
                         </p>
                     </div>
                     <div class="col-lg-4 col-md-6 ms-auto text-end">
@@ -1315,14 +1292,12 @@
                 </div>
             </div>
         </section>
-        <!-- ---- END FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
 
         <!-- Scripts base -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
-
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
@@ -1404,7 +1379,6 @@
                 cargarTodo();
             });
 
-            // Tabs
             document.querySelectorAll('.tab-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -1432,7 +1406,7 @@
 
             function sincronizarSelectores() {
                 const optsProgramas = cursosCache.map((c) =>
-                    `<option value="${esc(c.curso_id)}" data-precio="${esc(c.precio || 0)}">[${esc(c.tipo)}] ${esc(c.titulo)} ($${Number(c.precio || 0).toLocaleString('es-MX')})</option>`
+                    `<option value="${esc(c.curso_id)}" data-precio="${esc(c.precio || 0)}">[${esc(c.tipo)} · ${esc(c.nivel || 'Foundation')}] ${esc(c.titulo)} ($${Number(c.precio || 0).toLocaleString('es-MX')})</option>`
                 ).join('');
 
                 document.getElementById('insc_curso_id').innerHTML =
@@ -1452,7 +1426,6 @@
                     `<option value="">-- Registrar nueva persona abajo --</option>${optsPersonas}`;
             }
 
-            // Al seleccionar programa en inscripción, autocompleta costo pactado
             document.getElementById('insc_curso_id').addEventListener('change', (e) => {
                 const opt = e.target.selectedOptions[0];
                 if (opt && opt.dataset.precio !== undefined) {
@@ -1460,21 +1433,18 @@
                 }
             });
 
-            // Ocultar/mostrar campos de nueva persona si elige existente
             document.getElementById('insc_persona_id').addEventListener('change', (e) => {
                 const bloque = document.getElementById('bloqueNuevaPersona');
                 bloque.style.display = e.target.value ? 'none' : 'block';
             });
 
-            // =========================================================================
-            // CARGA DE DATOS
-            // =========================================================================
-
             async function cargarCursos() {
                 const tipo = document.getElementById('filtroCursoTipo').value;
+                const nivel = document.getElementById('filtroCursoNivel').value;
                 const q = document.getElementById('filtroCursoQ').value.trim();
                 const params = new URLSearchParams();
                 if (tipo) params.set('tipo', tipo);
+                if (nivel) params.set('nivel', nivel);
                 if (q) params.set('q', q);
 
                 const res = await apiFetch(`/api/cursos-diplomados${params.toString() ? `?${params}` : ''}`);
@@ -1510,32 +1480,41 @@
                 actualizarKPIs();
             }
 
-            // =========================================================================
-            // RENDERS
-            // =========================================================================
-
             function renderCursos() {
                 const tbody = document.getElementById('cursosTbody');
                 if (!cursosCache.length) {
                     tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No hay programas registrados.</td></tr>';
                     return;
                 }
-                tbody.innerHTML = cursosCache.map((c) => `
-                    <tr>
-                        <td><span class="badge">${esc(c.tipo)}</span></td>
-                        <td>
-                        <strong>${esc(c.titulo)}</strong><br>
-                        <small style="color:var(--muted)">${esc(c.clave || '')} · ${esc(c.modalidad || '')}</small>
-                        </td>
-                        <td>${esc(c.total_inscritos ?? 0)} / ${c.cupo_maximo ? esc(c.cupo_maximo) : '∞'}</td>
-                        <td>$${Number(c.precio || 0).toLocaleString('es-MX')} ${esc(c.moneda || 'MXN')}</td>
-                        <td><span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
-                        <td class="actions">
-                        <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
-                        <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
-                        </td>
-                    </tr>
-                    `).join('');
+                tbody.innerHTML = cursosCache.map((c) => {
+                    const moneda = esc(c.moneda || 'MXN');
+                    const auto = Number(c.precio_autodidacta ?? c.precio ?? 0).toLocaleString('es-MX');
+                    const uno = Number(c.precio_1x1 ?? c.precio ?? 0).toLocaleString('es-MX');
+                    const grupal = Number(c.precio_grupal ?? c.precio ?? 0).toLocaleString('es-MX');
+                    return `
+                        <tr>
+                            <td>
+                                <span class="badge">${esc(c.tipo)}</span><br>
+                                <small style="color:var(--muted)">${esc(c.nivel || 'Foundation')}</small>
+                            </td>
+                            <td>
+                                <strong>${esc(c.titulo)}</strong><br>
+                                <small style="color:var(--muted)">${esc(c.clave || '')} · ${esc(c.modalidad || '')}</small>
+                            </td>
+                            <td>${esc(c.total_inscritos ?? 0)} / ${c.cupo_maximo ? esc(c.cupo_maximo) : '∞'}</td>
+                            <td>
+                                <small>Auto: $${auto}</small><br>
+                                <small>1x1: $${uno}</small><br>
+                                <small>Grupal: $${grupal} ${moneda}</small>
+                            </td>
+                            <td><span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                            <td class="actions">
+                                <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
+                                <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
             function renderInscripciones() {
@@ -1549,28 +1528,28 @@
                     const badgePago = i.estatus_pago === 'pagado' ? 'ok' : (i.estatus_pago === 'parcial' ? 'warn' : 'off');
                     return `
                         <tr>
-                        <td>
-                            <strong>${esc(i.folio_inscripcion)}</strong><br>
-                            ${esc(nom)}<br>
-                            <small style="color:var(--muted)">${esc(i.email_personal)} ${i.matricula ? `· Mat: ${esc(i.matricula)}` : ''}</small>
-                        </td>
-                        <td>
-                            <span class="badge">${esc(i.tipo_programa)}</span><br>
-                            <strong>${esc(i.titulo_programa)}</strong>
-                        </td>
-                        <td>
-                            Neto: $${Number(i.monto_neto || 0).toLocaleString('es-MX')}<br>
-                            <small style="color:var(--accent-2)">Pagado: $${Number(i.total_pagado || 0).toLocaleString('es-MX')}</small>
-                        </td>
-                        <td>
-                            <strong>$${Number(i.saldo_pendiente || 0).toLocaleString('es-MX')}</strong><br>
-                            <span class="badge ${badgePago}">${esc(i.estatus_pago)}</span>
-                        </td>
-                        <td><span class="badge">${esc(i.estatus)}</span></td>
-                        <td class="actions">
-                            <button type="button" class="success sm" onclick="abrirModalPagos('${esc(i.inscripcion_cd_id)}')">Cobrar / Pagos</button>
-                            <button type="button" class="secondary sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
-                        </td>
+                            <td>
+                                <strong>${esc(i.folio_inscripcion)}</strong><br>
+                                ${esc(nom)}<br>
+                                <small style="color:var(--muted)">${esc(i.email_personal)} ${i.matricula ? `· Mat: ${esc(i.matricula)}` : ''}</small>
+                            </td>
+                            <td>
+                                <span class="badge">${esc(i.tipo_programa)}</span><br>
+                                <strong>${esc(i.titulo_programa)}</strong>
+                            </td>
+                            <td>
+                                Neto: $${Number(i.monto_neto || 0).toLocaleString('es-MX')}<br>
+                                <small style="color:var(--accent-2)">Pagado: $${Number(i.total_pagado || 0).toLocaleString('es-MX')}</small>
+                            </td>
+                            <td>
+                                <strong>$${Number(i.saldo_pendiente || 0).toLocaleString('es-MX')}</strong><br>
+                                <span class="badge ${badgePago}">${esc(i.estatus_pago)}</span>
+                            </td>
+                            <td><span class="badge">${esc(i.estatus)}</span></td>
+                            <td class="actions">
+                                <button type="button" class="success sm" onclick="abrirModalPagos('${esc(i.inscripcion_cd_id)}')">Cobrar / Pagos</button>
+                                <button type="button" class="secondary sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
+                            </td>
                         </tr>
                     `;
                 }).join('');
@@ -1596,25 +1575,21 @@
                 tbody.innerHTML = lista.map((i) => {
                     const nom = [i.nombre, i.apellido_paterno, i.apellido_materno].filter(Boolean).join(' ');
                     return `
-                                  <tr>
-                                    <td><strong>${esc(i.folio_inscripcion)}</strong></td>
-                                    <td>${esc(nom)}<br><small style="color:var(--muted)">${esc(i.email_personal)}</small></td>
-                                    <td>${esc(i.titulo_programa)}</td>
-                                    <td>${esc(i.porcentaje_asistencia ?? 100)}%</td>
-                                    <td><strong>${i.calificacion_final !== null && i.calificacion_final !== undefined ? esc(i.calificacion_final) : '—'}</strong></td>
-                                    <td><span class="badge ${i.estatus === 'aprobado' || i.estatus === 'constancia_emitida' ? 'ok' : ''}">${esc(i.estatus)}</span></td>
-                                    <td>${i.folio_constancia ? `<span class="badge ok">${esc(i.folio_constancia)}</span>` : '<span style="color:var(--muted)">Pendiente</span>'}</td>
-                                    <td>
-                                      <button type="button" class="sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Calificar / Constancia</button>
-                                    </td>
-                                  </tr>
-                                `;
+                        <tr>
+                            <td><strong>${esc(i.folio_inscripcion)}</strong></td>
+                            <td>${esc(nom)}<br><small style="color:var(--muted)">${esc(i.email_personal)}</small></td>
+                            <td>${esc(i.titulo_programa)}</td>
+                            <td>${esc(i.porcentaje_asistencia ?? 100)}%</td>
+                            <td><strong>${i.calificacion_final !== null && i.calificacion_final !== undefined ? esc(i.calificacion_final) : '—'}</strong></td>
+                            <td><span class="badge ${i.estatus === 'aprobado' || i.estatus === 'constancia_emitida' ? 'ok' : ''}">${esc(i.estatus)}</span></td>
+                            <td>${i.folio_constancia ? `<span class="badge ok">${esc(i.folio_constancia)}</span>` : '<span style="color:var(--muted)">Pendiente</span>'}</td>
+                            <td>
+                                <button type="button" class="sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Calificar / Constancia</button>
+                            </td>
+                        </tr>
+                    `;
                 }).join('');
             }
-
-            // =========================================================================
-            // ACCIONES DE INSCRIPCIÓN
-            // =========================================================================
 
             document.getElementById('btnLimpiarInsc').addEventListener('click', () => {
                 document.getElementById('formInscribirCD').reset();
@@ -1660,10 +1635,6 @@
             document.getElementById('btnRecargarAcad').addEventListener('click', renderAcademico);
             document.getElementById('filtroAcadCurso').addEventListener('change', renderAcademico);
 
-            // =========================================================================
-            // MODAL DE PAGOS
-            // =========================================================================
-
             window.abrirModalPagos = async function (inscripcionCdId) {
                 const insc = inscripcionesCache.find((x) => x.inscripcion_cd_id === inscripcionCdId);
                 if (!insc) return;
@@ -1671,11 +1642,11 @@
                 document.getElementById('pago_monto').value = Number(insc.saldo_pendiente || 0).toFixed(2);
                 document.getElementById('modalPagosTitulo').textContent = `Cobranza — ${insc.folio_inscripcion}`;
                 document.getElementById('modalPagosResumen').innerHTML = `
-                                <strong>${esc(insc.nombre)} ${esc(insc.apellido_paterno)}</strong> · ${esc(insc.titulo_programa)}<br>
-                                Costo Neto: <strong>$${Number(insc.monto_neto).toLocaleString('es-MX')}</strong> ·
-                                Pagado: <strong style="color:var(--accent-2)">$${Number(insc.total_pagado).toLocaleString('es-MX')}</strong> ·
-                                Saldo Pendiente: <strong style="color:var(--warn)">$${Number(insc.saldo_pendiente).toLocaleString('es-MX')}</strong>
-                              `;
+                    <strong>${esc(insc.nombre)} ${esc(insc.apellido_paterno)}</strong> · ${esc(insc.titulo_programa)}<br>
+                    Costo Neto: <strong>$${Number(insc.monto_neto).toLocaleString('es-MX')}</strong> ·
+                    Pagado: <strong style="color:var(--accent-2)">$${Number(insc.total_pagado).toLocaleString('es-MX')}</strong> ·
+                    Saldo Pendiente: <strong style="color:var(--warn)">$${Number(insc.saldo_pendiente).toLocaleString('es-MX')}</strong>
+                `;
 
                 document.getElementById('modalPagos').classList.add('open');
                 await cargarHistorialPagos(inscripcionCdId);
@@ -1696,14 +1667,14 @@
                         return;
                     }
                     tbody.innerHTML = pagos.map((p) => `
-                                  <tr>
-                                    <td>${esc(String(p.fecha_pago || '').slice(0, 10))}</td>
-                                    <td><strong>$${Number(p.monto_pagado).toLocaleString('es-MX')}</strong></td>
-                                    <td>${esc(p.metodo_pago)}</td>
-                                    <td>${esc(p.referencia_pago || '—')}</td>
-                                    <td>${esc(p.notas || '—')}</td>
-                                  </tr>
-                                `).join('');
+                        <tr>
+                            <td>${esc(String(p.fecha_pago || '').slice(0, 10))}</td>
+                            <td><strong>$${Number(p.monto_pagado).toLocaleString('es-MX')}</strong></td>
+                            <td>${esc(p.metodo_pago)}</td>
+                            <td>${esc(p.referencia_pago || '—')}</td>
+                            <td>${esc(p.notas || '—')}</td>
+                        </tr>
+                    `).join('');
                 } catch (err) {
                     tbody.innerHTML = `<tr><td colspan="5" style="color:var(--danger);">${esc(err.message)}</td></tr>`;
                 }
@@ -1733,10 +1704,6 @@
                     showToast(err.message, true);
                 }
             });
-
-            // =========================================================================
-            // MODAL ACADÉMICO Y CONSTANCIAS
-            // =========================================================================
 
             window.abrirModalAcad = function (inscripcionCdId) {
                 const insc = inscripcionesCache.find((x) => x.inscripcion_cd_id === inscripcionCdId);
@@ -1783,10 +1750,6 @@
                 }
             });
 
-            // =========================================================================
-            // CRUD CATÁLOGO DE CURSOS / DIPLOMADOS
-            // =========================================================================
-
             function parseTemarioInput(raw) {
                 const trimmed = String(raw || '').trim();
                 if (!trimmed) return [];
@@ -1803,6 +1766,10 @@
                 document.getElementById('cursoForm').reset();
                 document.getElementById('curso_moneda').value = 'MXN';
                 document.getElementById('curso_precio').value = '0';
+                document.getElementById('cursoNivel').value = 'Foundation';
+                document.getElementById('precioAutodidacta').value = '0';
+                document.getElementById('precio1x1').value = '0';
+                document.getElementById('precioGrupal').value = '0';
                 document.getElementById('curso_activo').checked = true;
                 document.getElementById('cursoFormTitle').textContent = 'Crear Curso / Diplomado';
             }
@@ -1812,17 +1779,26 @@
             window.editarCursoUI = function (id) {
                 const c = cursosCache.find((item) => item.curso_id === id);
                 if (!c) return;
+                const precioBase = c.precio ?? 0;
+                const autoPrecio = c.precio_autodidacta ?? precioBase;
+                const unoPrecio = c.precio_1x1 ?? autoPrecio;
+                const grupalPrecio = c.precio_grupal ?? autoPrecio;
+
                 document.getElementById('curso_id').value = c.curso_id;
                 document.getElementById('curso_tipo').value = c.tipo || 'Curso';
                 document.getElementById('curso_clave').value = c.clave || '';
                 document.getElementById('curso_titulo').value = c.titulo || '';
                 document.getElementById('curso_slug').value = c.slug || '';
                 document.getElementById('curso_modalidad').value = c.modalidad || 'Mixta';
+                document.getElementById('cursoNivel').value = c.nivel || 'Foundation';
                 document.getElementById('curso_subtitulo').value = c.subtitulo || '';
                 document.getElementById('curso_descripcion').value = c.descripcion || '';
                 document.getElementById('curso_temario').value = Array.isArray(c.temario) ? c.temario.join('\n') : '';
                 document.getElementById('curso_duracion_horas').value = c.duracion_horas ?? '';
-                document.getElementById('curso_precio').value = c.precio ?? 0;
+                document.getElementById('curso_precio').value = precioBase;
+                document.getElementById('precioAutodidacta').value = autoPrecio;
+                document.getElementById('precio1x1').value = unoPrecio;
+                document.getElementById('precioGrupal').value = grupalPrecio;
                 document.getElementById('curso_moneda').value = c.moneda || 'MXN';
                 document.getElementById('curso_cupo_maximo').value = c.cupo_maximo ?? '';
                 document.getElementById('curso_fecha_inicio').value = c.fecha_inicio ? String(c.fecha_inicio).slice(0, 10) : '';
@@ -1854,11 +1830,15 @@
                     titulo: document.getElementById('curso_titulo').value.trim(),
                     slug: document.getElementById('curso_slug').value.trim() || null,
                     modalidad: document.getElementById('curso_modalidad').value,
+                    nivel: document.getElementById('cursoNivel').value,
                     subtitulo: document.getElementById('curso_subtitulo').value.trim() || null,
                     descripcion: document.getElementById('curso_descripcion').value.trim() || null,
                     temario: parseTemarioInput(document.getElementById('curso_temario').value),
                     duracion_horas: document.getElementById('curso_duracion_horas').value || null,
                     precio: document.getElementById('curso_precio').value || 0,
+                    precio_autodidacta: document.getElementById('precioAutodidacta').value || 0,
+                    precio_1x1: document.getElementById('precio1x1').value || 0,
+                    precio_grupal: document.getElementById('precioGrupal').value || 0,
                     moneda: document.getElementById('curso_moneda').value.trim() || 'MXN',
                     cupo_maximo: document.getElementById('curso_cupo_maximo').value || null,
                     fecha_inicio: document.getElementById('curso_fecha_inicio').value || null,
