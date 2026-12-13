@@ -1223,16 +1223,16 @@
             </div>
         </section>
 
-        <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (MÁX. 100 KB) -->
+        <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (SUBIDA DIRECTA, MÁX. 100 KB) -->
         <div id="modalSubirImagen" class="modal-backdrop">
             <div class="modal-box">
                 <div class="modal-header">
-                    <h3 style="margin:0;">Subir Imagen a Carpeta <code>cursos/</code></h3>
+                    <h3 style="margin:0;">Subir Imagen Directa a Carpeta <code>cursos/</code></h3>
                     <button type="button" class="secondary sm" onclick="cerrarModalSubirImagen()">Cerrar</button>
                 </div>
                 <p class="sub" style="margin-top:0; margin-bottom:12px;">
-                    Destino obligatorio: carpeta <strong>cursos</strong> del frontend. Tamaño máximo
-                    permitido: <strong>100 KB (102,400 bytes)</strong>.
+                    Modo directo: selecciona tu archivo (<strong>≤ 100 KB</strong>) para asignar o descargar/preparar su
+                    ruta en <strong>cursos/</strong> sin depender de GitHub en el backend.
                 </p>
                 <form id="formSubirImagenCurso">
                     <input type="hidden" id="subir_target_select" value="curso_imagen" />
@@ -1258,8 +1258,8 @@
                     </div>
 
                     <div class="actions" style="margin-top:14px;">
-                        <button type="submit" id="btnConfirmarSubidaImg" class="success">Subir a
-                            cursos/</button>
+                        <button type="submit" id="btnConfirmarSubidaImg" class="success">Aplicar Ruta Directa y
+                            Descargar Archivo</button>
                         <button type="button" class="secondary" onclick="cerrarModalSubirImagen()">Cancelar</button>
                     </div>
                 </form>
@@ -1839,6 +1839,22 @@
                 validarArchivo100KB(file);
             });
 
+            function sanitizarNombreArchivo(nombre) {
+                const limpio = String(nombre || '').trim().replace(/^\/+/, '').split('/').pop() || '';
+                return limpio.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-');
+            }
+
+            function descargarArchivoDirecto(file, nombreFinal) {
+                const url = URL.createObjectURL(file);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = nombreFinal;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }
+
             document.getElementById('formSubirImagenCurso').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fileInput = document.getElementById('archivoImagenCurso');
@@ -1853,27 +1869,14 @@
                     return;
                 }
 
-                const nombrePersonalizado = document.getElementById('nombreArchivoDestino').value.trim();
-                const formData = new FormData();
-                formData.append('imagen', file);
-                formData.append('carpeta', CARPETA_CURSOS);
-                if (nombrePersonalizado) {
-                    formData.append('nombre_archivo', nombrePersonalizado);
-                }
+                const nombrePersonalizado = sanitizarNombreArchivo(document.getElementById('nombreArchivoDestino').value);
+                const nombreFinal = nombrePersonalizado || sanitizarNombreArchivo(file.name) || 'imagen-curso.webp';
+                const rutaGuardada = normalizarRutaCurso(`${CARPETA_CURSOS}/${nombreFinal}`);
 
                 const btnSubmit = document.getElementById('btnConfirmarSubidaImg');
                 btnSubmit.disabled = true;
 
                 try {
-                    const res = await apiFetch('/api/cursos-diplomados/subir-imagen-curso', {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                    const rutaGuardada = normalizarRutaCurso(
-                        res?.ruta || res?.data?.ruta || `${CARPETA_CURSOS}/${nombrePersonalizado || file.name}`
-                    );
-
                     if (!imagenesCarpetaCursos.includes(rutaGuardada)) {
                         imagenesCarpetaCursos.push(rutaGuardada);
                     }
@@ -1884,7 +1887,10 @@
                     if (selDestino) selDestino.value = rutaGuardada;
                     actualizarVistaPreviaImagen();
 
-                    showToast(`Imagen enviada a ${rutaGuardada} (${(file.size / 1024).toFixed(1)} KB). Render la publicará al terminar el deploy del frontend.`);
+                    // Descarga directa lista para colocar en la carpeta cursos/ sin requerir GITHUB_TOKEN ni FRONTEND_REPO
+                    descargarArchivoDirecto(file, nombreFinal);
+
+                    showToast(`Ruta ${rutaGuardada} asignada (${(file.size / 1024).toFixed(1)} KB) y archivo "${nombreFinal}" descargado para colocar en ${CARPETA_CURSOS}/.`);
                     cerrarModalSubirImagen();
                 } catch (err) {
                     showToast(err.message, true);
