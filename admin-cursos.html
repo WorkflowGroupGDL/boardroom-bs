@@ -352,6 +352,59 @@
                 border-top: 1px dashed var(--border);
             }
 
+            .img-picker-row {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+            }
+
+            .img-picker-row select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .img-preview-box {
+                margin-top: 6px;
+                padding: 8px;
+                border: 1px dashed var(--border);
+                border-radius: 8px;
+                background: var(--card-2);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .img-preview-box img {
+                width: 68px;
+                height: 46px;
+                object-fit: cover;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+                background: #0b1220;
+            }
+
+            .size-alert {
+                margin-top: 8px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                font-size: 0.85rem;
+                display: none;
+            }
+
+            .size-alert.error {
+                display: block;
+                background: rgba(239, 68, 68, 0.16);
+                border: 1px solid var(--danger);
+                color: #fecaca;
+            }
+
+            .size-alert.ok {
+                display: block;
+                background: rgba(34, 197, 94, 0.14);
+                border: 1px solid var(--accent-2);
+                color: #bbf7d0;
+            }
+
             .modal-backdrop {
                 position: fixed;
                 inset: 0;
@@ -816,21 +869,28 @@
 
                                     <div class="row-2">
                                         <div class="field">
+                                            <label for="curso_catalogo">Catálogo / Área</label>
+                                            <input id="curso_catalogo" type="text"
+                                                placeholder="Ej. Leadership & Management" />
+                                        </div>
+                                        <div class="field">
                                             <label for="curso_slug">Slug</label>
                                             <input id="curso_slug" type="text" placeholder="auto-generado si vacío" />
                                         </div>
+                                    </div>
+
+                                    <div class="row-2">
                                         <div class="field">
                                             <label for="curso_modalidad">Modalidad</label>
                                             <select id="curso_modalidad">
                                                 <option value="Mixta">Mixta</option>
+                                                <option value="Online">Online</option>
+                                                <option value="On demand Online">On demand Online</option>
                                                 <option value="En línea">En línea</option>
                                                 <option value="Presencial">Presencial</option>
                                                 <option value="In-House">In-House</option>
                                             </select>
                                         </div>
-                                    </div>
-
-                                    <div class="row-2">
                                         <div class="field">
                                             <label for="cursoNivel">Nivel</label>
                                             <select id="cursoNivel" name="nivel">
@@ -840,15 +900,17 @@
                                                 <option value="Expert">Expert</option>
                                             </select>
                                         </div>
+                                    </div>
+
+                                    <div class="row-2">
                                         <div class="field">
                                             <label for="curso_moneda">Moneda</label>
                                             <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
                                         </div>
-                                    </div>
-
-                                    <div class="field">
-                                        <label for="curso_subtitulo">Subtítulo</label>
-                                        <input id="curso_subtitulo" type="text" />
+                                        <div class="field">
+                                            <label for="curso_subtitulo">Subtítulo</label>
+                                            <input id="curso_subtitulo" type="text" />
+                                        </div>
                                     </div>
 
                                     <div class="field">
@@ -907,14 +969,66 @@
                                         </div>
                                     </div>
 
+                                    <div class="divider-label">Instructor e Imágenes (Carpeta: cursos/)</div>
                                     <div class="row-2">
                                         <div class="field">
-                                            <label for="curso_instructor">Instructor</label>
-                                            <input id="curso_instructor" type="text" />
+                                            <label for="curso_instructor">Instructor / Docente</label>
+                                            <input id="curso_instructor" type="text" placeholder="Nombre del docente" />
                                         </div>
                                         <div class="field">
-                                            <label for="curso_imagen">Imagen URL</label>
-                                            <input id="curso_imagen" type="text" placeholder="https://..." />
+                                            <label for="curso_imagen">Imagen Principal (carpeta cursos)</label>
+                                            <div class="img-picker-row">
+                                                <select id="curso_imagen">
+                                                    <option value="">-- Selecciona de carpeta cursos --</option>
+                                                </select>
+                                                <button type="button" class="secondary sm"
+                                                    onclick="abrirModalSubirImagen('curso_imagen')"
+                                                    title="Subir nueva imagen a cursos">
+                                                    + Subir
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row-2">
+                                        <div class="field">
+                                            <label for="curso_imagen2">Imagen Secundaria (carpeta cursos)</label>
+                                            <div class="img-picker-row">
+                                                <select id="curso_imagen2">
+                                                    <option value="">-- Sin imagen secundaria --</option>
+                                                </select>
+                                                <button type="button" class="secondary sm"
+                                                    onclick="abrirModalSubirImagen('curso_imagen2')"
+                                                    title="Subir imagen secundaria a cursos">
+                                                    + Subir
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="field">
+                                            <label for="curso_foto_docente">Foto Docente (carpeta cursos)</label>
+                                            <div class="img-picker-row">
+                                                <select id="curso_foto_docente">
+                                                    <option value="">-- Selecciona foto de carpeta cursos --</option>
+                                                </select>
+                                                <button type="button" class="secondary sm"
+                                                    onclick="abrirModalSubirImagen('curso_foto_docente')"
+                                                    title="Subir foto de docente a cursos">
+                                                    + Subir
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="img-preview-box">
+                                        <img id="previewImagenCurso" src="" alt="Vista previa"
+                                            onerror="this.style.opacity='0.25'" />
+                                        <div style="font-size:0.8rem; color:var(--muted);">
+                                            <div><strong>Ruta guardada:</strong> <span
+                                                    id="textoRutaImagen">Ninguna</span>
+                                            </div>
+                                            <div>Límite por imagen: <strong>100 KB máx.</strong> en carpeta
+                                                <code>cursos/</code>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -950,6 +1064,10 @@
                                     <input id="filtroCursoQ" type="text" placeholder="Buscar por título o clave..." />
                                     <button type="button" id="btnRecargarCursos" class="secondary">Listar /
                                         Actualizar</button>
+                                    <button type="button" id="btnRefrescarCarpetaCursos" class="secondary sm"
+                                        title="Recargar archivos de carpeta cursos">Recargar Imágenes</button>
+                                    <button type="button" id="btnImportarJsonCursos" class="warn sm"
+                                        title="Importar/actualizar desde cursos.json">Importar JSON</button>
                                 </div>
                                 <div style="overflow-x:auto;">
                                     <table>
@@ -968,6 +1086,51 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (MÁX. 100 KB) -->
+                <div id="modalSubirImagen" class="modal-backdrop">
+                    <div class="modal-box">
+                        <div class="modal-header">
+                            <h3 style="margin:0;">Subir Imagen a Carpeta <code>cursos/</code></h3>
+                            <button type="button" class="secondary sm"
+                                onclick="cerrarModalSubirImagen()">Cerrar</button>
+                        </div>
+                        <p class="sub" style="margin-top:0; margin-bottom:12px;">
+                            Destino obligatorio: carpeta <strong>cursos</strong> del frontend. Tamaño máximo
+                            permitido: <strong>100 KB (102,400 bytes)</strong>.
+                        </p>
+                        <form id="formSubirImagenCurso">
+                            <input type="hidden" id="subir_target_select" value="curso_imagen" />
+
+                            <div class="field">
+                                <label for="archivoImagenCurso">Seleccionar archivo de imagen *</label>
+                                <input id="archivoImagenCurso" type="file"
+                                    accept=".webp,.jpg,.jpeg,.png,.gif,.avif,image/*" required />
+                            </div>
+
+                            <div class="field">
+                                <label for="nombreArchivoDestino">Nombre del archivo en <code>cursos/</code>
+                                    (opcional)</label>
+                                <input id="nombreArchivoDestino" type="text"
+                                    placeholder="Ej. liderazgo-ejecutivo.webp (si vacío, usa el del archivo)" />
+                            </div>
+
+                            <div id="alertaTamanoImagen" class="size-alert"></div>
+
+                            <div class="img-preview-box" id="modalPreviewBox" style="display:none; margin-top:10px;">
+                                <img id="modalPreviewImg" src="" alt="Vista previa subida" />
+                                <div id="modalPreviewMeta" style="font-size:0.82rem; color:var(--muted);"></div>
+                            </div>
+
+                            <div class="actions" style="margin-top:14px;">
+                                <button type="submit" id="btnConfirmarSubidaImg" class="success">Subir a
+                                    cursos/</button>
+                                <button type="button" class="secondary"
+                                    onclick="cerrarModalSubirImagen()">Cancelar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
@@ -1310,6 +1473,9 @@
             const DEFAULT_API_BASE = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
                 ? API_BASE_URL
                 : 'https://boardroom-bs-api.onrender.com';
+            const MAX_IMAGE_BYTES = 100 * 1024; // 100 KB exactos (102,400 bytes)
+            const CARPETA_CURSOS = 'cursos';
+
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');
 
@@ -1320,8 +1486,9 @@
                 return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
             }
 
-            function getHeaders() {
-                const h = { 'Content-Type': 'application/json' };
+            function getHeaders(isMultipart = false) {
+                const h = {};
+                if (!isMultipart) h['Content-Type'] = 'application/json';
                 const apiKey = apiKeyInput.value.trim() || localStorage.getItem('bbs_api_key') || '';
                 if (apiKey) h['x-api-key'] = apiKey;
                 const token =
@@ -1352,9 +1519,10 @@
             }
 
             async function apiFetch(path, opts = {}) {
+                const isFormData = opts.body instanceof FormData;
                 const res = await fetch(`${getApiBase()}${path}`, {
                     ...opts,
-                    headers: { ...getHeaders(), ...(opts.headers || {}) }
+                    headers: { ...getHeaders(isFormData), ...(opts.headers || {}) }
                 });
                 if (res.status === 204) return null;
                 const rawText = await res.text();
@@ -1391,6 +1559,210 @@
             let cursosCache = [];
             let personasCache = [];
             let inscripcionesCache = [];
+            let imagenesCarpetaCursos = [];
+
+            function normalizarRutaCurso(ruta) {
+                const limpia = String(ruta || '').trim().replace(/^\/+/, '');
+                if (!limpia) return '';
+                if (/^https?:\/\//i.test(limpia)) return limpia;
+                return limpia.startsWith(`${CARPETA_CURSOS}/`) ? limpia : `${CARPETA_CURSOS}/${limpia}`;
+            }
+
+            function poblarSelectImagen(selectId, valorActual = '', placeholderTexto = '-- Selecciona de carpeta cursos --') {
+                const sel = document.getElementById(selectId);
+                if (!sel) return;
+
+                const valorNorm = normalizarRutaCurso(valorActual);
+                const listaSet = new Set(imagenesCarpetaCursos.map((item) => normalizarRutaCurso(item)));
+                if (valorNorm && !/^https?:\/\//i.test(valorNorm)) {
+                    listaSet.add(valorNorm);
+                }
+
+                const opciones = Array.from(listaSet)
+                    .filter(Boolean)
+                    .sort((a, b) => a.localeCompare(b))
+                    .map((ruta) => {
+                        const nombreArchivo = ruta.split('/').pop();
+                        return `<option value="${esc(ruta)}">${esc(nombreArchivo)} (${esc(ruta)})</option>`;
+                    })
+                    .join('');
+
+                sel.innerHTML = `<option value="">${esc(placeholderTexto)}</option>${opciones}`;
+                if (valorNorm && !/^https?:\/\//i.test(valorNorm)) {
+                    sel.value = valorNorm;
+                } else {
+                    sel.value = '';
+                }
+            }
+
+            function sincronizarSelectoresImagenes(vals = {}) {
+                const v1 = vals.imagen ?? document.getElementById('curso_imagen').value;
+                const v2 = vals.imagen2 ?? document.getElementById('curso_imagen2').value;
+                const v3 = vals.foto_docente ?? document.getElementById('curso_foto_docente').value;
+
+                poblarSelectImagen('curso_imagen', v1, '-- Selecciona de carpeta cursos --');
+                poblarSelectImagen('curso_imagen2', v2, '-- Sin imagen secundaria --');
+                poblarSelectImagen('curso_foto_docente', v3, '-- Selecciona foto de carpeta cursos --');
+                actualizarVistaPreviaImagen();
+            }
+
+            function actualizarVistaPreviaImagen() {
+                const ruta = normalizarRutaCurso(
+                    document.getElementById('curso_imagen').value
+                    || document.getElementById('curso_foto_docente').value
+                    || document.getElementById('curso_imagen2').value
+                );
+                const img = document.getElementById('previewImagenCurso');
+                const txt = document.getElementById('textoRutaImagen');
+
+                if (!ruta) {
+                    img.removeAttribute('src');
+                    img.style.opacity = '0.25';
+                    txt.textContent = 'Ninguna';
+                    return;
+                }
+
+                img.src = ruta;
+                img.style.opacity = '1';
+                txt.textContent = ruta;
+            }
+
+            ['curso_imagen', 'curso_imagen2', 'curso_foto_docente'].forEach((id) => {
+                document.getElementById(id).addEventListener('change', actualizarVistaPreviaImagen);
+            });
+
+            async function cargarImagenesCarpetaCursos() {
+                try {
+                    const res = await apiFetch('/api/cursos-diplomados/imagenes-cursos');
+                    const lista = Array.isArray(res?.data) ? res.data : (Array.isArray(res?.archivos) ? res.archivos : []);
+                    imagenesCarpetaCursos = lista
+                        .map((x) => (typeof x === 'string' ? x : (x?.ruta || x?.archivo || x?.nombre || '')))
+                        .map(normalizarRutaCurso)
+                        .filter(Boolean);
+                } catch {
+                    // Respaldo con imágenes conocidas de cursos si el endpoint aún no está disponible
+                    const respaldo = cursosCache
+                        .flatMap((c) => [c.imagen, c.imagen_url, c.imagen2, c.foto_docente])
+                        .map(normalizarRutaCurso)
+                        .filter((r) => r && !/^https?:\/\//i.test(r));
+                    imagenesCarpetaCursos = Array.from(new Set([...imagenesCarpetaCursos, ...respaldo]));
+                }
+                sincronizarSelectoresImagenes();
+            }
+
+            // Modal para subir imagen a carpeta "cursos" con límite estricto de 100 KB
+            let ultimoArchivoValido = null;
+
+            window.abrirModalSubirImagen = function (targetSelectId = 'curso_imagen') {
+                document.getElementById('subir_target_select').value = targetSelectId;
+                document.getElementById('formSubirImagenCurso').reset();
+                ultimoArchivoValido = null;
+                const alerta = document.getElementById('alertaTamanoImagen');
+                alerta.className = 'size-alert';
+                alerta.textContent = '';
+                document.getElementById('modalPreviewBox').style.display = 'none';
+                document.getElementById('modalSubirImagen').classList.add('open');
+            };
+
+            window.cerrarModalSubirImagen = function () {
+                document.getElementById('modalSubirImagen').classList.remove('open');
+            };
+
+            function validarArchivo100KB(file) {
+                const alerta = document.getElementById('alertaTamanoImagen');
+                const previewBox = document.getElementById('modalPreviewBox');
+                const previewImg = document.getElementById('modalPreviewImg');
+                const previewMeta = document.getElementById('modalPreviewMeta');
+
+                ultimoArchivoValido = null;
+                if (!file) {
+                    alerta.className = 'size-alert';
+                    alerta.textContent = '';
+                    previewBox.style.display = 'none';
+                    return false;
+                }
+
+                const kb = (file.size / 1024).toFixed(2);
+                if (file.size > MAX_IMAGE_BYTES) {
+                    alerta.className = 'size-alert error';
+                    alerta.textContent = `¡Archivo demasiado grande! Pesa ${kb} KB y el máximo permitido es 100 KB (102,400 bytes). Comprime o elige otra imagen.`;
+                    previewBox.style.display = 'none';
+                    showToast(`La imagen pesa ${kb} KB y supera el límite de 100 KB.`, true);
+                    return false;
+                }
+
+                ultimoArchivoValido = file;
+                alerta.className = 'size-alert ok';
+                alerta.textContent = `Tamaño válido: ${kb} KB (dentro del límite de 100 KB). Se guardará en ${CARPETA_CURSOS}/.`;
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    previewImg.src = ev.target.result;
+                    previewMeta.innerHTML = `<strong>${esc(file.name)}</strong><br>Peso: ${kb} KB · Tipo: ${esc(file.type || 'imagen')}`;
+                    previewBox.style.display = 'flex';
+                };
+                reader.readAsDataURL(file);
+                return true;
+            }
+
+            document.getElementById('archivoImagenCurso').addEventListener('change', (e) => {
+                const file = e.target.files?.[0] || null;
+                validarArchivo100KB(file);
+            });
+
+            document.getElementById('formSubirImagenCurso').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('archivoImagenCurso');
+                const file = fileInput.files?.[0] || null;
+
+                if (!file) {
+                    showToast('Selecciona un archivo de imagen primero.', true);
+                    return;
+                }
+
+                if (!validarArchivo100KB(file)) {
+                    return;
+                }
+
+                const nombrePersonalizado = document.getElementById('nombreArchivoDestino').value.trim();
+                const formData = new FormData();
+                formData.append('imagen', file);
+                formData.append('carpeta', CARPETA_CURSOS);
+                if (nombrePersonalizado) {
+                    formData.append('nombre_archivo', nombrePersonalizado);
+                }
+
+                const btnSubmit = document.getElementById('btnConfirmarSubidaImg');
+                btnSubmit.disabled = true;
+
+                try {
+                    const res = await apiFetch('/api/cursos-diplomados/subir-imagen-curso', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const rutaGuardada = normalizarRutaCurso(
+                        res?.ruta || res?.data?.ruta || `${CARPETA_CURSOS}/${nombrePersonalizado || file.name}`
+                    );
+
+                    if (!imagenesCarpetaCursos.includes(rutaGuardada)) {
+                        imagenesCarpetaCursos.push(rutaGuardada);
+                    }
+
+                    const targetSelectId = document.getElementById('subir_target_select').value || 'curso_imagen';
+                    sincronizarSelectoresImagenes({ [targetSelectId]: rutaGuardada });
+                    const selDestino = document.getElementById(targetSelectId);
+                    if (selDestino) selDestino.value = rutaGuardada;
+                    actualizarVistaPreviaImagen();
+
+                    showToast(`Imagen subida a ${rutaGuardada} (${(file.size / 1024).toFixed(1)} KB).`);
+                    cerrarModalSubirImagen();
+                } catch (err) {
+                    showToast(err.message, true);
+                } finally {
+                    btnSubmit.disabled = false;
+                }
+            });
 
             function actualizarKPIs() {
                 const activos = cursosCache.filter((c) => c.activo).length;
@@ -1451,6 +1823,7 @@
                 cursosCache = Array.isArray(res.data) ? res.data : [];
                 renderCursos();
                 sincronizarSelectores();
+                await cargarImagenesCarpetaCursos();
                 actualizarKPIs();
             }
 
@@ -1491,6 +1864,7 @@
                     const auto = Number(c.precio_autodidacta ?? c.precio ?? 0).toLocaleString('es-MX');
                     const uno = Number(c.precio_1x1 ?? c.precio ?? 0).toLocaleString('es-MX');
                     const grupal = Number(c.precio_grupal ?? c.precio ?? 0).toLocaleString('es-MX');
+                    const docenteTxt = c.docente || c.instructor_nombre || '';
                     return `
                         <tr>
                             <td>
@@ -1500,6 +1874,7 @@
                             <td>
                                 <strong>${esc(c.titulo)}</strong><br>
                                 <small style="color:var(--muted)">${esc(c.clave || '')} · ${esc(c.modalidad || '')}</small>
+                                ${docenteTxt ? `<br><small style="color:var(--muted)">Docente: ${esc(docenteTxt)}</small>` : ''}
                             </td>
                             <td>${esc(c.total_inscritos ?? 0)} / ${c.cupo_maximo ? esc(c.cupo_maximo) : '∞'}</td>
                             <td>
@@ -1772,6 +2147,7 @@
                 document.getElementById('precioGrupal').value = '0';
                 document.getElementById('curso_activo').checked = true;
                 document.getElementById('cursoFormTitle').textContent = 'Crear Curso / Diplomado';
+                sincronizarSelectoresImagenes({ imagen: '', imagen2: '', foto_docente: '' });
             }
 
             document.getElementById('cursoResetBtn').addEventListener('click', resetCursoForm);
@@ -1788,6 +2164,7 @@
                 document.getElementById('curso_tipo').value = c.tipo || 'Curso';
                 document.getElementById('curso_clave').value = c.clave || '';
                 document.getElementById('curso_titulo').value = c.titulo || '';
+                document.getElementById('curso_catalogo').value = c.catalogo || '';
                 document.getElementById('curso_slug').value = c.slug || '';
                 document.getElementById('curso_modalidad').value = c.modalidad || 'Mixta';
                 document.getElementById('cursoNivel').value = c.nivel || 'Foundation';
@@ -1803,8 +2180,12 @@
                 document.getElementById('curso_cupo_maximo').value = c.cupo_maximo ?? '';
                 document.getElementById('curso_fecha_inicio').value = c.fecha_inicio ? String(c.fecha_inicio).slice(0, 10) : '';
                 document.getElementById('curso_fecha_fin').value = c.fecha_fin ? String(c.fecha_fin).slice(0, 10) : '';
-                document.getElementById('curso_instructor').value = c.instructor_nombre || '';
-                document.getElementById('curso_imagen').value = c.imagen_url || '';
+                document.getElementById('curso_instructor').value = c.docente || c.instructor_nombre || '';
+                sincronizarSelectoresImagenes({
+                    imagen: c.imagen || c.imagen_url || '',
+                    imagen2: c.imagen2 || '',
+                    foto_docente: c.foto_docente || ''
+                });
                 document.getElementById('curso_activo').checked = Boolean(c.activo);
                 document.getElementById('curso_destacado').checked = Boolean(c.destacado);
                 document.getElementById('cursoFormTitle').textContent = 'Editar Curso / Diplomado';
@@ -1824,10 +2205,16 @@
             document.getElementById('cursoForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const id = document.getElementById('curso_id').value.trim();
+                const imagenSel = normalizarRutaCurso(document.getElementById('curso_imagen').value);
+                const imagen2Sel = normalizarRutaCurso(document.getElementById('curso_imagen2').value);
+                const fotoDocenteSel = normalizarRutaCurso(document.getElementById('curso_foto_docente').value);
+                const docenteNombre = document.getElementById('curso_instructor').value.trim() || null;
+
                 const payload = {
                     tipo: document.getElementById('curso_tipo').value,
                     clave: document.getElementById('curso_clave').value.trim() || null,
                     titulo: document.getElementById('curso_titulo').value.trim(),
+                    catalogo: document.getElementById('curso_catalogo').value.trim() || null,
                     slug: document.getElementById('curso_slug').value.trim() || null,
                     modalidad: document.getElementById('curso_modalidad').value,
                     nivel: document.getElementById('cursoNivel').value,
@@ -1843,8 +2230,12 @@
                     cupo_maximo: document.getElementById('curso_cupo_maximo').value || null,
                     fecha_inicio: document.getElementById('curso_fecha_inicio').value || null,
                     fecha_fin: document.getElementById('curso_fecha_fin').value || null,
-                    instructor_nombre: document.getElementById('curso_instructor').value.trim() || null,
-                    imagen_url: document.getElementById('curso_imagen').value.trim() || null,
+                    instructor_nombre: docenteNombre,
+                    docente: docenteNombre,
+                    imagen_url: imagenSel || null,
+                    imagen: imagenSel || null,
+                    imagen2: imagen2Sel || null,
+                    foto_docente: fotoDocenteSel || null,
                     activo: document.getElementById('curso_activo').checked,
                     destacado: document.getElementById('curso_destacado').checked
                 };
@@ -1871,6 +2262,24 @@
             });
 
             document.getElementById('btnRecargarCursos').addEventListener('click', () => cargarCursos().catch((e) => showToast(e.message, true)));
+            document.getElementById('btnRefrescarCarpetaCursos').addEventListener('click', async () => {
+                await cargarImagenesCarpetaCursos();
+                showToast(`Carpeta ${CARPETA_CURSOS}/ actualizada (${imagenesCarpetaCursos.length} imágenes).`);
+            });
+
+            document.getElementById('btnImportarJsonCursos').addEventListener('click', async () => {
+                if (!confirm('¿Importar o actualizar cursos desde cursos.json hacia PostgreSQL?')) return;
+                try {
+                    const res = await apiFetch('/api/cursos-diplomados/importar-json', {
+                        method: 'POST',
+                        body: JSON.stringify({})
+                    });
+                    showToast(`JSON importado: ${res.total_procesados ?? 0} programas procesados.`);
+                    await cargarCursos();
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
 
             async function cargarTodo() {
                 await Promise.allSettled([cargarCursos(), cargarPersonas(), cargarInscripciones()]);
