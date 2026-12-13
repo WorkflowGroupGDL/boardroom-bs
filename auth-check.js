@@ -40,7 +40,7 @@ function getReferralSource() {
       localStorage.removeItem(REF_COOKIE_NAME);
       localStorage.removeItem(REF_EXP_STORAGE_KEY);
     }
-  } catch (_) {}
+  } catch (_) { }
 
   return null;
 }
@@ -55,7 +55,7 @@ function captureReferralSource(days = REF_DAYS) {
     try {
       localStorage.setItem(REF_COOKIE_NAME, utmSource);
       localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
-    } catch (_) {}
+    } catch (_) { }
     return utmSource;
   }
 
@@ -65,7 +65,7 @@ function captureReferralSource(days = REF_DAYS) {
     try {
       localStorage.setItem(REF_COOKIE_NAME, existingCookie);
       localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
-    } catch (_) {}
+    } catch (_) { }
     return existingCookie;
   }
 
@@ -77,7 +77,7 @@ function clearReferralSource() {
   try {
     localStorage.removeItem(REF_COOKIE_NAME);
     localStorage.removeItem(REF_EXP_STORAGE_KEY);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function getToken() { return localStorage.getItem('jwt_token'); }
@@ -134,7 +134,7 @@ function handleInactivityLogout() {
   if (!hasActiveSession()) return;
   try {
     localStorage.removeItem(LAST_ACTIVITY_KEY);
-  } catch (_) {}
+  } catch (_) { }
   if (typeof logout === 'function') {
     logout();
   } else {
@@ -155,7 +155,7 @@ function resetInactivityTimer() {
   const now = Date.now();
   try {
     localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
-  } catch (_) {}
+  } catch (_) { }
 
   if (inactivityTimerId) {
     clearTimeout(inactivityTimerId);
@@ -174,7 +174,7 @@ function initInactivityWatcher() {
       handleInactivityLogout();
       return;
     }
-  } catch (_) {}
+  } catch (_) { }
 
   const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
   events.forEach((evt) => {
@@ -189,7 +189,7 @@ function initInactivityWatcher() {
           handleInactivityLogout();
           return;
         }
-      } catch (_) {}
+      } catch (_) { }
       resetInactivityTimer();
     }
   });
@@ -274,6 +274,41 @@ async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHea
   return data;
 }
 
+app.get('/api/wakeup', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.status(200).json({ status: 'awake', timestamp: Date.now() });
+  } catch (error) {
+    // Incluso si falla el primer intento por timeout al despertar, el motor ya recibió la señal
+    console.warn('Despertando PostgreSQL...', error.message);
+    res.status(503).json({ status: 'waking_up' });
+  }
+});
+
+const WAKEUP_KEY = 'bbs_db_wakeup_at';
+const WAKEUP_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutos
+
+function wakeUpBackend() {
+  try {
+    const lastPing = Number(sessionStorage.getItem(WAKEUP_KEY) || 0);
+    if (lastPing && Date.now() - lastPing < WAKEUP_COOLDOWN_MS) {
+      return; // Ya se envió señal recientemente en esta sesión
+    }
+    sessionStorage.setItem(WAKEUP_KEY, String(Date.now()));
+  } catch (_) {}
+
+  // Petición en segundo plano (no bloquea la carga de la página)
+  // Usa la misma variable API_URL que ya tengas definida en tus scripts
+  const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'https://tu-backend.onrender.com';
+
+  fetch(`${baseUrl}/api/wakeup`, {
+    method: 'GET',
+    keepalive: true
+  }).catch(() => {
+    // Silenciamos errores de red para no afectar la experiencia del visitante
+  });
+}
+
 window.API_BASE_URL = API_BASE_URL;
 window.getToken = getToken;
 window.setToken = setToken;
@@ -291,4 +326,5 @@ document.addEventListener('DOMContentLoaded', () => {
   captureReferralSource(REF_DAYS);
   renderAuthNavigation();
   initInactivityWatcher();
+  wakeUpBackend();
 });
