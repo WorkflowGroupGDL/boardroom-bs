@@ -910,18 +910,11 @@
                                         </div>
                                     </div>
 
-                                    <div class="row-2">
+                                    <div class="row-3">
                                         <div class="field">
                                             <label for="curso_moneda">Moneda</label>
                                             <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
                                         </div>
-                                        <div class="field">
-                                            <label for="curso_subtitulo">Subtítulo</label>
-                                            <input id="curso_subtitulo" type="text" />
-                                        </div>
-                                    </div>
-
-                                    <div class="row-2">
                                         <div class="field">
                                             <label for="curso_url">URL del programa (url)</label>
                                             <input id="curso_url" type="text" placeholder="https://..." />
@@ -934,20 +927,9 @@
                                     </div>
 
                                     <div class="field">
-                                        <label for="curso_descripcion">Descripción corta (descripcion)</label>
-                                        <textarea id="curso_descripcion"></textarea>
-                                    </div>
-
-                                    <div class="field">
                                         <label for="curso_descripcion_larga">Descripción larga
                                             (descripcion_larga)</label>
                                         <textarea id="curso_descripcion_larga"></textarea>
-                                    </div>
-
-                                    <div class="field">
-                                        <label for="curso_temario">Temario (un módulo por línea o JSON array)</label>
-                                        <textarea id="curso_temario"
-                                            placeholder="Módulo 1: Fundamentos&#10;Módulo 2: Estrategia"></textarea>
                                     </div>
 
                                     <div class="divider-label">Contenido Académico Extendido</div>
@@ -2271,17 +2253,6 @@
                 }
             });
 
-            function parseTemarioInput(raw) {
-                const trimmed = String(raw || '').trim();
-                if (!trimmed) return [];
-                try {
-                    const parsed = JSON.parse(trimmed);
-                    return Array.isArray(parsed) ? parsed : [trimmed];
-                } catch {
-                    return trimmed.split('\n').map((s) => s.trim()).filter(Boolean);
-                }
-            }
-
             function resetCursoForm() {
                 document.getElementById('curso_id').value = '';
                 document.getElementById('cursoForm').reset();
@@ -2315,12 +2286,9 @@
                 document.getElementById('curso_slug').value = c.slug || '';
                 document.getElementById('curso_modalidad').value = c.modalidad || 'Mixta';
                 document.getElementById('cursoNivel').value = c.nivel || 'Foundation';
-                document.getElementById('curso_subtitulo').value = c.subtitulo || '';
                 document.getElementById('curso_url').value = c.url || '';
                 document.getElementById('curso_duracion_texto').value = c.duracion_texto || '';
-                document.getElementById('curso_descripcion').value = c.descripcion || '';
                 document.getElementById('curso_descripcion_larga').value = c.descripcion_larga || '';
-                document.getElementById('curso_temario').value = Array.isArray(c.temario) ? c.temario.join('\n') : '';
                 document.getElementById('curso_main_content').value = c.main_content || '';
                 document.getElementById('curso_introduccion').value = c.introduccion || '';
                 document.getElementById('curso_estructura').value = c.estructura || '';
@@ -2400,12 +2368,9 @@
                     slug: document.getElementById('curso_slug').value.trim() || null,
                     modalidad: document.getElementById('curso_modalidad').value,
                     nivel: document.getElementById('cursoNivel').value,
-                    subtitulo: document.getElementById('curso_subtitulo').value.trim() || null,
                     url: document.getElementById('curso_url').value.trim() || null,
                     duracion_texto: document.getElementById('curso_duracion_texto').value.trim() || null,
-                    descripcion: document.getElementById('curso_descripcion').value.trim() || null,
                     descripcion_larga: document.getElementById('curso_descripcion_larga').value.trim() || null,
-                    temario: parseTemarioInput(document.getElementById('curso_temario').value),
                     main_content: document.getElementById('curso_main_content').value.trim() || null,
                     introduccion: document.getElementById('curso_introduccion').value.trim() || null,
                     estructura: document.getElementById('curso_estructura').value.trim() || null,
