@@ -120,6 +120,11 @@
         display: inline;
         margin-right: 15px;
       }
+
+      .bbs-meta-extra {
+        font-size: 0.86rem;
+        color: #475569;
+      }
     </style>
   </head>
 
@@ -279,9 +284,23 @@
                       </a>
                     </div>
                     <h3 class="text-uppercase">Detalles Técnicos</h3>
+                    <p class="pt-2"><b><i class="fas fa-tag" style="color: rgb(76, 1, 1);"></i> Tipo de Programa</b></p>
+                    <p><span id="curso-tipo">—</span></p>
+                    <hr>
+                    <p class="pt-2"><b><i class="fas fa-barcode" style="color: rgb(76, 1, 1);"></i> Clave del
+                        Programa</b></p>
+                    <p><span id="curso-clave">—</span></p>
+                    <hr>
+                    <p class="pt-2"><b><i class="fas fa-users" style="color: rgb(76, 1, 1);"></i> Cupo Máximo</b></p>
+                    <p><span id="curso-cupo-maximo">—</span></p>
+                    <hr>
                     <p class="pt-2"><b><i class="fas fa-calendar" style="color: rgb(76, 1, 1);"></i> Fecha de Inicio</b>
                     </p>
                     <p><span id="curso-fecha"></span></p>
+                    <div class="bbs-meta-extra mt-1">
+                      <div><strong>Inicio programado:</strong> <span id="curso-fecha-inicio">—</span></div>
+                      <div><strong>Fin programado:</strong> <span id="curso-fecha-fin">—</span></div>
+                    </div>
                     <div class="main-button-blue">
                       <a target="_self" href="#contact">¡Inscríbete hoy!</a>
                     </div>
@@ -436,17 +455,55 @@
                             name="cual_es_su_objetivo_" placeholder="Empresa" readonly>
                         </div>
 
-                        <div class="mb-3">
-                          <label for="modalidad_inversion" class="form-label small fw-semibold text-muted mb-1">
-                            Modalidad de Inversión
-                          </label>
-                          <select id="modalidad_inversion" name="modalidad_inversion"
-                            class="form-select rounded-3 bg-light">
-                            <option value="Autodidacta">Autodidacta</option>
-                            <option value="1x1">1x1</option>
-                            <option value="Grupal">Grupal</option>
-                          </select>
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="curso_tipo_form" class="form-label small fw-semibold text-muted mb-1">
+                                Tipo de Programa
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light" id="curso_tipo_form"
+                                name="curso_tipo_form" placeholder="Curso / Diplomado / Mini Curso" readonly>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="curso_clave_form" class="form-label small fw-semibold text-muted mb-1">
+                                Clave del Programa
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light" id="curso_clave_form"
+                                name="curso_clave_form" placeholder="Clave" readonly>
+                            </div>
+                          </div>
                         </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="modalidad_inversion" class="form-label small fw-semibold text-muted mb-1">
+                                Modalidad de Inversión
+                              </label>
+                              <select id="modalidad_inversion" name="modalidad_inversion"
+                                class="form-select rounded-3 bg-light">
+                                <option value="Autodidacta">Autodidacta</option>
+                                <option value="1x1">1x1</option>
+                                <option value="Grupal">Grupal</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="inversion_estimada_preview"
+                                class="form-label small fw-semibold text-muted mb-1">
+                                Inversión Estimada
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light fw-semibold"
+                                id="inversion_estimada_preview" value="—" readonly>
+                            </div>
+                          </div>
+                        </div>
+
+                        <input type="hidden" id="curso_fecha_inicio_form" name="curso_fecha_inicio_form" value="">
+                        <input type="hidden" id="curso_fecha_fin_form" name="curso_fecha_fin_form" value="">
 
                         <div class="row">
                           <div class="col-md-6">
@@ -652,17 +709,34 @@
                             return;
                           }
                           const value = campo.value.trim();
-                          if (value) {
+                          if (value && name !== "message") {
                             fields.push({ objectTypeId: "0-1", name, value });
                           }
                         }
 
-                        const modalidadSel = document.getElementById("modalidad_inversion")?.value;
-                        if (modalidadSel) {
+                        const modalidadSel = document.getElementById("modalidad_inversion")?.value || "";
+                        const tipoProg = document.getElementById("curso_tipo_form")?.value?.trim() || "";
+                        const claveProg = document.getElementById("curso_clave_form")?.value?.trim() || "";
+                        const fechaIni = document.getElementById("curso_fecha_inicio_form")?.value?.trim() || "";
+                        const fechaFin = document.getElementById("curso_fecha_fin_form")?.value?.trim() || "";
+                        const inversionEst = document.getElementById("inversion_estimada_preview")?.value?.trim() || "";
+                        const mensajeBase = document.getElementById("message")?.value?.trim() || "";
+
+                        const partesContexto = [];
+                        if (tipoProg) partesContexto.push(`Tipo: ${tipoProg}`);
+                        if (claveProg) partesContexto.push(`Clave: ${claveProg}`);
+                        if (modalidadSel) partesContexto.push(`Modalidad: ${modalidadSel}`);
+                        if (inversionEst && inversionEst !== "—") partesContexto.push(`Inversión: ${inversionEst}`);
+                        if (fechaIni || fechaFin) partesContexto.push(`Fechas: ${fechaIni || "—"} al ${fechaFin || "—"}`);
+
+                        const prefijoMeta = partesContexto.length ? `[${partesContexto.join(" | ")}]` : "";
+                        const mensajeFinal = [prefijoMeta, mensajeBase].filter(Boolean).join(" ").trim();
+
+                        if (mensajeFinal) {
                           fields.push({
                             objectTypeId: "0-1",
                             name: "message",
-                            value: `[Modalidad: ${modalidadSel}] ${document.getElementById("message")?.value?.trim() || ""}`.trim()
+                            value: mensajeFinal
                           });
                         }
 
@@ -722,6 +796,9 @@
 
                           mostrar("Solicitud recibida correctamente. Nos pondremos en contacto contigo.", "success");
                           form.reset();
+                          if (typeof window.sincronizarTituloDesdeH1 === "function") {
+                            window.sincronizarTituloDesdeH1();
+                          }
                         } catch {
                           mostrar("No se pudo confirmar el envío. Verifica antes de reenviar para evitar duplicados.", "danger");
                         } finally {
@@ -973,53 +1050,179 @@
     <script src="auth-check.js"></script>
     <script src="cursos/cursos-detalles.js"></script>
     <script>
-      function renderNivelYPreciosDetalle(curso = {}) {
+      let cursoActualDetalle = null;
+
+      function formatoMoneda(valor, moneda = 'MXN') {
+        if (valor === null || valor === undefined || valor === '') return '—';
+        if (typeof valor === 'string' && /[a-zA-Z$€]/.test(valor)) return valor.trim();
+        const num = Number(String(valor).replace(/[^0-9.-]+/g, ''));
+        if (!Number.isFinite(num)) return String(valor);
+        return `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${moneda}`;
+      }
+
+      function formatoFechaCorta(fechaStr) {
+        if (!fechaStr) return '—';
+        const limpio = String(fechaStr).trim().slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(limpio)) return String(fechaStr);
+        const [y, m, d] = limpio.split('-');
+        const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        return `${d}/${meses[Number(m) - 1] || m}/${y}`;
+      }
+
+      function actualizarInversionFormulario() {
+        const previewEl = document.getElementById('inversion_estimada_preview');
+        const modEl = document.getElementById('modalidad_inversion');
+        if (!previewEl || !modEl) return;
+
+        if (!cursoActualDetalle) {
+          previewEl.value = '—';
+          return;
+        }
+
+        const moneda = cursoActualDetalle.moneda || 'MXN';
+        const base = cursoActualDetalle.precio;
+        const auto = cursoActualDetalle.precio_autodidacta ?? base;
+        const uno = cursoActualDetalle.precio_1x1 ?? auto;
+        const grupal = cursoActualDetalle.precio_grupal ?? auto;
+
+        const mod = modEl.value;
+        let elegido = auto;
+        if (mod === '1x1') elegido = uno;
+        else if (mod === 'grupal') elegido = grupal;
+
+        previewEl.value = formatoMoneda(elegido, moneda);
+      }
+
+      function renderDetalleCompleto(curso = {}) {
+        cursoActualDetalle = curso;
+        const moneda = curso.moneda || 'MXN';
+        const base = curso.precio ?? 0;
+        const auto = curso.precio_autodidacta ?? base;
+        const uno = curso.precio_1x1 ?? auto;
+        const grupal = curso.precio_grupal ?? auto;
+
+        const tipoEl = document.getElementById('curso-tipo');
+        const claveEl = document.getElementById('curso-clave');
+        const cupoEl = document.getElementById('curso-cupo-maximo');
+        const fechaIniEl = document.getElementById('curso-fecha-inicio');
+        const fechaFinEl = document.getElementById('curso-fecha-fin');
+        const fechaPrincipalEl = document.getElementById('curso-fecha');
         const nivelEl = document.getElementById('curso-nivel');
         const autoEl = document.getElementById('precio-autodidacta');
         const unoEl = document.getElementById('precio-1x1');
         const grupalEl = document.getElementById('precio-grupal');
-        const moneda = curso.moneda || 'MXN';
-        const base = Number(curso.precio || 0);
-        const auto = Number(curso.precio_autodidacta ?? base);
-        const uno = Number(curso.precio_1x1 ?? auto);
-        const grupal = Number(curso.precio_grupal ?? auto);
 
+        if (tipoEl) tipoEl.textContent = curso.tipo || 'Curso';
+        if (claveEl) claveEl.textContent = curso.clave || '—';
+        if (cupoEl) {
+          cupoEl.textContent = curso.cupo_maximo
+            ? `${curso.cupo_maximo} lugares`
+            : 'Cupo abierto / sujeto a disponibilidad';
+        }
+        if (fechaIniEl) fechaIniEl.textContent = formatoFechaCorta(curso.fecha_inicio);
+        if (fechaFinEl) fechaFinEl.textContent = formatoFechaCorta(curso.fecha_fin);
+        if (fechaPrincipalEl && curso.fecha_inicio && (!fechaPrincipalEl.textContent.trim() || fechaPrincipalEl.textContent.trim() === '—')) {
+          fechaPrincipalEl.textContent = formatoFechaCorta(curso.fecha_inicio);
+        }
         if (nivelEl) nivelEl.textContent = curso.nivel || 'Foundation';
-        if (autoEl) autoEl.textContent = `$${auto.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${moneda}`;
-        if (unoEl) unoEl.textContent = `$${uno.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${moneda}`;
-        if (grupalEl) grupalEl.textContent = `$${grupal.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${moneda}`;
+        if (autoEl) autoEl.textContent = formatoMoneda(auto, moneda);
+        if (unoEl) unoEl.textContent = formatoMoneda(uno, moneda);
+        if (grupalEl) grupalEl.textContent = formatoMoneda(grupal, moneda);
+
+        const tipoForm = document.getElementById('curso_tipo_form');
+        const claveForm = document.getElementById('curso_clave_form');
+        const iniForm = document.getElementById('curso_fecha_inicio_form');
+        const finForm = document.getElementById('curso_fecha_fin_form');
+
+        if (tipoForm) tipoForm.value = curso.tipo || 'Curso';
+        if (claveForm) claveForm.value = curso.clave || '';
+        if (iniForm) iniForm.value = curso.fecha_inicio ? String(curso.fecha_inicio).slice(0, 10) : '';
+        if (finForm) finForm.value = curso.fecha_fin ? String(curso.fecha_fin).slice(0, 10) : '';
+
+        actualizarInversionFormulario();
       }
 
-      function sincronizarTituloDesdeH1() {
+      async function buscarCursoEnApiSiExiste(idParam, slugParam) {
+        const apiBase = (
+          window.API_BASE_URL ||
+          localStorage.getItem('bbs_api_base') ||
+          'https://boardroom-bs-api.onrender.com'
+        ).replace(/\/+$/, '');
+
+        if (!apiBase) return null;
+
+        try {
+          const query = idParam ? `?q=${encodeURIComponent(idParam)}` : (slugParam ? `?q=${encodeURIComponent(slugParam)}` : '');
+          const resp = await fetch(`${apiBase}/api/cursos-diplomados${query}`);
+          if (!resp.ok) return null;
+          const json = await resp.json();
+          const lista = Array.isArray(json?.data) ? json.data : [];
+          if (!lista.length) return null;
+          return lista.find(c =>
+            String(c.curso_id) === String(idParam) ||
+            String(c.json_id) === String(idParam) ||
+            String(c.id) === String(idParam) ||
+            (slugParam && String(c.slug) === String(slugParam))
+          ) || lista[0];
+        } catch {
+          return null;
+        }
+      }
+
+      window.sincronizarTituloDesdeH1 = async function sincronizarTituloDesdeH1() {
         const h1 = document.getElementById("curso-titulo") || document.querySelector("h1");
         const campoObjetivo = document.getElementById("cual_es_su_objetivo_");
-        if (!h1 || !campoObjetivo) return;
-
-        const textoH1 = h1.textContent.trim();
-        if (
-          textoH1 &&
-          !textoH1.toLowerCase().includes("cargando") &&
-          !textoH1.toLowerCase().includes("no encontrado") &&
-          !textoH1.toLowerCase().includes("no especificado")
-        ) {
-          campoObjetivo.value = textoH1;
+        if (h1 && campoObjetivo) {
+          const textoH1 = h1.textContent.trim();
+          if (
+            textoH1 &&
+            !textoH1.toLowerCase().includes("cargando") &&
+            !textoH1.toLowerCase().includes("no encontrado") &&
+            !textoH1.toLowerCase().includes("no especificado")
+          ) {
+            campoObjetivo.value = textoH1;
+          }
         }
 
         const params = new URLSearchParams(window.location.search);
-        const idParam = params.get("id");
+        const idParam = params.get("id") || params.get("curso_id");
+        const slugParam = params.get("slug");
+
         try {
           const cached = JSON.parse(localStorage.getItem("cursos_ws_cache") || "[]");
           const match = Array.isArray(cached)
-            ? cached.find(c => String(c.id) === String(idParam) || String(c.curso_id) === String(idParam))
+            ? cached.find(c =>
+              (idParam && (String(c.id) === String(idParam) || String(c.curso_id) === String(idParam) || String(c.json_id) === String(idParam))) ||
+              (slugParam && String(c.slug) === String(slugParam))
+            )
             : null;
-          if (match) renderNivelYPreciosDetalle(match);
+          if (match) {
+            renderDetalleCompleto(match);
+            return;
+          }
         } catch {
           // Ignorar error de caché si no aplica
         }
-      }
+
+        const desdeApi = await buscarCursoEnApiSiExiste(idParam, slugParam);
+        if (desdeApi) {
+          renderDetalleCompleto(desdeApi);
+        }
+      };
+
+      document.getElementById('modalidad_inversion')?.addEventListener('change', actualizarInversionFormulario);
 
       document.addEventListener("DOMContentLoaded", () => {
-        setTimeout(sincronizarTituloDesdeH1, 300);
+        window.sincronizarTituloDesdeH1();
+        setTimeout(() => window.sincronizarTituloDesdeH1(), 400);
+
+        const h1Target = document.getElementById("curso-titulo");
+        if (h1Target && typeof MutationObserver !== "undefined") {
+          const obs = new MutationObserver(() => {
+            window.sincronizarTituloDesdeH1();
+          });
+          obs.observe(h1Target, { childList: true, characterData: true, subtree: true });
+        }
       });
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

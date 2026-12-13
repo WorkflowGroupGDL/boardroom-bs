@@ -134,6 +134,11 @@
                 opacity: 0.9;
             }
 
+            button:disabled {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+
             button.secondary {
                 background: transparent;
                 color: var(--text);
@@ -350,6 +355,20 @@
                 margin: 14px 0 8px;
                 padding-top: 10px;
                 border-top: 1px dashed var(--border);
+            }
+
+            .neto-summary-box {
+                background: var(--card-2);
+                border: 1px dashed var(--border);
+                border-radius: 8px;
+                padding: 8px 12px;
+                margin-bottom: 11px;
+                font-size: 0.84rem;
+                color: var(--muted);
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px;
             }
 
             .img-picker-row {
@@ -670,11 +689,23 @@
                             <div class="card">
                                 <h2>Inscribir Alumno a Curso / Diplomado</h2>
                                 <form id="formInscribirCD">
-                                    <div class="field">
-                                        <label for="insc_curso_id">Programa (Curso / Diplomado / Mini Curso) *</label>
-                                        <select id="insc_curso_id" required>
-                                            <option value="">Selecciona un programa...</option>
-                                        </select>
+                                    <div class="row-2">
+                                        <div class="field">
+                                            <label for="insc_curso_id">Programa (Curso / Diplomado / Mini Curso)
+                                                *</label>
+                                            <select id="insc_curso_id" required>
+                                                <option value="">Selecciona un programa...</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_modalidad_precio">Modalidad de Precio</label>
+                                            <select id="insc_modalidad_precio">
+                                                <option value="autodidacta">Autodidacta</option>
+                                                <option value="1x1">1x1 (Personalizado)</option>
+                                                <option value="grupal">Grupal</option>
+                                                <option value="base">Precio Base</option>
+                                            </select>
+                                        </div>
                                     </div>
 
                                     <div class="field">
@@ -734,6 +765,13 @@
                                             <label for="insc_fecha">Fecha Inscripción</label>
                                             <input id="insc_fecha" type="date" />
                                         </div>
+                                    </div>
+
+                                    <div class="neto-summary-box">
+                                        <span>Monto Neto a Pagar: <strong id="inscNetoPreview"
+                                                style="color:var(--text);">$0.00</strong></span>
+                                        <span>Saldo tras Abono Inicial: <strong id="inscSaldoPreview"
+                                                style="color:var(--warn);">$0.00</strong></span>
                                     </div>
 
                                     <div class="row-3">
@@ -1124,7 +1162,8 @@
 
                                     <div class="field">
                                         <label for="curso_meta">Meta JSON (meta)</label>
-                                        <textarea id="curso_meta" placeholder='{"nivel_detalle":""}'></textarea>
+                                        <textarea id="curso_meta"
+                                            placeholder='{"title":"","description":"","keywords":""}'></textarea>
                                     </div>
 
                                     <div class="img-preview-box">
@@ -1137,8 +1176,8 @@
                                             <div>Límite por imagen: <strong>100 KB máx.</strong> en carpeta
                                                 <code>cursos/</code>
                                             </div>
-                                            <div>Nota: imágenes recién subidas aparecen al terminar el auto-deploy del
-                                                frontend en Render.</div>
+                                            <div>Nota: imágenes subidas a GitHub aparecen en producción al terminar el
+                                                auto-deploy del frontend en Render.</div>
                                         </div>
                                     </div>
 
@@ -1209,16 +1248,16 @@
             </div>
         </section>
 
-        <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (SUBIDA DIRECTA, MÁX. 100 KB) -->
+        <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (BACKEND -> GITHUB, MÁX. 100 KB) -->
         <div id="modalSubirImagen" class="modal-backdrop">
             <div class="modal-box">
                 <div class="modal-header">
-                    <h3 style="margin:0;">Subir Imagen Directa a Carpeta <code>cursos/</code></h3>
+                    <h3 style="margin:0;">Subir Imagen a Carpeta <code>cursos/</code></h3>
                     <button type="button" class="secondary sm" onclick="cerrarModalSubirImagen()">Cerrar</button>
                 </div>
                 <p class="sub" style="margin-top:0; margin-bottom:12px;">
-                    Modo directo: selecciona tu archivo (<strong>≤ 100 KB</strong>) para asignar o descargar/preparar su
-                    ruta en <strong>cursos/</strong> sin depender de GitHub en el backend.
+                    Selecciona una imagen (<strong>≤ 100 KB</strong>) para subirla al repositorio del frontend en
+                    <strong>cursos/</strong> y asignarla al campo seleccionado.
                 </p>
                 <form id="formSubirImagenCurso">
                     <input type="hidden" id="subir_target_select" value="curso_imagen" />
@@ -1244,8 +1283,10 @@
                     </div>
 
                     <div class="actions" style="margin-top:14px;">
-                        <button type="submit" id="btnConfirmarSubidaImg" class="success">Aplicar Ruta Directa y
-                            Descargar Archivo</button>
+                        <button type="submit" id="btnConfirmarSubidaImg" class="success">Subir a Servidor / GitHub y
+                            Asignar</button>
+                        <button type="button" id="btnSoloDescargarImg" class="secondary">Solo Asignar y Descargar
+                            Local</button>
                         <button type="button" class="secondary" onclick="cerrarModalSubirImagen()">Cancelar</button>
                     </div>
                 </form>
@@ -1618,7 +1659,7 @@
                 el.className = isError ? 'toast error' : 'toast';
                 el.style.display = 'block';
                 clearTimeout(window._toastTimer);
-                window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+                window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
             }
 
             function esc(str) {
@@ -1827,7 +1868,12 @@
 
             function sanitizarNombreArchivo(nombre) {
                 const limpio = String(nombre || '').trim().replace(/^\/+/, '').split('/').pop() || '';
-                return limpio.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-');
+                return limpio
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9._-]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
             }
 
             function descargarArchivoDirecto(file, nombreFinal) {
@@ -1854,6 +1900,18 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
             }
 
+            function asignarRutaEnSelectorDestino(rutaGuardada) {
+                if (!imagenesCarpetaCursos.includes(rutaGuardada)) {
+                    imagenesCarpetaCursos.push(rutaGuardada);
+                }
+                const targetSelectId = document.getElementById('subir_target_select').value || 'curso_imagen';
+                sincronizarSelectoresImagenes({ [targetSelectId]: rutaGuardada });
+                const selDestino = document.getElementById(targetSelectId);
+                if (selDestino) selDestino.value = rutaGuardada;
+                actualizarVistaPreviaImagen();
+            }
+
+            // Subida real al backend (/api/cursos-diplomados/subir-imagen-curso -> GitHub)
             document.getElementById('formSubirImagenCurso').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fileInput = document.getElementById('archivoImagenCurso');
@@ -1863,7 +1921,47 @@
                     showToast('Selecciona un archivo de imagen primero.', true);
                     return;
                 }
+                if (!validarArchivo100KB(file)) {
+                    return;
+                }
 
+                const nombrePersonalizado = sanitizarNombreArchivo(document.getElementById('nombreArchivoDestino').value);
+                const btnSubmit = document.getElementById('btnConfirmarSubidaImg');
+                btnSubmit.disabled = true;
+
+                try {
+                    const formData = new FormData();
+                    formData.append('imagen', file);
+                    if (nombrePersonalizado) {
+                        formData.append('nombre_archivo', nombrePersonalizado);
+                    }
+
+                    const res = await apiFetch('/api/cursos-diplomados/subir-imagen-curso', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const rutaGuardada = normalizarRutaCurso(
+                        res?.ruta || `${CARPETA_CURSOS}/${nombrePersonalizado || sanitizarNombreArchivo(file.name)}`
+                    );
+                    asignarRutaEnSelectorDestino(rutaGuardada);
+                    showToast(`Imagen subida (${res?.size_kb ?? (file.size / 1024).toFixed(1)} KB) a ${rutaGuardada}.`);
+                    cerrarModalSubirImagen();
+                } catch (err) {
+                    showToast(err.message, true);
+                } finally {
+                    btnSubmit.disabled = false;
+                }
+            });
+
+            // Respaldo: asignar ruta directa y descargar copia local sin subir al servidor
+            document.getElementById('btnSoloDescargarImg').addEventListener('click', () => {
+                const fileInput = document.getElementById('archivoImagenCurso');
+                const file = fileInput.files?.[0] || null;
+                if (!file) {
+                    showToast('Selecciona un archivo de imagen primero.', true);
+                    return;
+                }
                 if (!validarArchivo100KB(file)) {
                     return;
                 }
@@ -1872,29 +1970,10 @@
                 const nombreFinal = nombrePersonalizado || sanitizarNombreArchivo(file.name) || 'imagen-curso.webp';
                 const rutaGuardada = normalizarRutaCurso(`${CARPETA_CURSOS}/${nombreFinal}`);
 
-                const btnSubmit = document.getElementById('btnConfirmarSubidaImg');
-                btnSubmit.disabled = true;
-
-                try {
-                    if (!imagenesCarpetaCursos.includes(rutaGuardada)) {
-                        imagenesCarpetaCursos.push(rutaGuardada);
-                    }
-
-                    const targetSelectId = document.getElementById('subir_target_select').value || 'curso_imagen';
-                    sincronizarSelectoresImagenes({ [targetSelectId]: rutaGuardada });
-                    const selDestino = document.getElementById(targetSelectId);
-                    if (selDestino) selDestino.value = rutaGuardada;
-                    actualizarVistaPreviaImagen();
-
-                    descargarArchivoDirecto(file, nombreFinal);
-
-                    showToast(`Ruta ${rutaGuardada} asignada (${(file.size / 1024).toFixed(1)} KB) y archivo "${nombreFinal}" descargado para colocar en ${CARPETA_CURSOS}/.`);
-                    cerrarModalSubirImagen();
-                } catch (err) {
-                    showToast(err.message, true);
-                } finally {
-                    btnSubmit.disabled = false;
-                }
+                asignarRutaEnSelectorDestino(rutaGuardada);
+                descargarArchivoDirecto(file, nombreFinal);
+                showToast(`Ruta ${rutaGuardada} asignada y "${nombreFinal}" descargado localmente.`);
+                cerrarModalSubirImagen();
             });
 
             function actualizarKPIs() {
@@ -1915,9 +1994,13 @@
                 const currentFiltroAcadCurso = document.getElementById('filtroAcadCurso').value;
                 const currentPersona = document.getElementById('insc_persona_id').value;
 
-                const optsProgramas = cursosCache.map((c) =>
-                    `<option value="${esc(c.curso_id)}" data-precio="${esc(c.precio || 0)}">[${esc(c.tipo)} · ${esc(c.nivel || 'Foundation')}] ${esc(c.titulo)} ($${toNumberOrZero(c.precio).toLocaleString('es-MX')})</option>`
-                ).join('');
+                const optsProgramas = cursosCache.map((c) => {
+                    const pBase = toNumberOrZero(c.precio);
+                    const pAuto = toNumberOrZero(c.precio_autodidacta ?? pBase);
+                    const p1x1 = toNumberOrZero(c.precio_1x1 ?? pAuto);
+                    const pGrupal = toNumberOrZero(c.precio_grupal ?? pAuto);
+                    return `<option value="${esc(c.curso_id)}" data-precio="${esc(pBase)}" data-precio-autodidacta="${esc(pAuto)}" data-precio-1x1="${esc(p1x1)}" data-precio-grupal="${esc(pGrupal)}">[${esc(c.tipo)} · ${esc(c.nivel || 'Foundation')}] ${esc(c.titulo)} ($${pAuto.toLocaleString('es-MX')})</option>`;
+                }).join('');
 
                 document.getElementById('insc_curso_id').innerHTML =
                     `<option value="">Selecciona un programa...</option>${optsProgramas}`;
@@ -1941,11 +2024,40 @@
                 if (currentPersona) document.getElementById('insc_persona_id').value = currentPersona;
             }
 
-            document.getElementById('insc_curso_id').addEventListener('change', (e) => {
-                const opt = e.target.selectedOptions[0];
-                if (opt && opt.dataset.precio !== undefined) {
-                    document.getElementById('insc_costo_pactado').value = opt.dataset.precio;
+            function actualizarCostoPorModalidad() {
+                const cursoSelect = document.getElementById('insc_curso_id');
+                const opt = cursoSelect.selectedOptions[0];
+                if (!opt || !opt.value) {
+                    actualizarResumenInscripcion();
+                    return;
                 }
+                const mod = document.getElementById('insc_modalidad_precio').value;
+                let precio = toNumberOrZero(opt.dataset.precioAutodidacta);
+                if (mod === '1x1') precio = toNumberOrZero(opt.dataset.precio1x1);
+                else if (mod === 'grupal') precio = toNumberOrZero(opt.dataset.precioGrupal);
+                else if (mod === 'base') precio = toNumberOrZero(opt.dataset.precio);
+
+                document.getElementById('insc_costo_pactado').value = precio.toFixed(2);
+                actualizarResumenInscripcion();
+            }
+
+            function actualizarResumenInscripcion() {
+                const costo = toNumberOrZero(document.getElementById('insc_costo_pactado').value);
+                const descuento = toNumberOrZero(document.getElementById('insc_descuento').value);
+                const abono = toNumberOrZero(document.getElementById('insc_pago_inicial').value);
+                const neto = Math.max(costo - descuento, 0);
+                const saldo = Math.max(neto - abono, 0);
+
+                document.getElementById('inscNetoPreview').textContent = `$${neto.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`;
+                const saldoEl = document.getElementById('inscSaldoPreview');
+                saldoEl.textContent = `$${saldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`;
+                saldoEl.style.color = abono > neto ? 'var(--danger)' : 'var(--warn)';
+            }
+
+            document.getElementById('insc_curso_id').addEventListener('change', actualizarCostoPorModalidad);
+            document.getElementById('insc_modalidad_precio').addEventListener('change', actualizarCostoPorModalidad);
+            ['insc_costo_pactado', 'insc_descuento', 'insc_pago_inicial'].forEach((id) => {
+                document.getElementById(id).addEventListener('input', actualizarResumenInscripcion);
             });
 
             document.getElementById('insc_persona_id').addEventListener('change', (e) => {
@@ -2013,6 +2125,7 @@
                             <td>
                                 <span class="badge">${esc(c.tipo)}</span><br>
                                 <small style="color:var(--muted)">${esc(c.nivel || 'Foundation')}</small>
+                                ${c.json_id ? `<br><small style="color:var(--muted)">JSON #${esc(c.json_id)}</small>` : ''}
                             </td>
                             <td>
                                 <strong>${esc(c.titulo)}</strong><br>
@@ -2025,9 +2138,13 @@
                                 <small>1x1: $${uno}</small><br>
                                 <small>Grupal: $${grupal} ${moneda}</small>
                             </td>
-                            <td><span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                            <td>
+                                <span class="badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span>
+                                ${c.destacado ? `<br><span class="badge warn" style="margin-top:4px;">Destacado</span>` : ''}
+                            </td>
                             <td class="actions">
                                 <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
+                                <button type="button" class="secondary sm" onclick="duplicarCursoUI('${esc(c.curso_id)}')" title="Cargar datos como nuevo programa">Duplicar</button>
                                 <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
                             </td>
                         </tr>
@@ -2112,13 +2229,25 @@
             document.getElementById('btnLimpiarInsc').addEventListener('click', () => {
                 document.getElementById('formInscribirCD').reset();
                 document.getElementById('bloqueNuevaPersona').style.display = 'block';
+                actualizarResumenInscripcion();
             });
 
             document.getElementById('formInscribirCD').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const personaId = document.getElementById('insc_persona_id').value;
+                const costoPactado = toNumberOrZero(document.getElementById('insc_costo_pactado').value);
+                const descuentoAplicado = toNumberOrZero(document.getElementById('insc_descuento').value);
+                const pagoInicial = toNumberOrZero(document.getElementById('insc_pago_inicial').value);
+                const montoNeto = Math.max(costoPactado - descuentoAplicado, 0);
+
+                if (pagoInicial > montoNeto + 0.009) {
+                    showToast(`El pago inicial ($${pagoInicial.toFixed(2)}) no puede superar el monto neto ($${montoNeto.toFixed(2)}).`, true);
+                    return;
+                }
+
                 const payload = {
                     curso_id: document.getElementById('insc_curso_id').value,
+                    modalidad_precio: document.getElementById('insc_modalidad_precio').value,
                     persona_id: personaId || null,
                     nombre: document.getElementById('insc_nombre').value.trim() || null,
                     apellido_paterno: document.getElementById('insc_apellido_paterno').value.trim() || null,
@@ -2126,10 +2255,10 @@
                     email_personal: document.getElementById('insc_email').value.trim() || null,
                     telefono_movil: document.getElementById('insc_telefono').value.trim() || null,
                     empresa_actual: document.getElementById('insc_empresa').value.trim() || null,
-                    costo_pactado: toNumberOrZero(document.getElementById('insc_costo_pactado').value),
-                    descuento_aplicado: toNumberOrZero(document.getElementById('insc_descuento').value),
+                    costo_pactado: costoPactado,
+                    descuento_aplicado: descuentoAplicado,
                     fecha_inscripcion: document.getElementById('insc_fecha').value || null,
-                    pago_inicial: toNumberOrZero(document.getElementById('insc_pago_inicial').value),
+                    pago_inicial: pagoInicial,
                     metodo_pago: document.getElementById('insc_metodo_pago').value,
                     referencia_pago: document.getElementById('insc_referencia').value.trim() || null,
                     observaciones: document.getElementById('insc_observaciones').value.trim() || null
@@ -2143,6 +2272,7 @@
                     showToast(`Inscripción creada: ${res?.data?.folio_inscripcion || 'OK'}`);
                     document.getElementById('formInscribirCD').reset();
                     document.getElementById('bloqueNuevaPersona').style.display = 'block';
+                    actualizarResumenInscripcion();
                     await cargarTodo();
                 } catch (err) {
                     showToast(err.message, true);
@@ -2285,31 +2415,31 @@
 
             document.getElementById('cursoResetBtn').addEventListener('click', resetCursoForm);
 
-            window.editarCursoUI = function (id) {
-                const c = cursosCache.find((item) => String(item.curso_id) === String(id));
-                if (!c) return;
+            function cargarDatosCursoEnFormulario(c, comoDuplicado = false) {
                 const precioBase = c.precio ?? 0;
                 const autoPrecio = c.precio_autodidacta ?? precioBase;
                 const unoPrecio = c.precio_1x1 ?? autoPrecio;
                 const grupalPrecio = c.precio_grupal ?? autoPrecio;
 
-                document.getElementById('curso_id').value = c.curso_id;
+                document.getElementById('curso_id').value = comoDuplicado ? '' : c.curso_id;
                 document.getElementById('curso_tipo').value = c.tipo || 'Curso';
-                document.getElementById('curso_clave').value = c.clave || '';
-                document.getElementById('curso_json_id').value = c.json_id ?? '';
-                document.getElementById('curso_titulo').value = c.titulo || '';
+                document.getElementById('curso_clave').value = comoDuplicado ? '' : (c.clave || '');
+                document.getElementById('curso_json_id').value = comoDuplicado ? '' : (c.json_id ?? '');
+                document.getElementById('curso_titulo').value = comoDuplicado
+                    ? `${c.titulo || ''} (Copia)`
+                    : (c.titulo || '');
                 document.getElementById('curso_catalogo').value = c.catalogo || '';
-                document.getElementById('curso_slug').value = c.slug || '';
+                document.getElementById('curso_slug').value = comoDuplicado ? '' : (c.slug || '');
                 document.getElementById('curso_modalidad').value = c.modalidad || 'Mixta';
                 document.getElementById('cursoNivel').value = c.nivel || 'Foundation';
                 document.getElementById('curso_url').value = c.url || '';
                 document.getElementById('curso_duracion_texto').value = c.duracion_texto || '';
                 document.getElementById('curso_descripcion_larga').value = c.descripcion_larga || '';
-                document.getElementById('curso_main_content').value = c.main_content || '';
-                document.getElementById('curso_introduccion').value = c.introduccion || '';
+                document.getElementById('curso_main_content').value = c.main_content ?? c.mainContent ?? '';
+                document.getElementById('curso_introduccion').value = c.introduccion ?? c['introducción'] ?? '';
                 document.getElementById('curso_estructura').value = c.estructura || '';
                 document.getElementById('curso_aprendizajes').value = c.aprendizajes || '';
-                document.getElementById('curso_metodologia').value = c.metodologia || '';
+                document.getElementById('curso_metodologia').value = c.metodologia ?? c['metodología'] ?? '';
                 document.getElementById('curso_perfil_participante').value = c.perfil_participante || '';
                 document.getElementById('curso_faq').value = c.faq || '';
                 document.getElementById('curso_duracion_horas').value = c.duracion_horas ?? '';
@@ -2317,10 +2447,10 @@
                 document.getElementById('precioAutodidacta').value = autoPrecio;
                 document.getElementById('precio1x1').value = unoPrecio;
                 document.getElementById('precioGrupal').value = grupalPrecio;
-                document.getElementById('curso_fecha_texto').value = c.fecha_texto || '';
-                document.getElementById('curso_meses_texto').value = c.meses_texto || '';
-                document.getElementById('curso_horas_texto').value = c.horas_texto || '';
-                document.getElementById('curso_clases_texto').value = c.clases_texto || '';
+                document.getElementById('curso_fecha_texto').value = c.fecha_texto ?? c.fecha ?? '';
+                document.getElementById('curso_meses_texto').value = c.meses_texto ?? c.meses ?? '';
+                document.getElementById('curso_horas_texto').value = c.horas_texto ?? c.horas ?? '';
+                document.getElementById('curso_clases_texto').value = c.clases_texto ?? c.clases ?? '';
                 document.getElementById('curso_certificado').value = c.certificado || '';
                 document.getElementById('curso_dc3').value = c.dc3 || '';
                 document.getElementById('curso_moneda').value = c.moneda || 'MXN';
@@ -2341,7 +2471,22 @@
                 });
                 document.getElementById('curso_activo').checked = Boolean(c.activo);
                 document.getElementById('curso_destacado').checked = Boolean(c.destacado);
-                document.getElementById('cursoFormTitle').textContent = 'Editar Curso / Diplomado';
+                document.getElementById('cursoFormTitle').textContent = comoDuplicado
+                    ? 'Crear Programa (Duplicado)'
+                    : 'Editar Curso / Diplomado';
+            }
+
+            window.editarCursoUI = function (id) {
+                const c = cursosCache.find((item) => String(item.curso_id) === String(id));
+                if (!c) return;
+                cargarDatosCursoEnFormulario(c, false);
+            };
+
+            window.duplicarCursoUI = function (id) {
+                const c = cursosCache.find((item) => String(item.curso_id) === String(id));
+                if (!c) return;
+                cargarDatosCursoEnFormulario(c, true);
+                showToast('Datos cargados como nuevo programa. Ajusta clave/título y guarda.');
             };
 
             window.eliminarCursoUI = async function (id) {
@@ -2498,6 +2643,7 @@
 
             async function cargarTodo() {
                 await Promise.allSettled([cargarCursos(), cargarPersonas(), cargarInscripciones()]);
+                actualizarResumenInscripcion();
             }
 
             document.getElementById('btnRefrescarTodo').addEventListener('click', () => cargarTodo().then(() => showToast('Sincronizado.')));
