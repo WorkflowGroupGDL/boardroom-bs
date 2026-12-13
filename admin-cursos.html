@@ -1028,6 +1028,8 @@
                                             </div>
                                             <div>Límite por imagen: <strong>100 KB máx.</strong> en carpeta
                                                 <code>cursos/</code>
+                                                <div>Nota: imágenes recién subidas aparecen al terminar el auto-deploy
+                                                    del frontend en Render.</div>
                                             </div>
                                         </div>
                                     </div>
@@ -1755,7 +1757,7 @@
                     if (selDestino) selDestino.value = rutaGuardada;
                     actualizarVistaPreviaImagen();
 
-                    showToast(`Imagen subida a ${rutaGuardada} (${(file.size / 1024).toFixed(1)} KB).`);
+                    showToast(`Imagen enviada a ${rutaGuardada} (${(file.size / 1024).toFixed(1)} KB). Render la publicará al terminar el deploy del frontend.`);
                     cerrarModalSubirImagen();
                 } catch (err) {
                     showToast(err.message, true);
