@@ -1178,6 +1178,10 @@
                                         title="Recargar archivos de carpeta cursos">Recargar Imágenes</button>
                                     <button type="button" id="btnImportarJsonCursos" class="warn sm"
                                         title="Importar/actualizar desde cursos.json">Importar JSON</button>
+                                    <button type="button" id="btnExportarJsonSeparados" class="success sm"
+                                        title="Generar cursos/cursos.json y diplomados/diplomados.json limpios desde SQL">
+                                        Exportar JSON (Cursos / Diplomados)
+                                    </button>
                                 </div>
                                 <div style="overflow-x:auto;">
                                     <table>
@@ -1837,6 +1841,19 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
             }
 
+            function descargarArchivoJsonLimpio(nombreArchivo, objetoData) {
+                const jsonString = JSON.stringify(objetoData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = nombreArchivo;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }
+
             document.getElementById('formSubirImagenCurso').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fileInput = document.getElementById('archivoImagenCurso');
@@ -1869,7 +1886,6 @@
                     if (selDestino) selDestino.value = rutaGuardada;
                     actualizarVistaPreviaImagen();
 
-                    // Descarga directa lista para colocar en la carpeta cursos/ sin requerir GITHUB_TOKEN ni FRONTEND_REPO
                     descargarArchivoDirecto(file, nombreFinal);
 
                     showToast(`Ruta ${rutaGuardada} asignada (${(file.size / 1024).toFixed(1)} KB) y archivo "${nombreFinal}" descargado para colocar en ${CARPETA_CURSOS}/.`);
@@ -2442,6 +2458,39 @@
                     });
                     showToast(`JSON importado: ${res?.total_procesados ?? 0} programas procesados.`);
                     await cargarCursos();
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            document.getElementById('btnExportarJsonSeparados').addEventListener('click', async () => {
+                if (!window.confirm(
+                    'Se eliminará el contenido anterior y se generarán dos archivos JSON nuevos desde SQL:\n' +
+                    '• cursos/cursos.json (Cursos y Mini Cursos)\n' +
+                    '• diplomados/diplomados.json (Diplomados)\n\n¿Continuar?'
+                )) return;
+
+                try {
+                    const res = await apiFetch('/api/cursos-diplomados/exportar-json', {
+                        method: 'POST',
+                        body: JSON.stringify({})
+                    });
+
+                    const cursosData = res?.archivos?.cursos?.data || [];
+                    const diplomadosData = res?.archivos?.diplomados?.data || [];
+
+                    descargarArchivoJsonLimpio('cursos.json', cursosData);
+                    setTimeout(() => {
+                        descargarArchivoJsonLimpio('diplomados.json', diplomadosData);
+                    }, 400);
+
+                    const destinoMsg = res?.github_sincronizado
+                        ? 'y sincronizados en GitHub (cursos/cursos.json y diplomados/diplomados.json).'
+                        : 'generados en servidor y descargados localmente.';
+
+                    showToast(
+                        `Exportación completada: ${cursosData.length} cursos/mini cursos y ${diplomadosData.length} diplomados ${destinoMsg}`
+                    );
                 } catch (err) {
                     showToast(err.message, true);
                 }
