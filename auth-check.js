@@ -167,7 +167,6 @@ function resetInactivityTimer() {
 function initInactivityWatcher() {
   if (!hasActiveSession()) return;
 
-  // Verifica si ya expiró mientras la pestaña estuvo cerrada o en segundo plano
   try {
     const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
     if (lastActivity && Date.now() - lastActivity >= INACTIVITY_MS) {
@@ -274,17 +273,6 @@ async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHea
   return data;
 }
 
-app.get('/api/wakeup', async (req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.status(200).json({ status: 'awake', timestamp: Date.now() });
-  } catch (error) {
-    // Incluso si falla el primer intento por timeout al despertar, el motor ya recibió la señal
-    console.warn('Despertando PostgreSQL...', error.message);
-    res.status(503).json({ status: 'waking_up' });
-  }
-});
-
 const WAKEUP_KEY = 'bbs_db_wakeup_at';
 const WAKEUP_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutos
 
@@ -292,21 +280,19 @@ function wakeUpBackend() {
   try {
     const lastPing = Number(sessionStorage.getItem(WAKEUP_KEY) || 0);
     if (lastPing && Date.now() - lastPing < WAKEUP_COOLDOWN_MS) {
-      return; // Ya se envió señal recientemente en esta sesión
+      return;
     }
     sessionStorage.setItem(WAKEUP_KEY, String(Date.now()));
-  } catch (_) {}
+  } catch (_) { }
 
-  // Petición en segundo plano (no bloquea la carga de la página)
-  // Usa la misma variable API_URL que ya tengas definida en tus scripts
-  const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'https://tu-backend.onrender.com';
+  const baseUrl = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
+    ? API_BASE_URL
+    : 'https://boardroom-bs-api.onrender.com';
 
   fetch(`${baseUrl}/api/wakeup`, {
     method: 'GET',
     keepalive: true
-  }).catch(() => {
-    // Silenciamos errores de red para no afectar la experiencia del visitante
-  });
+  }).catch(() => { });
 }
 
 window.API_BASE_URL = API_BASE_URL;
@@ -320,8 +306,8 @@ window.captureReferralSource = captureReferralSource;
 window.getReferralSource = getReferralSource;
 window.clearReferralSource = clearReferralSource;
 window.sendWithReferral = sendWithReferral;
+window.renderAuthNavigation = renderAuthNavigation;
 
-// EJECUCIÓN AUTOMÁTICA AL CARGAR CUALQUIER PÁGINA
 document.addEventListener('DOMContentLoaded', () => {
   captureReferralSource(REF_DAYS);
   renderAuthNavigation();
