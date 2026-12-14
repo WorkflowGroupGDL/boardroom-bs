@@ -611,6 +611,8 @@
                     <!-- SCRIPT ÚNICO UNIFICADO PARA RENDERIZAR TODAS LAS SECCIONES -->
                     <script>
                       const URL_JSON_LOCAL = 'diplomados/diplomados.json';
+                      // Pon en true si quieres visualizar registros con activo: false al probar con el JSON de exportación
+                      const MOSTRAR_INACTIVOS_EN_PRUEBA = false;
 
                       const hoy = new Date();
                       const año = hoy.getFullYear();
@@ -618,9 +620,49 @@
                       const dia = String(hoy.getDate()).padStart(2, '0');
                       const fechaHoyFormateada = `${año}-${mes}-${dia}`;
 
-                      function recortarTexto(texto, limite = 100) {
+                      function recortarTexto(texto, limite = 110) {
                         if (!texto) return '';
-                        return texto.length > limite ? texto.slice(0, limite) + '...' : texto;
+                        const limpio = String(texto).replace(/\s+/g, ' ').trim();
+                        return limpio.length > limite ? limpio.slice(0, limite) + '...' : limpio;
+                      }
+
+                      function normalizarActivo(valor) {
+                        if (typeof valor === 'boolean') return valor;
+                        if (typeof valor === 'number') return valor === 1;
+                        if (typeof valor === 'string') {
+                          const s = valor.trim().toLowerCase();
+                          if (['true', '1', 'si', 'sí', 'activo'].includes(s)) return true;
+                          if (['false', '0', 'no', 'inactivo'].includes(s)) return false;
+                        }
+                        return true;
+                      }
+
+                      function formatMoney(valor, moneda = 'MXN') {
+                        const num = Number(valor ?? 0);
+                        if (!Number.isFinite(num)) return '$0 MXN';
+                        return `$${num.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${moneda || 'MXN'}`;
+                      }
+
+                      function obtenerDuracionTexto(curso) {
+                        if (curso.meses_texto && String(curso.meses_texto).trim()) {
+                          return String(curso.meses_texto).trim();
+                        }
+                        if (curso.horas_texto && String(curso.horas_texto).trim()) {
+                          const h = String(curso.horas_texto).trim();
+                          return /hora/i.test(h) ? h : `${h} hrs`;
+                        }
+                        if (curso.duracion_horas !== null && curso.duracion_horas !== undefined && String(curso.duracion_horas).trim() !== '') {
+                          return `${curso.duracion_horas} hrs`;
+                        }
+                        return '';
+                      }
+
+                      function obtenerFechaTexto(curso) {
+                        const fTexto = curso.fecha_texto && String(curso.fecha_texto).trim();
+                        if (fTexto) return fTexto;
+                        const fInicio = curso.fecha_inicio && String(curso.fecha_inicio).trim();
+                        if (fInicio) return fInicio.slice(0, 10);
+                        return 'Próximamente';
                       }
 
                       function renderizarCursosEnContenedor(cursos, catalogoNombre, contenedorId) {
@@ -629,10 +671,15 @@
 
                         contenedor.innerHTML = '';
 
-                        const cursosFiltrados = cursos.filter(curso => {
-                          const coincideCatalogo = curso.catalogo && curso.catalogo.trim().toLowerCase() === catalogoNombre.trim().toLowerCase();
-                          const cumpleFecha = !curso.fecha || curso.fecha >= fechaHoyFormateada || curso.fecha === 'Proximamente';
-                          const estaActivo = curso.activo == 1; // Evalúa true tanto para 1 (número) como para "1" (texto)
+                        const cursosFiltrados = cursos.filter((curso) => {
+                          const catalogoCurso = String(curso.catalogo || '').trim().toLowerCase();
+                          const coincideCatalogo = catalogoCurso === catalogoNombre.trim().toLowerCase();
+
+                          const fechaRef = String(curso.fecha_inicio || curso.fecha_texto || '').trim();
+                          const esIsoFecha = /^\d{4}-\d{2}-\d{2}/.test(fechaRef);
+                          const cumpleFecha = !esIsoFecha || fechaRef.slice(0, 10) >= fechaHoyFormateada;
+
+                          const estaActivo = MOSTRAR_INACTIVOS_EN_PRUEBA ? true : normalizarActivo(curso.activo);
                           return coincideCatalogo && cumpleFecha && estaActivo;
                         });
 
@@ -641,38 +688,70 @@
                           return;
                         }
 
-                        cursosFiltrados.forEach(curso => {
-                          const descripcionCorta = recortarTexto(curso.descripcion || curso.descripcion, 100);
-                          const tituloCurso = curso.curso || curso.titulo || 'Programa Ejecutivo';
-                          const enlaceCurso = curso.sourceUrl || curso.url || '#';
+                        cursosFiltrados.forEach((curso) => {
+                          const descripcionFuente =
+                            curso.introduccion ||
+                            curso.descripcion_larga ||
+                            curso.main_content ||
+                            '';
+                          const descripcionCorta = recortarTexto(descripcionFuente, 110);
+
+                          const tituloCurso = curso.titulo || 'Programa Ejecutivo';
+                          const nivelCurso = curso.nivel || 'Foundation';
+                          const monedaCurso = curso.moneda || 'MXN';
+                          const precioBase = curso.precio ?? 0;
+                          const autoPrecio = curso.precio_autodidacta ?? precioBase;
+                          const unoPrecio = curso.precio_1x1 ?? autoPrecio;
+                          const grupalPrecio = curso.precio_grupal ?? autoPrecio;
+
+                          const tienePrecios =
+                            curso.moneda !== undefined ||
+                            curso.precio_autodidacta !== undefined ||
+                            curso.precio_1x1 !== undefined ||
+                            curso.precio_grupal !== undefined ||
+                            curso.precio !== undefined;
+
+                          const bloqueNivelYPrecios = tienePrecios
+                            ? `<p class="small mb-1"><strong>Nivel:</strong> ${nivelCurso}</p>
+                                                   <p class="small mb-1">
+                                                     <strong>Autodidacta:</strong> ${formatMoney(autoPrecio, monedaCurso)}<br>
+                                                     <strong>1x1:</strong> ${formatMoney(unoPrecio, monedaCurso)}<br>
+                                                     <strong>Grupal:</strong> ${formatMoney(grupalPrecio, monedaCurso)}
+                                                   </p>`
+                            : `<p class="small mb-1"><strong>Nivel:</strong> ${nivelCurso}</p>`;
+
+                          const fechaTexto = obtenerFechaTexto(curso);
+                          const duracionTexto = obtenerDuracionTexto(curso);
+                          const metaFechaDuracion = duracionTexto ? `${fechaTexto} | ${duracionTexto}` : fechaTexto;
+                          const imagenSrc = curso.imagen || curso.imagen_url || 'assets/images/cursos.webp';
+                          const idDestino = curso.curso_id || curso.slug || '';
 
                           const card = document.createElement('div');
                           card.className = 'card-evento';
                           card.innerHTML = `
-                          <a target="_self" href="diplomados-detalles.html?id=${curso.id}">
-                            <img class="text-center" src="${curso.imagen}" alt="${tituloCurso}" style="width:75%; height:100px; object-fit:cover; border-radius: 4px;">
-                            <p><i class="fas fa-file-text me-1"></i> ${curso.certificado || 'Reconocimiento'}</p>
-                            <h2>${tituloCurso}</h2>
-                            <p><strong>Fecha:</strong> ${curso.fecha || 'Proximamente'} | ${curso.horas}</p>
-                            <p><strong>Descripción:</strong> ${descripcionCorta}</p>
-                          </a>
-                          `;
+                                              <a target="_self" href="cursos-detalles.html?curso_id=${encodeURIComponent(idDestino)}">
+                                                <img class="text-center" src="${imagenSrc}" alt="${tituloCurso}" style="width:75%; height:100px; object-fit:cover; border-radius: 4px;">
+                                                <p><i class="fas fa-file-text me-1"></i> ${curso.certificado || 'Reconocimiento'}</p>
+                                                <h2>${tituloCurso}</h2>
+                                                ${bloqueNivelYPrecios}
+                                                <p><strong>Fecha:</strong> ${metaFechaDuracion}</p>
+                                                <p><strong>Descripción:</strong> ${descripcionCorta}</p>
+                                              </a>
+                                              `;
                           contenedor.appendChild(card);
                         });
                       }
 
-                      // Una sola petición que alimenta todas las secciones de la página
                       fetch(URL_JSON_LOCAL)
-                        .then(response => {
+                        .then((response) => {
                           if (!response.ok) {
                             throw new Error('No se pudo cargar el archivo cursos.json');
                           }
                           return response.json();
                         })
-                        .then(cursos => {
+                        .then((cursos) => {
                           const listaCursos = Array.isArray(cursos) ? cursos : [cursos];
 
-                          // Distribuir cada curso a su sección correspondiente según el campo 'catalogo'
                           renderizarCursosEnContenedor(listaCursos, 'Soft Skills & Human Performance', 'lista-soft-skills');
                           renderizarCursosEnContenedor(listaCursos, 'Leadership & Management', 'lista-leadership');
                           renderizarCursosEnContenedor(listaCursos, 'Strategic & Business Skills', 'lista-strategic');
@@ -684,20 +763,10 @@
 
                           localStorage.setItem('cursos_ws_cache', JSON.stringify(listaCursos));
                         })
-                        .catch(error => {
+                        .catch((error) => {
                           console.error('Error al cargar los datos locales de los cursos:', error);
                         });
                     </script>
-                    <!-- // <div class="row border-top border-bottom py-2 my-3 text-secondary small text-center g-0">
-                              // <div class="col-6 border-end"><i class="far fa-clock me-1"></i> ${curso.meses}</div>
-                              // <div class="col-6"><i class="fas fa-book-open me-1"></i> ${curso.horas}</div>
-                              // <div class="col-12"><i class="fas fa-globe me-1"></i> ${curso.modalidad}</div>
-                              // </div> -->
-
-
-
-
-
                     <div class="row bg-white">
                       <!-- GRUPO 6 Conoce todos nuestros programas -->
                       <section class="bg-white pt-5">

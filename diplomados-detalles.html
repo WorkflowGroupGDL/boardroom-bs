@@ -314,48 +314,69 @@
                   <div class="categories">
                     <div class="col-md-12 py-3">
                       <a class="d-block blur-shadow-image">
-                        <img id="curso-imagen2" src="" alt="">
+                        <img id="curso-imagen2" src="" alt="" class="img-fluid rounded-3">
                       </a>
                     </div>
                     <h3 class="text-uppercase">Detalles Técnicos</h3>
+                    <p class="pt-2"><b><i class="fas fa-tag" style="color: rgb(76, 1, 1);"></i> Tipo de Programa</b></p>
+                    <p><span id="curso-tipo">—</span></p>
+                    <hr>
+                    <p class="pt-2"><b><i class="fas fa-barcode" style="color: rgb(76, 1, 1);"></i> Clave del
+                        Programa</b></p>
+                    <p><span id="curso-clave">—</span></p>
+                    <hr>
+                    <p class="pt-2"><b><i class="fas fa-users" style="color: rgb(76, 1, 1);"></i> Cupo Máximo</b></p>
+                    <p><span id="curso-cupo-maximo">—</span></p>
+                    <hr>
                     <p class="pt-2"><b><i class="fas fa-calendar" style="color: rgb(76, 1, 1);"></i> Fecha de Inicio</b>
                     </p>
-                    <p><span id="curso-fecha"></span></p>
-                    <div class="main-button-blue">
-                      <a target="_self" href="#contact">¡Inscríbete hoy!</a>
+                    <p><span id="curso-fecha">—</span></p>
+                    <div class="bbs-meta-extra mt-1">
+                      <div><strong>Inicio programado:</strong> <span id="curso-fecha-inicio">—</span></div>
+                      <div><strong>Fin programado:</strong> <span id="curso-fecha-fin">—</span></div>
+                    </div>
+                    <div class="main-button-blue mt-3">
+                      <a target="_self" href="#diagnostico-consultoria">¡Inscríbete hoy!</a>
                     </div>
                     <hr>
                     <p class="pt-2"><b><i class="fas fa-award" style="color: rgb(76, 1, 1);"></i> Pista de
                         aprendizaje</b></p>
-                    <p><span id="curso-certificado"></span></p>
+                    <p><span id="curso-certificado">—</span></p>
+                    <hr>
+                    <p class="pt-2"><b><i class="fas fa-layer-group" style="color: rgb(76, 1, 1);"></i> Nivel</b></p>
+                    <p><span id="curso-nivel">Foundation</span></p>
                     <hr>
                     <p class="pt-2"><b><i class="fas fa-clock" style="color: rgb(76, 1, 1);"></i> Duración</b></p>
-                    <p><span id="curso-meses"></span> (<span id="curso-horas"></span> / <span id="curso-clases"></span>)
+                    <p><span id="curso-meses">—</span> (<span id="curso-horas">—</span> / <span
+                        id="curso-clases">—</span>)
                     </p>
                     <hr>
                     <p class="pt-2"><b><i class="fas fa-graduation-cap" style="color: rgb(76, 1, 1);"></i> Constancia
-                        DC-3</b>
-                    <p><span id="curso-dc3"></span>
-                    </p>
+                        DC-3</b></p>
+                    <p><span id="curso-dc3">—</span></p>
                     <hr>
-                    <p class="pt-2"><b><i class="fas fa-money-bill" style="color: rgb(76, 1, 1);"></i> Inversión</b>
-                    <p><span id="curso-precio"></span>
-                    </p>
+                    <p class="pt-2"><b><i class="fas fa-money-bill" style="color: rgb(76, 1, 1);"></i> Inversión</b></p>
+                    <p><span id="curso-precio">—</span></p>
+                    <ul class="list-unstyled small mb-0" id="curso-precios-modalidad">
+                      <li><strong>Autodidacta:</strong> <span id="precio-autodidacta">—</span></li>
+                      <li><strong>1x1:</strong> <span id="precio-1x1">—</span></li>
+                      <li><strong>Grupal:</strong> <span id="precio-grupal">—</span></li>
+                    </ul>
                     <hr>
-                    <p class="pt-2"><b><i class="fas fa-school" style="color: rgb(76, 1, 1);"></i> Modalidad</b>
-                    <p><span id="curso-modalidad"></span>
-                    </p>
+                    <p class="pt-2"><b><i class="fas fa-school" style="color: rgb(76, 1, 1);"></i> Modalidad</b></p>
+                    <p><span id="curso-modalidad">—</span></p>
                     <hr>
                     <div class="main-button-red pt-5">
-                      <a target="_self" href="diplomados.html">Todos los Diplomados</a>
+                      <a target="_self" href="cursos.html">Todos los Cursos y Micro Cursos</a>
                     </div>
                   </div>
                 </div>
               </div>
+
               <div class="col-md-7">
                 <div class="row">
                   <h3 class="text-dark cursor-pointer text-uppercase">Introducción</h3>
-                  <div id="curso-introduccion" class="text-justify"></div>
+                  <div id="curso-introduccion" class="text-justify bbs-texto-formateado mb-4"></div>
                   <div class="col-md-11 align-items-center">
                     <div class="row">
                       <div class="accordions">
@@ -365,8 +386,8 @@
                             <span class="icon"><i class="icon fa fa-chevron-right"></i></span>
                           </div>
                           <div class="accordion-body">
-                            <div class="content">
-                              <div id="curso-main-content"></div>
+                            <div class="content text-justify">
+                              <div id="curso-main-content" class="text-justify"></div>
                             </div>
                           </div>
                         </article>
@@ -377,7 +398,7 @@
                           </div>
                           <div class="accordion-body">
                             <div class="content">
-                              <div id="curso-aprendizajes"></div>
+                              <div id="curso-aprendizajes" class="text-justify"></div>
                             </div>
                           </div>
                         </article>
@@ -387,8 +408,8 @@
                             <span class="icon"><i class="icon fa fa-chevron-right"></i></span>
                           </div>
                           <div class="accordion-body">
-                            <div class="content">
-                              <div id="curso-perfil"></div>
+                            <div class="content text-justify">
+                              <div id="curso-perfil" class="text-justify"></div>
                             </div>
                           </div>
                         </article>
@@ -399,8 +420,8 @@
                             <span class="icon"><i class="icon fa fa-chevron-right"></i></span>
                           </div>
                           <div class="accordion-body">
-                            <div class="content">
-                              <div id="curso-estructura"></div>
+                            <div class="content text-justify">
+                              <div id="curso-estructura" class="text-justify"></div>
                             </div>
                           </div>
                         </article>
@@ -410,8 +431,8 @@
                             <span class="icon"><i class="icon fa fa-chevron-right"></i></span>
                           </div>
                           <div class="accordion-body">
-                            <div class="content">
-                              <div id="curso-metodologia"></div>
+                            <div class="content text-justify">
+                              <div id="curso-metodologia" class="text-justify"></div>
                             </div>
                           </div>
                         </article>
@@ -420,27 +441,27 @@
                           <div class="row justify-content-start py-5">
                             <div class="col-md-8">
                               <div class="info">
-                                <p id="curso-descripcion"></p>
+                                <p id="curso-descripcion" class="text-justify"></p>
                               </div>
                             </div>
                             <div class="col-md-4">
                               <div class="card">
-                                <div class="card-header p-0 position-relative mt-2 mx-2 z-index-2">
+                                <div class="">
                                   <a class="d-block blur-shadow-image">
-                                    <img id="curso-imagen" src="" alt="">
+                                    <img id="curso-imagen" src="" alt="" class="img-fluid rounded-3">
                                   </a>
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
         </section>
 
 
@@ -457,10 +478,10 @@
                       <div class="card border-0 rounded-4" id="card">
                         <div class="card-header text-center bg-transparent border-0 pb-2 px-0 pt-0">
                           <h2 class="text-center fw-bold text-dark mb-2 h3" id="form-title">
-                            Inscripción al Diplomado
+                            Inscripción al Curso
                           </h2>
                           <p class="text-muted small mb-0">
-                            Llena el formulario para participar en este Diplomado.
+                            Llena el formulario para participar en este curso.
                           </p>
                         </div>
 
@@ -469,8 +490,59 @@
                             Curso de Inscripción
                           </label>
                           <input type="text" class="form-control rounded-3 bg-light" id="cual_es_su_objetivo_"
-                            name="cual_es_su_objetivo_" placeholder="Empresa" readonly>
+                            name="cual_es_su_objetivo_" placeholder="Programa" readonly>
                         </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="curso_tipo_form" class="form-label small fw-semibold text-muted mb-1">
+                                Tipo de Programa
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light" id="curso_tipo_form"
+                                name="curso_tipo_form" placeholder="Curso / Diplomado / Mini Curso" readonly>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="curso_clave_form" class="form-label small fw-semibold text-muted mb-1">
+                                Clave del Programa
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light" id="curso_clave_form"
+                                name="curso_clave_form" placeholder="Clave" readonly>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="modalidad_inversion" class="form-label small fw-semibold text-muted mb-1">
+                                Modalidad de Inversión
+                              </label>
+                              <select id="modalidad_inversion" name="modalidad_inversion"
+                                class="form-select rounded-3 bg-light">
+                                <option value="Autodidacta">Autodidacta</option>
+                                <option value="1x1">1x1</option>
+                                <option value="Grupal">Grupal</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="mb-3">
+                              <label for="inversion_estimada_preview"
+                                class="form-label small fw-semibold text-muted mb-1">
+                                Inversión Estimada
+                              </label>
+                              <input type="text" class="form-control rounded-3 bg-light fw-semibold"
+                                id="inversion_estimada_preview" value="—" readonly>
+                            </div>
+                          </div>
+                        </div>
+
+                        <input type="hidden" id="curso_id_form" name="curso_id_form" value="">
+                        <input type="hidden" id="curso_fecha_inicio_form" name="curso_fecha_inicio_form" value="">
+                        <input type="hidden" id="curso_fecha_fin_form" name="curso_fecha_fin_form" value="">
 
                         <div class="row">
                           <div class="col-md-6">
@@ -494,8 +566,7 @@
                             <div class="form-floating mb-3">
                               <input type="email" class="form-control rounded-3 bg-light" id="email" name="email"
                                 placeholder="Correo electrónico" required>
-                              <label for="email">Correo electrónico
-                                corporativo</label>
+                              <label for="email">Correo electrónico corporativo</label>
                             </div>
                           </div>
                           <div class="col-md-6">
@@ -525,8 +596,7 @@
                           <div class="col-md-4">
                             <div class="form-floating mb-3">
                               <select id="country" name="country" class="form-select rounded-3 bg-light" required>
-                                <option value="" disabled hidden>SELECCIONA UNA
-                                  OPCIÓN...*</option>
+                                <option value="" disabled hidden>SELECCIONA UNA OPCIÓN...*</option>
                                 <option value="Argentina">Argentina</option>
                                 <option value="Bolivia">Bolivia</option>
                                 <option value="Brazil">Brazil</option>
@@ -534,9 +604,7 @@
                                 <option value="Chile">Chile</option>
                                 <option value="Colombia">Colombia</option>
                                 <option value="Costa Rica">Costa Rica</option>
-                                <option value="Dominican Republic">Dominican
-                                  Republic
-                                </option>
+                                <option value="Dominican Republic">Dominican Republic</option>
                                 <option value="Ecuador">Ecuador</option>
                                 <option value="El Salvador">El Salvador</option>
                                 <option value="Guatemala">Guatemala</option>
@@ -562,27 +630,23 @@
                             <textarea class="form-control rounded-3 bg-light"
                               placeholder="Describe brevemente tu empresa y el reto principal" id="message"
                               name="message" style="height: 95px"></textarea>
-                            <label for="message">Empresa, cargo y breve
-                              contexto del reto
-                              (opcional)</label>
+                            <label for="message">Empresa, cargo y breve contexto del reto (opcional)</label>
                           </div>
                         </div>
 
-                        <!-- Texto de ejemplo: reemplázalo por el aprobado para tu organización. -->
                         <div class="form-check mb-3">
                           <input class="form-check-input" type="checkbox" id="consentimientoDatos" required>
                           <label class="form-check-label small" for="consentimientoDatos">
-                            Autorizo el tratamiento de mis datos para atender mi solicitud
-                            de diagnóstico ejecutivo, conforme al aviso de privacidad.
+                            Autorizo el tratamiento de mis datos para atender mi solicitud de diagnóstico ejecutivo,
+                            conforme al aviso de privacidad.
                           </label>
                         </div>
 
-                        <!-- Opcional y sin premarcar. -->
                         <div class="form-check mb-3">
                           <input class="form-check-input" type="checkbox" id="consentimientoMarketing">
                           <label class="form-check-label small" for="consentimientoMarketing">
-                            Deseo recibir novedades y comunicaciones comerciales
-                            de Boardroom Business School por correo electrónico.
+                            Deseo recibir novedades y comunicaciones comerciales de Boardroom Business School por correo
+                            electrónico.
                           </label>
                         </div>
 
@@ -591,7 +655,7 @@
 
                         <div class="d-grid mt-2">
                           <button type="submit" id="btnSubmitRegistro" class="btn bbs-btn-gold py-3 text-2xl">
-                            <i class="fas fa-calendar-check me-2"></i>Inscribirme al Diplomado
+                            <i class="fas fa-calendar-check me-2"></i>Inscribirme al Curso
                           </button>
                         </div>
 
@@ -607,14 +671,19 @@
 
                       if (!form || !boton || !alerta) return;
 
-                      const SUBMIT_URL =
+                      const API_BASE_URL = (
+                        window.API_BASE_URL ||
+                        localStorage.getItem("bbs_api_base") ||
+                        "https://boardroom-bs-api.onrender.com"
+                      ).replace(/\/+$/, "");
+
+                      const INSCRIPCION_URL = `${API_BASE_URL}/api/cursos-diplomados/inscripciones`;
+
+                      const HUBSPOT_SUBMIT_URL =
                         "https://api.hsforms.com/submissions/v3/integration/submit/" +
                         "44884955/9c1be1ea-cb46-4293-82f5-d8c7e6b42fec";
 
-                      // Sustituye null por el ID numérico real del tipo de suscripción
-                      // correspondiente a la casilla de comunicaciones comerciales.
                       const MARKETING_SUBSCRIPTION_ID = 281703877;
-
                       const telefono = document.getElementById("mobilephone");
 
                       if (telefono) {
@@ -626,106 +695,119 @@
                       let enviando = false;
 
                       function mostrar(mensaje, tipo) {
-                        alerta.classList.remove(
-                          "d-none",
-                          "alert-success",
-                          "alert-danger",
-                          "alert-info"
-                        );
+                        alerta.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
                         alerta.classList.add(`alert-${tipo}`);
                         alerta.textContent = mensaje;
                       }
 
                       function textoCasilla(id) {
-                        return form
-                          .querySelector(`label[for="${id}"]`)
-                          ?.textContent.trim();
+                        return form.querySelector(`label[for="${id}"]`)?.textContent.trim();
                       }
 
-                      form.addEventListener("submit", async event => {
-                        event.preventDefault();
-
-                        if (enviando || !form.reportValidity()) return;
-
-                        const consentimientoDatos =
-                          document.getElementById("consentimientoDatos");
-                        const consentimientoMarketing =
-                          document.getElementById("consentimientoMarketing");
-
-                        if (!consentimientoDatos?.checked) {
-                          mostrar(
-                            "Debes autorizar el tratamiento de tus datos para continuar.",
-                            "danger"
-                          );
-                          return;
-                        }
-
-                        const textoDatos = textoCasilla("consentimientoDatos");
-                        const textoMarketing = textoCasilla("consentimientoMarketing");
-
-                        if (!textoDatos) {
-                          mostrar("Falta el texto del consentimiento de datos.", "danger");
-                          return;
-                        }
-
-                        const aceptaMarketing = consentimientoMarketing?.checked === true;
-
-                        if (
-                          aceptaMarketing &&
-                          (
-                            !Number.isInteger(MARKETING_SUBSCRIPTION_ID) ||
-                            MARKETING_SUBSCRIPTION_ID <= 0 ||
-                            !textoMarketing
-                          )
-                        ) {
-                          mostrar(
-                            "Falta configurar el tipo de suscripción de comunicaciones comerciales.",
-                            "danger"
-                          );
-                          return;
-                        }
-
-                        // Estos nombres deben existir y estar incluidos en el
-                        // formulario receptor de HubSpot.
-                        // Si son listas desplegables, sus valores deben coincidir
-                        // con los valores internos definidos en HubSpot.
-                        const nombresCampos = [
-                          "firstname",
-                          "lastname",
-                          "email",
-                          "mobilephone",
-                          "city",
-                          "state",
-                          "country",
-                          "cual_es_su_objetivo_",
-                          "message"
-                        ];
-
-                        const fields = [];
-
-                        for (const name of nombresCampos) {
-                          const campo = form.elements.namedItem(name);
-
-                          if (!campo || typeof campo.value !== "string") {
-                            mostrar(`No se encontró el campo "${name}".`, "danger");
-                            return;
+                      function leerCookie(nombre) {
+                        const partes = document.cookie ? document.cookie.split(";") : [];
+                        for (const item of partes) {
+                          const idx = item.indexOf("=");
+                          if (idx === -1) continue;
+                          const k = item.slice(0, idx).trim();
+                          if (k === nombre) {
+                            return decodeURIComponent(item.slice(idx + 1).trim());
                           }
+                        }
+                        return null;
+                      }
 
-                          const value = campo.value.trim();
+                      function obtenerReferenciaAlianza() {
+                        const params = new URLSearchParams(window.location.search);
+                        const desdeUrl =
+                          params.get("utm_source") ||
+                          params.get("ref") ||
+                          params.get("codigo_referido") ||
+                          params.get("alianza");
 
-                          if (value) {
-                            fields.push({
-                              objectTypeId: "0-1",
-                              name,
-                              value
-                            });
+                        let desdeHelper = null;
+                        if (typeof window.getReferralSource === "function") {
+                          try {
+                            const r = window.getReferralSource();
+                            if (typeof r === "string") desdeHelper = r;
+                            else if (r && typeof r === "object") {
+                              desdeHelper = r.codigo_referido || r.utm_source || r.ref || null;
+                            }
+                          } catch {
+                            // Ignorar error del helper externo
                           }
                         }
 
+                        const desdeCookie =
+                          leerCookie("escuela_codigo_referido") ||
+                          leerCookie("bbs_ref") ||
+                          leerCookie("utm_source");
+
+                        const desdeStorage =
+                          localStorage.getItem("escuela_codigo_referido") ||
+                          localStorage.getItem("bbs_ref") ||
+                          sessionStorage.getItem("utm_source");
+
+                        const raw = desdeUrl || desdeHelper || desdeCookie || desdeStorage || "";
+                        const limpio = String(raw).trim();
+                        return limpio ? limpio.slice(0, 120) : null;
+                      }
+
+                      function resolverCursoId() {
+                        const hiddenId = document.getElementById("curso_id_form")?.value?.trim();
+                        if (hiddenId && /^\d+$/.test(hiddenId)) return Number(hiddenId);
+
+                        const params = new URLSearchParams(window.location.search);
+                        const paramId = params.get("curso_id") || params.get("id");
+                        if (paramId && /^\d+$/.test(paramId.trim())) return Number(paramId.trim());
+
+                        if (window.cursoActualDetalle && window.cursoActualDetalle.curso_id) {
+                          const num = Number(window.cursoActualDetalle.curso_id);
+                          if (Number.isFinite(num) && num > 0) return num;
+                        }
+
+                        try {
+                          const slugParam = params.get("slug");
+                          const cached = JSON.parse(localStorage.getItem("cursos_ws_cache") || "[]");
+                          if (Array.isArray(cached) && slugParam) {
+                            const match = cached.find(c => String(c.slug) === String(slugParam));
+                            if (match && match.curso_id) return Number(match.curso_id);
+                          }
+                        } catch {
+                          // Ignorar error de caché
+                        }
+
+                        return null;
+                      }
+
+                      function separarApellidos(apellidoCompleto) {
+                        const limpio = String(apellidoCompleto || "").trim().replace(/\s+/g, " ");
+                        if (!limpio) return { apellido_paterno: "Por confirmar", apellido_materno: null };
+                        const partes = limpio.split(" ");
+                        if (partes.length === 1) {
+                          return { apellido_paterno: partes[0], apellido_materno: null };
+                        }
+                        return {
+                          apellido_paterno: partes[0],
+                          apellido_materno: partes.slice(1).join(" ")
+                        };
+                      }
+
+                      function mapearModalidadPrecio(valorSelect) {
+                        const v = String(valorSelect || "").trim().toLowerCase();
+                        if (v === "1x1") return "1x1";
+                        if (v === "grupal") return "grupal";
+                        return "autodidacta";
+                      }
+
+                      async function enviarRespaldoHubSpot({
+                        fields,
+                        consentimientoDatos,
+                        aceptaMarketing,
+                        textoDatos,
+                        textoMarketing
+                      }) {
                         const communications = [];
-
-                        // Solo registra una aceptación cuando la persona la selecciona.
-                        // No desuscribe a contactos existentes cuando queda sin marcar.
                         if (aceptaMarketing) {
                           communications.push({
                             value: true,
@@ -749,18 +831,144 @@
                           }
                         };
 
+                        try {
+                          await fetch(HUBSPOT_SUBMIT_URL, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                          });
+                        } catch {
+                          // No bloquear si HubSpot falla tras registrar en la API principal
+                        }
+                      }
+
+                      form.addEventListener("submit", async event => {
+                        event.preventDefault();
+
+                        if (enviando || !form.reportValidity()) return;
+
+                        const consentimientoDatos = document.getElementById("consentimientoDatos");
+                        const consentimientoMarketing = document.getElementById("consentimientoMarketing");
+
+                        if (!consentimientoDatos?.checked) {
+                          mostrar("Debes autorizar el tratamiento de tus datos para continuar.", "danger");
+                          return;
+                        }
+
+                        const textoDatos = textoCasilla("consentimientoDatos");
+                        const textoMarketing = textoCasilla("consentimientoMarketing");
+
+                        if (!textoDatos) {
+                          mostrar("Falta el texto del consentimiento de datos.", "danger");
+                          return;
+                        }
+
+                        const aceptaMarketing = consentimientoMarketing?.checked === true;
+
+                        if (
+                          aceptaMarketing &&
+                          (!Number.isInteger(MARKETING_SUBSCRIPTION_ID) || MARKETING_SUBSCRIPTION_ID <= 0 || !textoMarketing)
+                        ) {
+                          mostrar("Falta configurar el tipo de suscripción de comunicaciones comerciales.", "danger");
+                          return;
+                        }
+
+                        const cursoId = resolverCursoId();
+                        if (!cursoId) {
+                          mostrar("No se pudo identificar el curso seleccionado. Recarga la página e inténtalo de nuevo.", "danger");
+                          return;
+                        }
+
+                        const nombresCampos = [
+                          "firstname",
+                          "lastname",
+                          "email",
+                          "mobilephone",
+                          "city",
+                          "state",
+                          "country",
+                          "cual_es_su_objetivo_",
+                          "message"
+                        ];
+
+                        const fields = [];
+                        const valores = {};
+
+                        for (const name of nombresCampos) {
+                          const campo = form.elements.namedItem(name);
+                          if (!campo || typeof campo.value !== "string") {
+                            mostrar(`No se encontró el campo "${name}".`, "danger");
+                            return;
+                          }
+                          const value = campo.value.trim();
+                          valores[name] = value;
+                          if (value && name !== "message") {
+                            fields.push({ objectTypeId: "0-1", name, value });
+                          }
+                        }
+
+                        const modalidadSel = document.getElementById("modalidad_inversion")?.value || "Autodidacta";
+                        const modalidadPrecio = mapearModalidadPrecio(modalidadSel);
+                        const tipoProg = document.getElementById("curso_tipo_form")?.value?.trim() || "";
+                        const claveProg = document.getElementById("curso_clave_form")?.value?.trim() || "";
+                        const fechaIni = document.getElementById("curso_fecha_inicio_form")?.value?.trim() || "";
+                        const fechaFin = document.getElementById("curso_fecha_fin_form")?.value?.trim() || "";
+                        const inversionEst = document.getElementById("inversion_estimada_preview")?.value?.trim() || "";
+                        const mensajeBase = valores.message || "";
+                        const utmSource = obtenerReferenciaAlianza();
+
+                        const partesContexto = [];
+                        if (tipoProg) partesContexto.push(`Tipo: ${tipoProg}`);
+                        if (claveProg) partesContexto.push(`Clave: ${claveProg}`);
+                        if (modalidadSel) partesContexto.push(`Modalidad: ${modalidadSel}`);
+                        if (inversionEst && inversionEst !== "—") partesContexto.push(`Inversión: ${inversionEst}`);
+                        if (fechaIni || fechaFin) partesContexto.push(`Fechas: ${fechaIni || "—"} al ${fechaFin || "—"}`);
+                        if (utmSource) partesContexto.push(`Referido: ${utmSource}`);
+
+                        const prefijoMeta = partesContexto.length ? `[${partesContexto.join(" | ")}]` : "";
+                        const mensajeFinal = [prefijoMeta, mensajeBase].filter(Boolean).join(" ").trim();
+
+                        if (mensajeFinal) {
+                          fields.push({
+                            objectTypeId: "0-1",
+                            name: "message",
+                            value: mensajeFinal
+                          });
+                        }
+
+                        const { apellido_paterno, apellido_materno } = separarApellidos(valores.lastname);
+                        const notasExtra = [
+                          valores.city ? `Ciudad: ${valores.city}` : null,
+                          valores.state ? `Estado: ${valores.state}` : null,
+                          valores.country ? `País: ${valores.country}` : null,
+                          mensajeBase ? `Contexto: ${mensajeBase}` : null
+                        ].filter(Boolean).join(" | ");
+
+                        const payloadInscripcion = {
+                          curso_id: cursoId,
+                          nombre: valores.firstname,
+                          apellido_paterno,
+                          apellido_materno,
+                          email_personal: valores.email,
+                          telefono_movil: valores.mobilephone || null,
+                          modalidad_precio: modalidadPrecio,
+                          utm_source: utmSource,
+                          codigo_referido: utmSource,
+                          origen: "web_cursos_detalles",
+                          notas: notasExtra || null,
+                          acepta_marketing: aceptaMarketing
+                        };
+
                         enviando = true;
                         boton.disabled = true;
                         form.setAttribute("aria-busy", "true");
-                        mostrar("Enviando solicitud…", "info");
+                        mostrar("Registrando tu inscripción…", "info");
 
                         try {
-                          const respuesta = await fetch(SUBMIT_URL, {
+                          const respuesta = await fetch(INSCRIPCION_URL, {
                             method: "POST",
-                            headers: {
-                              "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify(payload)
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payloadInscripcion)
                           });
 
                           const textoRespuesta = await respuesta.text();
@@ -769,42 +977,39 @@
                           try {
                             resultado = JSON.parse(textoRespuesta);
                           } catch {
+                            mostrar(`Respuesta inesperada del servidor (HTTP ${respuesta.status}). No se pudo confirmar la inscripción.`, "danger");
+                            return;
+                          }
+
+                          if (!respuesta.ok || resultado.ok === false) {
                             mostrar(
-                              `Respuesta inesperada del servidor (HTTP ${respuesta.status}). No se pudo confirmar el guardado.`,
+                              resultado.error || resultado.message || `No se pudo completar la inscripción (HTTP ${respuesta.status}).`,
                               "danger"
                             );
                             return;
                           }
 
-                          if (!respuesta.ok) {
-                            const errores = Array.isArray(resultado.errors)
-                              ? resultado.errors.map(error =>
-                                [error.errorType, error.message]
-                                  .filter(Boolean)
-                                  .join(": ")
-                              ).join(" | ")
-                              : "";
+                          const folio = resultado.data?.folio || resultado.data?.inscripcion_cd_id || "";
+                          const textoConfirmacion = folio
+                            ? `Inscripción registrada correctamente. Folio: ${folio}. Nos pondremos en contacto contigo.`
+                            : "Inscripción registrada correctamente. Nos pondremos en contacto contigo.";
 
-                            mostrar(
-                              errores ||
-                              resultado.message ||
-                              `HubSpot rechazó el envío (HTTP ${respuesta.status}).`,
-                              "danger"
-                            );
-                            return;
-                          }
+                          mostrar(textoConfirmacion, "success");
 
-                          mostrar(
-                            "Solicitud recibida correctamente. Nos pondremos en contacto contigo.",
-                            "success"
-                          );
+                          await enviarRespaldoHubSpot({
+                            fields,
+                            consentimientoDatos,
+                            aceptaMarketing,
+                            textoDatos,
+                            textoMarketing
+                          });
 
                           form.reset();
+                          if (typeof window.sincronizarTituloDesdeH1 === "function") {
+                            window.sincronizarTituloDesdeH1();
+                          }
                         } catch {
-                          mostrar(
-                            "No se pudo confirmar el envío. Verifica antes de reenviar para evitar duplicados.",
-                            "danger"
-                          );
+                          mostrar("No se pudo conectar con el servidor de inscripciones. Intenta nuevamente en unos momentos.", "danger");
                         } finally {
                           enviando = false;
                           boton.disabled = false;
