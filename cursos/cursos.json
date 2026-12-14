@@ -202,7 +202,7 @@
     "url_docente": null,
     "descripcion_docente": "Liderazgo, Inteligencia Emocional, Cultura Organizacional, Coaching Ejecutivo, Mentoring",
     "imagen": "cursos/trabajo-en-equipo2.webp",
-    "imagen2": "cursos/trabajo-en-equipo1-100kb.jpg",
+    "imagen2": "cursos/trabajo-en-equipo2.webp",
     "url": null,
     "descripcion_larga": "Desarrolla equipos de alto desempeño mediante la confianza, la comunicación efectiva y la corresponsabilidad. Aprende a gestionar conflictos, construir acuerdos y convertir la colaboración en una ventaja competitiva para tu organización.",
     "meta": {
@@ -308,7 +308,7 @@
     "url_docente": null,
     "descripcion_docente": "Liderazgo, Inteligencia Emocional, Cultura Organizacional, Coaching Ejecutivo, Mentoring",
     "imagen": "cursos/toma-decisiones.webp",
-    "imagen2": null,
+    "imagen2": "cursos/toma-decisiones.webp",
     "url": null,
     "descripcion_larga": "Desarrolla tu capacidad para tomar decisiones estratégicas bajo presión. Aprende a evaluar alternativas, gestionar riesgos y destrabar proyectos mediante el framework PRO / CONTRA / MITIGACIÓN.",
     "meta": {
@@ -467,7 +467,7 @@
     "url_docente": null,
     "descripcion_docente": "Liderazgo, Alta Dirección, Management, Cultura Organizacional, Estructura y Procesos, Coaching Ejecutivo",
     "imagen": "cursos/marca-networking2.webp",
-    "imagen2": "cursos/marca-networking2-100kb.jpg",
+    "imagen2": "cursos/marca-networking2.jpg",
     "url": null,
     "descripcion_larga": "El curso Marca Personal y Networking en Redes Sociales está diseñado para profesionales y empresarios que buscan fortalecer su posicionamiento, construir una reputación de autoridad, ampliar su red de contactos estratégicos y generar oportunidades de negocio mediante una presencia digital auténtica y efectiva.",
     "meta": {
