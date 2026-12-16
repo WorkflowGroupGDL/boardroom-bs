@@ -426,6 +426,34 @@
                       </div>
                     </section>
 
+                    <!-- Operaciones, Calidad y Mejora Continua -->
+                    <section class="text-center text-lg-start bg-white">
+                      <div class="container">
+                        <div class="row">
+                          <h2 class="text-blue" id="topic-digital">Digital <span class="text-yellow">&amp;</span> Future
+                            Skills</h2>
+                          <article class="card card-body bg-gray-300 text-white text-left">
+                            <div>
+                              <h3 class="h6"><span class="text-red">Operaciones, Calidad y Mejora Continua</span></h3>
+                            </div>
+                            <a role="button" href="#lista-calidad"><span class="text-center">Explorar estos Diplomados /
+                                Cursos</span></a>
+                          </article>
+                        </div>
+                        <section class="py-5 text-center text-lg-start bg-white">
+                          <div class="container">
+                            <section class="upcoming-meetings">
+                              <div class="container bg-white">
+                                <div class="row">
+                                  <div id="lista-calidad" class="grid-eventos"></div>
+                                </div>
+                              </div>
+                            </section>
+                          </div>
+                        </section>
+                      </div>
+                    </section>
+
                     <!-- Commercial & Customer Excellence -->
                     <section class="text-center text-lg-start bg-white">
                       <div class="container">
@@ -657,7 +685,7 @@
                           const fechaTexto = obtenerFechaTexto(curso);
                           const duracionTexto = obtenerDuracionTexto(curso);
                           const metaFechaDuracion = duracionTexto ? `${fechaTexto} | ${duracionTexto}` : fechaTexto;
-                          const imagenSrc = curso.imagen || curso.imagen_url || 'assets/images/cursos.webp';
+                          const imagenSrc = curso.imagen || curso.imagen2 || 'assets/images/cursos.webp';
                           const idDestino = curso.curso_id || curso.slug || '';
 
                           const card = document.createElement('div');
@@ -690,6 +718,7 @@
                           renderizarCursosEnContenedor(listaCursos, 'Leadership & Management', 'lista-leadership');
                           renderizarCursosEnContenedor(listaCursos, 'Strategic & Business Skills', 'lista-strategic');
                           renderizarCursosEnContenedor(listaCursos, 'Digital & Future Skills', 'lista-digital');
+                          renderizarCursosEnContenedor(listaCursos, 'Operaciones, Calidad y Mejora Continua', 'lista-calidad');
                           renderizarCursosEnContenedor(listaCursos, 'Commercial & Customer Excellence', 'lista-commercial');
                           renderizarCursosEnContenedor(listaCursos, 'Administracion & Operaciones', 'lista-administracion');
                           renderizarCursosEnContenedor(listaCursos, 'Finanzas & Contabilidad', 'lista-finanzas');

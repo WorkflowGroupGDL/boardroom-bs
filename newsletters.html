@@ -636,7 +636,7 @@
             function buildCardHtml(n) {
                 const slugOrId = encodeURIComponent(n.slug || n.newsletter_id || n.id || '');
                 const detalleUrl = `newsletter-detalle.html?slug=${slugOrId}`;
-                const imgUrl = n.imagen_url || n.imagen || 'assets/images/logo/boardroom-horizontal-50kb.jpeg';
+                const imgUrl = n.imagen_destacada_url || n.imagen_url || n.imagen || 'assets/images/logo/boardroom-horizontal-50kb.jpeg';
                 const resumenRaw = n.resumen || n.subtitulo || textoPlano(n.contenido || n.cuerpo || '');
                 const resumen = resumenRaw.length > 165 ? `${resumenRaw.slice(0, 165).trim()}...` : resumenRaw;
                 const fechaStr = formatFecha(n.fecha_publicacion || n.created_at);
@@ -653,7 +653,7 @@
                                     <small class="text-muted">${esc(n.edicion || fechaStr)}</small>
                                 </div>
                                 <h3 class="h6 fw-bold mb-2">
-                                    <a href="${detalleUrl}" class="text-dark text-decoration-none">${esc(n.titulo || 'Sin título')}</a>
+                                    <a href="${detalleUrl}" class="text-dark text-decoration-none h4">${esc(n.titulo || 'Sin título')}</a>
                                 </h3>
                                 <p class="small text-muted mb-3">${esc(resumen)}</p>
                                 <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
