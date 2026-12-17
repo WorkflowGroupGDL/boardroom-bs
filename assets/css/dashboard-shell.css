@@ -1,0 +1,283 @@
+/* ==========================================================================
+   Boardroom Business School — Dashboard Shell (100% Width + Collapsible Sidebar)
+   ========================================================================== */
+
+:root {
+    --bbs-dash-sidebar-w: 252px;
+    --bbs-dash-sidebar-collapsed-w: 72px;
+    --bbs-dash-bg: #f8fafc;
+    --bbs-dash-surface: #ffffff;
+    --bbs-dash-border: #e2e8f0;
+    --bbs-dash-text: #0f172a;
+    --bbs-dash-muted: #64748b;
+    --bbs-dash-accent: #0f172a;
+    --bbs-dash-accent-hover: #1e293b;
+    --bbs-dash-highlight: #0284c7;
+    --bbs-dash-highlight-soft: rgba(2, 132, 199, 0.1);
+}
+
+/* Asegurar que la sección posterior al banner ocupe el 100% real */
+section.meetings-page.bbs-dash-host {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    background: var(--bbs-dash-bg);
+}
+
+section.meetings-page.bbs-dash-host>.container,
+section.meetings-page.bbs-dash-host>.container-fluid {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-radius: 0 !important;
+    background: var(--bbs-dash-bg) !important;
+}
+
+/* Contenedor principal del Dashboard */
+.bbs-dash-wrapper {
+    display: flex;
+    min-height: 78vh;
+    width: 100%;
+    max-width: 100%;
+    background: var(--bbs-dash-bg);
+    position: relative;
+}
+
+/* Menú lateral vertical */
+.bbs-sidebar {
+    width: var(--bbs-dash-sidebar-w);
+    min-width: var(--bbs-dash-sidebar-w);
+    background: var(--bbs-dash-surface);
+    border-right: 1px solid var(--bbs-dash-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: width 0.22s ease, min-width 0.22s ease;
+    z-index: 25;
+    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar {
+    width: var(--bbs-dash-sidebar-collapsed-w);
+    min-width: var(--bbs-dash-sidebar-collapsed-w);
+}
+
+.bbs-sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px;
+    border-bottom: 1px solid var(--bbs-dash-border);
+    gap: 8px;
+}
+
+.bbs-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.bbs-sidebar-brand-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 9px;
+    background: var(--bbs-dash-accent);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.bbs-sidebar-brand-text {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--bbs-dash-text);
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-brand-text,
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-label,
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-section-title,
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-footer-info {
+    display: none !important;
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-top {
+    justify-content: center;
+    padding: 14px 8px;
+}
+
+.bbs-sidebar-toggle {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--bbs-dash-border);
+    background: #f8fafc;
+    color: var(--bbs-dash-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.22s ease;
+    padding: 0;
+}
+
+.bbs-sidebar-toggle:hover {
+    background: #e2e8f0;
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-sidebar-toggle i {
+    transform: rotate(180deg);
+}
+
+.bbs-sidebar-nav {
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.bbs-sidebar-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bbs-dash-muted);
+    padding: 10px 10px 4px;
+    margin-top: 4px;
+}
+
+.bbs-side-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+
+.bbs-side-link i {
+    width: 18px;
+    min-width: 18px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.bbs-side-link:hover {
+    background: #f1f5f9;
+    color: var(--bbs-dash-text);
+}
+
+.bbs-side-link.active {
+    background: var(--bbs-dash-highlight-soft);
+    color: var(--bbs-dash-highlight);
+    border-color: rgba(2, 132, 199, 0.25);
+}
+
+.bbs-side-link.active i {
+    color: var(--bbs-dash-highlight);
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-side-link {
+    justify-content: center;
+    padding: 10px;
+}
+
+.bbs-dash-wrapper.is-collapsed .bbs-side-link i {
+    width: auto;
+    font-size: 1.05rem;
+}
+
+.bbs-sidebar-divider {
+    height: 1px;
+    background: var(--bbs-dash-border);
+    margin: 8px 6px;
+}
+
+.bbs-sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--bbs-dash-border);
+    background: #f8fafc;
+}
+
+.bbs-sidebar-footer-info {
+    font-size: 0.74rem;
+    color: var(--bbs-dash-muted);
+    margin-bottom: 8px;
+}
+
+/* Área principal del Dashboard (todo el ancho restante) */
+.bbs-dash-main {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 20px 24px 36px;
+    background: var(--bbs-dash-bg);
+}
+
+@media (max-width: 767.98px) {
+    .bbs-dash-main {
+        padding: 14px 12px 28px;
+    }
+
+    .bbs-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        z-index: 1050;
+        transform: translateX(0);
+    }
+
+    .bbs-dash-wrapper.is-collapsed .bbs-sidebar {
+        width: var(--bbs-dash-sidebar-w);
+        min-width: var(--bbs-dash-sidebar-w);
+        transform: translateX(-100%);
+    }
+
+    .bbs-sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1040;
+    }
+
+    .bbs-dash-wrapper:not(.is-collapsed) .bbs-sidebar-backdrop {
+        display: block;
+    }
+}
+
+@media (min-width: 768px) {
+    .bbs-sidebar-backdrop {
+        display: none !important;
+    }
+}
+
+/* Botón flotante para volver arriba ajustado al borde inferior derecho */
+.bbs-dash-main #btn-back-to-top {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 900;
+}
