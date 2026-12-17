@@ -95,10 +95,10 @@
                 { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
                 { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
                 { type: 'divider' },
-                { type: 'section', label: 'Redacción y Prensa' },
-                { type: 'action', action: 'new-noticia', label: 'Nueva Noticia', icon: 'fas fa-plus-circle' },
-                { type: 'action', action: 'focus-list', label: 'Noticias Registradas', icon: 'fas fa-list-alt' },
-                { type: 'link', href: 'noticias.html', label: 'Ver Portal Público', icon: 'fas fa-external-link-alt', external: true },
+                { type: 'section', label: 'Newsletters' },
+                { type: 'action', action: 'new-newsletter', label: 'Nuevo Newsletter', icon: 'fas fa-plus-circle' },
+                { type: 'action', action: 'focus-list', label: 'Newsletters Registradas', icon: 'fas fa-list-alt' },
+                { type: 'link', href: 'newsletters.html', label: 'Ver Portal Público', icon: 'fas fa-external-link-alt', external: true },
                 { type: 'divider' },
                 { type: 'section', label: 'Paneles' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
@@ -388,6 +388,22 @@
                         document.getElementById('noticia_titulo')?.focus();
                     } else if (action === 'focus-list') {
                         document.getElementById('noticiasTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    if (window.innerWidth < 768) {
+                        wrapper.classList.add('is-collapsed');
+                    }
+                });
+            });
+
+            // Acciones específicas para Editor de Nesletters
+            wrapper.querySelectorAll('.bbs-side-link[data-bbs-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-bbs-action');
+                    if (action === 'new-newsletter') {
+                        document.getElementById('bbtnLimpiarNl')?.click();
+                        document.getElementById('nl_titulo')?.focus();
+                    } else if (action === 'focus-list') {
+                        document.getElementById('nlTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                     if (window.innerWidth < 768) {
                         wrapper.classList.add('is-collapsed');
