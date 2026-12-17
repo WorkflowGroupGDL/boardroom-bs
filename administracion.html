@@ -1050,6 +1050,31 @@
                                     <label class="admin-field">Puesto Actual
                                         <input type="text" class="admin-input" name="puesto_actual" />
                                     </label>
+                                    <label class="admin-field">País Residencia
+                                        <input type="text" class="admin-input" name="pais_residencia" value="México" />
+                                    </label>
+                                    <label class="admin-field">Estado Residencia
+                                        <input type="text" class="admin-input" name="estado_residencia" />
+                                    </label>
+                                    <label class="admin-field">Ciudad Residencia
+                                        <input type="text" class="admin-input" name="ciudad_residencia" />
+                                    </label>
+                                    <label class="admin-field">Fuente Origen
+                                        <input type="text" class="admin-input" name="fuente_origen"
+                                            placeholder="control_escolar" />
+                                    </label>
+                                    <label class="admin-field">Rol Principal
+                                        <select class="admin-input" name="rol_principal">
+                                            <option value="prospecto">prospecto</option>
+                                            <option value="alumno">alumno</option>
+                                            <option value="docente">docente</option>
+                                            <option value="administrativo">administrativo</option>
+                                            <option value="aliado">aliado</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field" style="grid-column: 1 / -1;">Notas
+                                        <input type="text" class="admin-input" name="notas"
+                                            placeholder="Observaciones adicionales..." /> </label>
                                 </div>
                                 <button type="submit" class="admin-btn">Guardar Persona</button>
                             </form>
@@ -1111,6 +1136,33 @@
                                         <input type="number" min="1" class="admin-input" name="numero_personas_grupo"
                                             value="1" />
                                     </label>
+                                    <label class="admin-field">CURP
+                                        <input type="text" class="admin-input" name="curp" maxlength="18" />
+                                    </label>
+                                    <label class="admin-field">País Residencia
+                                        <input type="text" class="admin-input" name="pais_residencia" value="México" />
+                                    </label>
+                                    <label class="admin-field">Estado Residencia
+                                        <input type="text" class="admin-input" name="estado_residencia" />
+                                    </label>
+                                    <label class="admin-field">Ciudad Residencia
+                                        <input type="text" class="admin-input" name="ciudad_residencia" />
+                                    </label>
+                                    <label class="admin-field">Fuente Origen
+                                        <input type="text" class="admin-input" name="fuente_origen"
+                                            placeholder="inscripcion_control_escolar" />
+                                    </label>
+                                    <label class="admin-field">UTM Source
+                                        <input type="text" class="admin-input" name="utm_source" />
+                                    </label>
+                                    <label class="admin-field">UTM Medium
+                                        <input type="text" class="admin-input" name="utm_medium" />
+                                    </label>
+                                    <label class="admin-field">UTM Campaign
+                                        <input type="text" class="admin-input" name="utm_campaign" />
+                                    </label>
+                                    <label class="admin-field" style="grid-column: 1 / -1;">Notas
+                                        <input type="text" class="admin-input" name="notas" /> </label>
                                 </div>
                                 <div class="row-actions">
                                     <button type="submit" class="admin-btn">Registrar Inscripción en BD y
@@ -3404,7 +3456,14 @@
                                 { name: 'rfc', label: 'RFC', value: p.rfc },
                                 { name: 'tipo_persona', label: 'Tipo de Persona', type: 'select', value: p.tipo_persona || 'persona_fisica', options: [{ value: 'persona_fisica', label: 'persona_fisica' }, { value: 'persona_moral', label: 'persona_moral' }] },
                                 { name: 'empresa_actual', label: 'Empresa Actual', value: p.empresa_actual },
-                                { name: 'puesto_actual', label: 'Puesto Actual', value: p.puesto_actual }
+                                { name: 'puesto_actual', label: 'Puesto Actual', value: p.puesto_actual },
+                                { name: 'pais_residencia', label: 'País Residencia', value: p.pais_residencia },
+                                { name: 'estado_residencia', label: 'Estado Residencia', value: p.estado_residencia },
+                                { name: 'ciudad_residencia', label: 'Ciudad Residencia', value: p.ciudad_residencia },
+                                { name: 'fuente_origen', label: 'Fuente Origen', value: p.fuente_origen },
+                                { name: 'utm_source', label: 'UTM Source', value: p.utm_source },
+                                { name: 'rol_principal', label: 'Rol Principal', value: p.rol_principal },
+                                { name: 'notas', label: 'Notas', value: p.notas }
                             ]);
                         });
                     });
