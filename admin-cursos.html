@@ -140,7 +140,7 @@
                 cursor: not-allowed;
             }
 
-            button.secondary {
+            button.secondary text-dark {
                 background: transparent;
                 color: var(--text);
                 border: 1px solid var(--border);
@@ -478,6 +478,40 @@
             .toast.error {
                 border-color: var(--danger);
             }
+
+            .subtabs {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin-bottom: 14px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .subtab-btn {
+                background: var(--card-2);
+                color: var(--muted);
+                border: 1px solid var(--border);
+                padding: 6px 12px;
+                border-radius: 7px;
+                font-size: 0.82rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            .subtab-btn.active {
+                background: var(--accent);
+                color: #06202a;
+                border-color: var(--accent);
+            }
+
+            .subtab-panel {
+                display: none;
+            }
+
+            .subtab-panel.active {
+                display: block;
+            }
         </style>
     </head>
 
@@ -623,623 +657,668 @@
         </section>
 
         <!-- Contenido Principal -->
-        <section class="meetings-page" id="meetings" data-dash-context="cursos"></section>>
-        <div class="container bg-white rounded-top-4">
-            <div class="row bg-white rounded-top-4 pt-3">
-                <div class="col-12">
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb bg-white mb-2">
-                            <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
-                                    href="index.html">Inicio</a></li>
-                            <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
-                                    href="dashboard.html">Dashboard</a></li>
-                            <li class="breadcrumb-item text-dark active" aria-current="page">Administración Escolar
-                            </li>
-                        </ol>
-                    </nav>
+        <section class="meetings-page" id="meetings" data-dash-context="cursos">
+            <div class="container bg-white rounded-top-4">
+                <div class="row bg-white rounded-top-4 pt-3">
+                    <div class="col-12">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb bg-white mb-2">
+                                <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
+                                        href="index.html">Inicio</a></li>
+                                <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
+                                        href="dashboard.html">Dashboard</a></li>
+                                <li class="breadcrumb-item text-dark active" aria-current="page">Administración Escolar
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
                 </div>
-            </div>
 
-            <div class="py-2">
-                <div class="row align-items-center justify-content-between mb-3">
-                    <div class="col-lg-7">
-                        <h1>Control Escolar — Cursos, Diplomados y Mini Cursos</h1>
-                        <div class="sub">Catálogo académico, inscripción de alumnos, cobranza/abonos, calificaciones
-                            y constancias
+                <div class="py-2">
+                    <div class="row align-items-center justify-content-between mb-3">
+                        <div class="col-lg-7">
+                            <h1>Control Escolar — Cursos, Diplomados y Mini Cursos</h1>
+                            <div class="sub">Catálogo académico, inscripción de alumnos, cobranza/abonos, calificaciones
+                                y constancias
+                            </div>
+                        </div>
+                        <div class="col-lg-5 auth-box justify-content-lg-end mt-2 mt-lg-0">
+                            <input id="apiBaseInput" type="text" placeholder="URL API (auto)" style="width:220px;" />
+                            <input id="apiKeyInput" type="password" placeholder="x-api-key" style="width:180px;" />
+                            <button id="btnGuardarKey" type="button" class="secondary text-dark">Guardar
+                                Conexión</button>
+                            <button id="btnRefrescarTodo" type="button" class="success">Sincronizar Todo</button>
                         </div>
                     </div>
-                    <div class="col-lg-5 auth-box justify-content-lg-end mt-2 mt-lg-0">
-                        <input id="apiBaseInput" type="text" placeholder="URL API (auto)" style="width:220px;" />
-                        <input id="apiKeyInput" type="password" placeholder="x-api-key" style="width:180px;" />
-                        <button id="btnGuardarKey" type="button" class="secondary">Guardar Conexión</button>
-                        <button id="btnRefrescarTodo" type="button" class="success">Sincronizar Todo</button>
-                    </div>
-                </div>
 
-                <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Programas Activos</div>
-                        <div class="kpi-val" id="kpiProgramas">0</div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Programas Activos</div>
+                            <div class="kpi-val" id="kpiProgramas">0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Alumnos Inscritos</div>
+                            <div class="kpi-val" id="kpiInscritos">0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Cobrado (MXN)</div>
+                            <div class="kpi-val" id="kpiCobrado" style="color:var(--accent-2);">$0.00</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Saldo por Cobrar (MXN)</div>
+                            <div class="kpi-val" id="kpiPendiente" style="color:var(--warn);">$0.00</div>
+                        </div>
                     </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Alumnos Inscritos</div>
-                        <div class="kpi-val" id="kpiInscritos">0</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Cobrado (MXN)</div>
-                        <div class="kpi-val" id="kpiCobrado" style="color:var(--accent-2);">$0.00</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Saldo por Cobrar (MXN)</div>
-                        <div class="kpi-val" id="kpiPendiente" style="color:var(--warn);">$0.00</div>
-                    </div>
-                </div>
 
-                <div class="tabs">
-                    <button type="button" class="tab-btn active" data-tab="inscripciones">1. Inscripciones y
-                        Pagos</button>
-                    <button type="button" class="tab-btn" data-tab="academico">2. Seguimiento Académico y
-                        Constancias</button>
-                    <button type="button" class="tab-btn" data-tab="catalogo">3. Catálogo de Cursos /
-                        Diplomados</button>
-                </div>
+                    <div class="tabs">
+                        <button type="button" class="tab-btn active" data-tab="inscripciones">1. Inscripciones y
+                            Pagos</button>
+                        <button type="button" class="tab-btn" data-tab="academico">2. Seguimiento Académico y
+                            Constancias</button>
+                        <button type="button" class="tab-btn" data-tab="catalogo">3. Catálogo de Cursos /
+                            Diplomados</button>
+                    </div>
 
-                <!-- TAB 1: INSCRIPCIONES Y COBRANZA -->
-                <div id="tab-inscripciones" class="tab-panel active">
-                    <div class="grid-2">
-                        <div class="card">
-                            <h2>Inscribir Alumno a Curso / Diplomado</h2>
-                            <form id="formInscribirCD">
-                                <div class="row-2">
+                    <!-- TAB 1: INSCRIPCIONES Y COBRANZA -->
+                    <div id="tab-inscripciones" class="tab-panel active">
+                        <div class="grid-2">
+                            <div class="card">
+                                <h2>Inscribir Alumno a Curso / Diplomado</h2>
+                                <form id="formInscribirCD">
+                                    <div class="row-2">
+                                        <div class="field">
+                                            <label for="insc_curso_id">Programa (Curso / Diplomado / Mini Curso)
+                                                *</label>
+                                            <select id="insc_curso_id" required>
+                                                <option value="">Selecciona un programa...</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_modalidad_precio">Modalidad de Precio</label>
+                                            <select id="insc_modalidad_precio">
+                                                <option value="autodidacta">Autodidacta</option>
+                                                <option value="1x1">1x1 (Personalizado)</option>
+                                                <option value="grupal">Grupal</option>
+                                                <option value="base">Precio Base</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
                                     <div class="field">
-                                        <label for="insc_curso_id">Programa (Curso / Diplomado / Mini Curso)
-                                            *</label>
-                                        <select id="insc_curso_id" required>
-                                            <option value="">Selecciona un programa...</option>
+                                        <label for="insc_persona_id">Alumno / Persona Existente (de Control
+                                            Escolar)</label>
+                                        <select id="insc_persona_id">
+                                            <option value="">-- Registrar nueva persona abajo --</option>
                                         </select>
                                     </div>
-                                    <div class="field">
-                                        <label for="insc_modalidad_precio">Modalidad de Precio</label>
-                                        <select id="insc_modalidad_precio">
-                                            <option value="autodidacta">Autodidacta</option>
-                                            <option value="1x1">1x1 (Personalizado)</option>
-                                            <option value="grupal">Grupal</option>
-                                            <option value="base">Precio Base</option>
-                                        </select>
-                                    </div>
-                                </div>
 
-                                <div class="field">
-                                    <label for="insc_persona_id">Alumno / Persona Existente (de Control
-                                        Escolar)</label>
-                                    <select id="insc_persona_id">
-                                        <option value="">-- Registrar nueva persona abajo --</option>
+                                    <div id="bloqueNuevaPersona">
+                                        <div class="divider-label">O alta rápida de nuevo participante</div>
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="insc_nombre">Nombre(s) *</label>
+                                                <input id="insc_nombre" type="text" placeholder="Ej. Ana María" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="insc_apellido_paterno">Apellido Paterno *</label>
+                                                <input id="insc_apellido_paterno" type="text" placeholder="Ej. López" />
+                                            </div>
+                                        </div>
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="insc_apellido_materno">Apellido Materno</label>
+                                                <input id="insc_apellido_materno" type="text" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="insc_email">Correo Electrónico *</label>
+                                                <input id="insc_email" type="email" placeholder="correo@empresa.com" />
+                                            </div>
+                                        </div>
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="insc_telefono">Teléfono Móvil</label>
+                                                <input id="insc_telefono" type="text" placeholder="33..." />
+                                            </div>
+                                            <div class="field">
+                                                <label for="insc_empresa">Empresa</label>
+                                                <input id="insc_empresa" type="text" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="divider-label">Condiciones Económicas y Pago Inicial</div>
+                                    <div class="row-3">
+                                        <div class="field">
+                                            <label for="insc_costo_pactado">Costo Pactado</label>
+                                            <input id="insc_costo_pactado" type="number" step="0.01" min="0"
+                                                value="0" />
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_descuento">Descuento / Beca</label>
+                                            <input id="insc_descuento" type="number" step="0.01" min="0" value="0" />
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_fecha">Fecha Inscripción</label>
+                                            <input id="insc_fecha" type="date" />
+                                        </div>
+                                    </div>
+
+                                    <div class="neto-summary-box">
+                                        <span>Monto Neto a Pagar: <strong id="inscNetoPreview"
+                                                style="color:var(--text);">$0.00</strong></span>
+                                        <span>Saldo tras Abono Inicial: <strong id="inscSaldoPreview"
+                                                style="color:var(--warn);">$0.00</strong></span>
+                                    </div>
+
+                                    <div class="row-3">
+                                        <div class="field">
+                                            <label for="insc_pago_inicial">Abono Inicial ($)</label>
+                                            <input id="insc_pago_inicial" type="number" step="0.01" min="0" value="0" />
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_metodo_pago">Método Pago</label>
+                                            <select id="insc_metodo_pago">
+                                                <option value="transferencia">Transferencia</option>
+                                                <option value="tarjeta">Tarjeta</option>
+                                                <option value="efectivo">Efectivo</option>
+                                                <option value="stripe_link">Link de Pago</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label for="insc_referencia">Referencia / Folio</label>
+                                            <input id="insc_referencia" type="text" placeholder="SPEI-123" />
+                                        </div>
+                                    </div>
+
+                                    <div class="field">
+                                        <label for="insc_observaciones">Observaciones</label>
+                                        <input id="insc_observaciones" type="text"
+                                            placeholder="Notas de inscripción o facturación" />
+                                    </div>
+
+                                    <div class="actions">
+                                        <button type="submit" class="success">Inscribir y Generar Cargo</button>
+                                        <button type="button" id="btnLimpiarInsc"
+                                            class="secondary text-dark">Limpiar</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="card">
+                                <h2>Alumnos Inscritos y Estado de Cuenta</h2>
+                                <div class="toolbar">
+                                    <select id="filtroInscCurso">
+                                        <option value="">Todos los programas</option>
                                     </select>
+                                    <select id="filtroInscEstatus">
+                                        <option value="">Todos los estatus</option>
+                                        <option value="inscrito">Inscrito</option>
+                                        <option value="cursando">Cursando</option>
+                                        <option value="aprobado">Aprobado</option>
+                                        <option value="constancia_emitida">Constancia Emitida</option>
+                                        <option value="reprobado">Reprobado</option>
+                                        <option value="baja">Baja</option>
+                                    </select>
+                                    <input id="filtroInscQ" type="text"
+                                        placeholder="Buscar alumno, correo o folio..." />
+                                    <button type="button" id="btnRecargarInsc"
+                                        class="secondary text-dark">Filtrar</button>
                                 </div>
 
-                                <div id="bloqueNuevaPersona">
-                                    <div class="divider-label">O alta rápida de nuevo participante</div>
-                                    <div class="row-2">
-                                        <div class="field">
-                                            <label for="insc_nombre">Nombre(s) *</label>
-                                            <input id="insc_nombre" type="text" placeholder="Ej. Ana María" />
-                                        </div>
-                                        <div class="field">
-                                            <label for="insc_apellido_paterno">Apellido Paterno *</label>
-                                            <input id="insc_apellido_paterno" type="text" placeholder="Ej. López" />
-                                        </div>
-                                    </div>
-                                    <div class="row-2">
-                                        <div class="field">
-                                            <label for="insc_apellido_materno">Apellido Materno</label>
-                                            <input id="insc_apellido_materno" type="text" />
-                                        </div>
-                                        <div class="field">
-                                            <label for="insc_email">Correo Electrónico *</label>
-                                            <input id="insc_email" type="email" placeholder="correo@empresa.com" />
-                                        </div>
-                                    </div>
-                                    <div class="row-2">
-                                        <div class="field">
-                                            <label for="insc_telefono">Teléfono Móvil</label>
-                                            <input id="insc_telefono" type="text" placeholder="33..." />
-                                        </div>
-                                        <div class="field">
-                                            <label for="insc_empresa">Empresa</label>
-                                            <input id="insc_empresa" type="text" />
-                                        </div>
-                                    </div>
+                                <div style="overflow-x:auto;">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Folio / Alumno</th>
+                                                <th>Programa</th>
+                                                <th>Neto / Pagado</th>
+                                                <th>Saldo</th>
+                                                <th>Estatus</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inscripcionesTbody"></tbody>
+                                    </table>
                                 </div>
-
-                                <div class="divider-label">Condiciones Económicas y Pago Inicial</div>
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="insc_costo_pactado">Costo Pactado</label>
-                                        <input id="insc_costo_pactado" type="number" step="0.01" min="0" value="0" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="insc_descuento">Descuento / Beca</label>
-                                        <input id="insc_descuento" type="number" step="0.01" min="0" value="0" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="insc_fecha">Fecha Inscripción</label>
-                                        <input id="insc_fecha" type="date" />
-                                    </div>
-                                </div>
-
-                                <div class="neto-summary-box">
-                                    <span>Monto Neto a Pagar: <strong id="inscNetoPreview"
-                                            style="color:var(--text);">$0.00</strong></span>
-                                    <span>Saldo tras Abono Inicial: <strong id="inscSaldoPreview"
-                                            style="color:var(--warn);">$0.00</strong></span>
-                                </div>
-
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="insc_pago_inicial">Abono Inicial ($)</label>
-                                        <input id="insc_pago_inicial" type="number" step="0.01" min="0" value="0" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="insc_metodo_pago">Método Pago</label>
-                                        <select id="insc_metodo_pago">
-                                            <option value="transferencia">Transferencia</option>
-                                            <option value="tarjeta">Tarjeta</option>
-                                            <option value="efectivo">Efectivo</option>
-                                            <option value="stripe_link">Link de Pago</option>
-                                        </select>
-                                    </div>
-                                    <div class="field">
-                                        <label for="insc_referencia">Referencia / Folio</label>
-                                        <input id="insc_referencia" type="text" placeholder="SPEI-123" />
-                                    </div>
-                                </div>
-
-                                <div class="field">
-                                    <label for="insc_observaciones">Observaciones</label>
-                                    <input id="insc_observaciones" type="text"
-                                        placeholder="Notas de inscripción o facturación" />
-                                </div>
-
-                                <div class="actions">
-                                    <button type="submit" class="success">Inscribir y Generar Cargo</button>
-                                    <button type="button" id="btnLimpiarInsc" class="secondary">Limpiar</button>
-                                </div>
-                            </form>
+                            </div>
                         </div>
+                    </div>
 
+                    <!-- TAB 2: SEGUIMIENTO ACADÉMICO Y CONSTANCIAS -->
+                    <div id="tab-academico" class="tab-panel">
                         <div class="card">
-                            <h2>Alumnos Inscritos y Estado de Cuenta</h2>
+                            <h2>Calificaciones, Asistencia y Emisión de Constancias</h2>
                             <div class="toolbar">
-                                <select id="filtroInscCurso">
+                                <select id="filtroAcadCurso">
                                     <option value="">Todos los programas</option>
                                 </select>
-                                <select id="filtroInscEstatus">
-                                    <option value="">Todos los estatus</option>
-                                    <option value="inscrito">Inscrito</option>
-                                    <option value="cursando">Cursando</option>
-                                    <option value="aprobado">Aprobado</option>
-                                    <option value="constancia_emitida">Constancia Emitida</option>
-                                    <option value="reprobado">Reprobado</option>
-                                    <option value="baja">Baja</option>
-                                </select>
-                                <input id="filtroInscQ" type="text" placeholder="Buscar alumno, correo o folio..." />
-                                <button type="button" id="btnRecargarInsc" class="secondary">Filtrar</button>
+                                <input id="filtroAcadQ" type="text"
+                                    placeholder="Buscar por alumno, folio o constancia..." />
+                                <button type="button" id="btnRecargarAcad"
+                                    class="secondary text-dark">Actualizar</button>
                             </div>
 
                             <div style="overflow-x:auto;">
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th>Folio / Alumno</th>
+                                            <th>Folio Insc.</th>
+                                            <th>Participante</th>
                                             <th>Programa</th>
-                                            <th>Neto / Pagado</th>
-                                            <th>Saldo</th>
-                                            <th>Estatus</th>
+                                            <th>Asistencia</th>
+                                            <th>Calificación</th>
+                                            <th>Estatus Académico</th>
+                                            <th>Constancia</th>
                                             <th>Acciones</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="inscripcionesTbody"></tbody>
+                                    <tbody id="academicoTbody"></tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- TAB 2: SEGUIMIENTO ACADÉMICO Y CONSTANCIAS -->
-                <div id="tab-academico" class="tab-panel">
-                    <div class="card">
-                        <h2>Calificaciones, Asistencia y Emisión de Constancias</h2>
-                        <div class="toolbar">
-                            <select id="filtroAcadCurso">
-                                <option value="">Todos los programas</option>
-                            </select>
-                            <input id="filtroAcadQ" type="text"
-                                placeholder="Buscar por alumno, folio o constancia..." />
-                            <button type="button" id="btnRecargarAcad" class="secondary">Actualizar</button>
-                        </div>
+                    <!-- TAB 3: CATÁLOGO DE CURSOS, DIPLOMADOS Y MINI CURSOS -->
+                    <div id="tab-catalogo" class="tab-panel">
+                        <div class="grid-2">
+                            <div class="card">
+                                <h2 id="cursoFormTitle">Crear Curso / Diplomado</h2>
+                                <form id="cursoForm">
+                                    <input type="hidden" id="curso_id" />
 
-                        <div style="overflow-x:auto;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Folio Insc.</th>
-                                        <th>Participante</th>
-                                        <th>Programa</th>
-                                        <th>Asistencia</th>
-                                        <th>Calificación</th>
-                                        <th>Estatus Académico</th>
-                                        <th>Constancia</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="academicoTbody"></tbody>
-                            </table>
+                                    <!-- Sub-pestañas del formulario de Catálogo -->
+                                    <div class="subtabs" data-subtab-group="catalogo-form">
+                                        <button type="button" class="subtab-btn active" data-subtab="cat-basicos">1.
+                                            Básicos</button>
+                                        <button type="button" class="subtab-btn" data-subtab="cat-contenido">2.
+                                            Contenido</button>
+                                        <button type="button" class="subtab-btn" data-subtab="cat-precios">3. Precios y
+                                            Fechas</button>
+                                        <button type="button" class="subtab-btn" data-subtab="cat-docente">4. Docente e
+                                            Imágenes</button>
+                                    </div>
+
+                                    <!-- SUB-TAB 1: BÁSICOS -->
+                                    <div id="subtab-cat-basicos" class="subtab-panel active"
+                                        data-subtab-group="catalogo-form">
+                                        <div class="row-3">
+                                            <div class="field">
+                                                <label for="curso_tipo">Tipo de programa *</label>
+                                                <select id="curso_tipo" required>
+                                                    <option value="Curso">Curso</option>
+                                                    <option value="Diplomado">Diplomado</option>
+                                                    <option value="Mini Curso">Mini Curso</option>
+                                                </select>
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_clave">Clave</label>
+                                                <input id="curso_clave" type="text" placeholder="Ej. DIP-LIDER-01" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_json_id">ID JSON (json_id)</label>
+                                                <input id="curso_json_id" type="number" min="1" step="1"
+                                                    placeholder="Opcional" />
+                                            </div>
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="curso_titulo">Título *</label>
+                                            <input id="curso_titulo" type="text" required
+                                                placeholder="Nombre del programa" />
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_catalogo">Catálogo / Área (catalogo)</label>
+                                                <input id="curso_catalogo" type="text"
+                                                    placeholder="Ej. Leadership & Management" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_slug">Slug</label>
+                                                <input id="curso_slug" type="text"
+                                                    placeholder="auto-generado si vacío" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_modalidad">Modalidad</label>
+                                                <select id="curso_modalidad">
+                                                    <option value="Mixta">Mixta</option>
+                                                    <option value="Online">Online</option>
+                                                    <option value="On demand Online">On demand Online</option>
+                                                    <option value="En línea">En línea</option>
+                                                    <option value="Presencial">Presencial</option>
+                                                    <option value="In-House">In-House</option>
+                                                </select>
+                                            </div>
+                                            <div class="field">
+                                                <label for="cursoNivel">Nivel</label>
+                                                <select id="cursoNivel" name="nivel">
+                                                    <option value="Foundation">Foundation</option>
+                                                    <option value="Intermediate">Intermediate</option>
+                                                    <option value="Advanced">Advanced</option>
+                                                    <option value="Expert">Expert</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row-3">
+                                            <div class="field">
+                                                <label for="curso_moneda">Moneda</label>
+                                                <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_url">URL del programa (url)</label>
+                                                <input id="curso_url" type="text" placeholder="https://..." />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_duracion_texto">Duración texto
+                                                    (duracion_texto)</label>
+                                                <input id="curso_duracion_texto" type="text"
+                                                    placeholder="Ej. 40 hrs · 8 clases" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- SUB-TAB 2: CONTENIDO -->
+                                    <div id="subtab-cat-contenido" class="subtab-panel"
+                                        data-subtab-group="catalogo-form">
+                                        <div class="field">
+                                            <label for="curso_descripcion_larga">Descripción larga
+                                                (descripcion_larga)</label>
+                                            <textarea id="curso_descripcion_larga"></textarea>
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="curso_main_content">Contenido principal (main_content)</label>
+                                            <textarea id="curso_main_content"></textarea>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_introduccion">Introducción (introduccion)</label>
+                                                <textarea id="curso_introduccion"></textarea>
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_estructura">Estructura (estructura)</label>
+                                                <textarea id="curso_estructura"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_aprendizajes">Aprendizajes (aprendizajes)</label>
+                                                <textarea id="curso_aprendizajes"></textarea>
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_metodologia">Metodología (metodologia)</label>
+                                                <textarea id="curso_metodologia"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_perfil_participante">Perfil participante
+                                                    (perfil_participante)</label>
+                                                <textarea id="curso_perfil_participante"></textarea>
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_faq">Preguntas frecuentes (faq)</label>
+                                                <textarea id="curso_faq"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- SUB-TAB 3: PRECIOS Y FECHAS -->
+                                    <div id="subtab-cat-precios" class="subtab-panel" data-subtab-group="catalogo-form">
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_duracion_horas">Horas (duracion_horas)</label>
+                                                <input id="curso_duracion_horas" type="number" step="0.1" min="0" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_precio">Precio Base (precio)</label>
+                                                <input id="curso_precio" type="number" step="0.01" min="0" value="0" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-3">
+                                            <div class="field">
+                                                <label for="precioAutodidacta">Precio Autodidacta</label>
+                                                <input type="number" step="0.01" min="0" id="precioAutodidacta"
+                                                    name="precio_autodidacta" value="0" required />
+                                            </div>
+                                            <div class="field">
+                                                <label for="precio1x1">Precio 1x1</label>
+                                                <input type="number" step="0.01" min="0" id="precio1x1"
+                                                    name="precio_1x1" value="0" required />
+                                            </div>
+                                            <div class="field">
+                                                <label for="precioGrupal">Precio Grupal</label>
+                                                <input type="number" step="0.01" min="0" id="precioGrupal"
+                                                    name="precio_grupal" value="0" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_fecha_texto">Fecha texto (fecha_texto)</label>
+                                                <input id="curso_fecha_texto" type="text"
+                                                    placeholder="Ej. Próxima apertura" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_meses_texto">Meses texto (meses_texto)</label>
+                                                <input id="curso_meses_texto" type="text" placeholder="Ej. 2 meses" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_horas_texto">Horas texto (horas_texto)</label>
+                                                <input id="curso_horas_texto" type="text" placeholder="Ej. 30 horas" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_clases_texto">Clases texto (clases_texto)</label>
+                                                <input id="curso_clases_texto" type="text"
+                                                    placeholder="Ej. 10 sesiones" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_certificado">Certificado (certificado)</label>
+                                                <input id="curso_certificado" type="text"
+                                                    placeholder="Ej. Constancia BBS" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_dc3">DC-3 (dc3)</label>
+                                                <input id="curso_dc3" type="text" placeholder="Ej. Sí / No" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-3">
+                                            <div class="field">
+                                                <label for="curso_cupo_maximo">Cupo Máximo</label>
+                                                <input id="curso_cupo_maximo" type="number" min="1"
+                                                    placeholder="Opcional" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_fecha_inicio">Fecha inicio</label>
+                                                <input id="curso_fecha_inicio" type="date" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_fecha_fin">Fecha fin</label>
+                                                <input id="curso_fecha_fin" type="date" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- SUB-TAB 4: DOCENTE, IMÁGENES Y META -->
+                                    <div id="subtab-cat-docente" class="subtab-panel" data-subtab-group="catalogo-form">
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_instructor">Docente (docente)</label>
+                                                <input id="curso_instructor" type="text"
+                                                    placeholder="Nombre del docente" />
+                                            </div>
+                                            <div class="field">
+                                                <label for="curso_instructor_nombre">Nombre Instructor
+                                                    (instructor_nombre)</label>
+                                                <input id="curso_instructor_nombre" type="text"
+                                                    placeholder="Opcional (sincronizado)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_url_docente">URL Docente (url_docente)</label>
+                                                <input id="curso_url_docente" type="text" placeholder="https://..." />
+                                            </div>
+
+                                        </div>
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_imagen">Imagen Principal (carpeta cursos)</label>
+                                                <div class="img-picker-row">
+                                                    <select id="curso_imagen">
+                                                        <option value="">-- Selecciona de carpeta cursos --</option>
+                                                    </select><br><br>
+
+                                                </div>
+                                                <button type="button" class="secondary text-dark sm text-dark"
+                                                    onclick="abrirModalSubirImagen('curso_imagen')"
+                                                    title="Subir nueva imagen a cursos">+ Subir</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="curso_descripcion_docente">Descripción Docente
+                                                (descripcion_docente)</label>
+                                            <textarea id="curso_descripcion_docente"></textarea>
+                                        </div>
+
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_imagen2">Imagen Secundaria (carpeta cursos)</label>
+                                                <div class="img-picker-row">
+                                                    <select id="curso_imagen2">
+                                                        <option value="">-- Sin imagen secundaria --</option>
+                                                    </select><br><br>
+
+                                                </div>
+                                                <button type="button" class="secondary text-dark sm text-dark"
+                                                    onclick="abrirModalSubirImagen('curso_imagen2')"
+                                                    title="Subir imagen secundaria a cursos">+ Subir</button>
+                                            </div>
+
+                                        </div>
+                                        <div class="row-2">
+                                            <div class="field">
+                                                <label for="curso_foto_docente">Foto Docente (carpeta cursos)</label>
+                                                <div class="img-picker-row">
+                                                    <select id="curso_foto_docente">
+                                                        <option value="">-- Selecciona foto de carpeta cursos --
+                                                        </option>
+                                                    </select><br><br>
+
+                                                </div>
+                                                <button type="button" class="secondary text-dark sm text-dark"
+                                                    onclick="abrirModalSubirImagen('curso_foto_docente')"
+                                                    title="Subir foto de docente a cursos">+ Subir</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="curso_meta">Meta JSON (meta)</label>
+                                            <textarea id="curso_meta"
+                                                placeholder='{"title":"","description":"","keywords":""}'></textarea>
+                                        </div>
+
+                                        <div class="img-preview-box">
+                                            <img id="previewImagenCurso" src="" alt="Vista previa"
+                                                onerror="this.style.opacity='0.25'" />
+                                            <div style="font-size:0.8rem; color:var(--muted);">
+                                                <div><strong>Ruta guardada:</strong> <span
+                                                        id="textoRutaImagen">Ninguna</span></div>
+                                                <div>Límite por imagen: <strong>100 KB máx.</strong> en carpeta
+                                                    <code>cursos/</code>
+                                                </div>
+                                                <div>Nota: imágenes subidas a GitHub aparecen en producción al terminar
+                                                    el auto-deploy del frontend en Render.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pie fijo visible en todos los sub-tabs -->
+                                    <div class="check-row"
+                                        style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border);">
+                                        <label><input id="curso_activo" type="checkbox" checked /> Activo</label>
+                                        <label><input id="curso_destacado" type="checkbox" /> Destacado</label>
+                                    </div>
+
+                                    <div class="actions">
+                                        <button type="submit" class="success">Guardar Programa</button>
+                                        <button type="button" id="cursoResetBtn" class="secondary text-dark">Limpiar /
+                                            Nuevo</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="card">
+                                <h2>Listado de Cursos / Diplomados / Mini Cursos</h2>
+                                <div class="toolbar">
+                                    <select id="filtroCursoTipo">
+                                        <option value="">Todos los tipos</option>
+                                        <option value="Curso">Curso</option>
+                                        <option value="Diplomado">Diplomado</option>
+                                        <option value="Mini Curso">Mini Curso</option>
+                                    </select>
+                                    <select id="filtroCursoNivel">
+                                        <option value="">Todos los niveles</option>
+                                        <option value="Foundation">Foundation</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Advanced">Advanced</option>
+                                        <option value="Expert">Expert</option>
+                                    </select>
+                                    <input id="filtroCursoQ" type="text" placeholder="Buscar por título o clave..." />
+                                    <button type="button" id="btnRecargarCursos"
+                                        class="secondary text-dark text-dark">Listar /
+                                        Actualizar</button>
+                                    <button type="button" id="btnRefrescarCarpetaCursos"
+                                        class="secondary text-dark sm text-dark text-dark"
+                                        title="Recargar archivos de carpeta cursos">Recargar Imágenes</button>
+                                    <button type="button" id="btnImportarJsonCursos" class="warn sm"
+                                        title="Importar/actualizar desde cursos.json">Importar JSON</button>
+                                    <button type="button" id="btnExportarJsonSeparados" class="success sm"
+                                        title="Generar cursos/cursos.json y diplomados/diplomados.json limpios desde SQL">
+                                        Exportar JSON (Cursos / Diplomados)
+                                    </button>
+                                </div>
+                                <div style="overflow-x:auto;">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Tipo / Nivel</th>
+                                                <th>Título</th>
+                                                <th>Inscritos / Cupo</th>
+                                                <th>Precios</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cursosTbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB 3: CATÁLOGO DE CURSOS, DIPLOMADOS Y MINI CURSOS -->
-                <div id="tab-catalogo" class="tab-panel">
-                    <div class="grid-2">
-                        <div class="card">
-                            <h2 id="cursoFormTitle">Crear Curso / Diplomado</h2>
-                            <form id="cursoForm">
-                                <input type="hidden" id="curso_id" />
-
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="curso_tipo">Tipo de programa *</label>
-                                        <select id="curso_tipo" required>
-                                            <option value="Curso">Curso</option>
-                                            <option value="Diplomado">Diplomado</option>
-                                            <option value="Mini Curso">Mini Curso</option>
-                                        </select>
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_clave">Clave</label>
-                                        <input id="curso_clave" type="text" placeholder="Ej. DIP-LIDER-01" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_json_id">ID JSON (json_id)</label>
-                                        <input id="curso_json_id" type="number" min="1" step="1"
-                                            placeholder="Opcional" />
-                                    </div>
-                                </div>
-
-                                <div class="field">
-                                    <label for="curso_titulo">Título *</label>
-                                    <input id="curso_titulo" type="text" required placeholder="Nombre del programa" />
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_catalogo">Catálogo / Área (catalogo)</label>
-                                        <input id="curso_catalogo" type="text"
-                                            placeholder="Ej. Leadership & Management" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_slug">Slug</label>
-                                        <input id="curso_slug" type="text" placeholder="auto-generado si vacío" />
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_modalidad">Modalidad</label>
-                                        <select id="curso_modalidad">
-                                            <option value="Mixta">Mixta</option>
-                                            <option value="Online">Online</option>
-                                            <option value="On demand Online">On demand Online</option>
-                                            <option value="En línea">En línea</option>
-                                            <option value="Presencial">Presencial</option>
-                                            <option value="In-House">In-House</option>
-                                        </select>
-                                    </div>
-                                    <div class="field">
-                                        <label for="cursoNivel">Nivel</label>
-                                        <select id="cursoNivel" name="nivel">
-                                            <option value="Foundation">Foundation</option>
-                                            <option value="Intermediate">Intermediate</option>
-                                            <option value="Advanced">Advanced</option>
-                                            <option value="Expert">Expert</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="curso_moneda">Moneda</label>
-                                        <input id="curso_moneda" type="text" value="MXN" maxlength="10" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_url">URL del programa (url)</label>
-                                        <input id="curso_url" type="text" placeholder="https://..." />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_duracion_texto">Duración texto (duracion_texto)</label>
-                                        <input id="curso_duracion_texto" type="text"
-                                            placeholder="Ej. 40 hrs · 8 clases" />
-                                    </div>
-                                </div>
-
-                                <div class="field">
-                                    <label for="curso_descripcion_larga">Descripción larga
-                                        (descripcion_larga)</label>
-                                    <textarea id="curso_descripcion_larga"></textarea>
-                                </div>
-
-                                <div class="divider-label">Contenido Académico Extendido</div>
-                                <div class="field">
-                                    <label for="curso_main_content">Contenido principal (main_content)</label>
-                                    <textarea id="curso_main_content"></textarea>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_introduccion">Introducción (introduccion)</label>
-                                        <textarea id="curso_introduccion"></textarea>
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_estructura">Estructura (estructura)</label>
-                                        <textarea id="curso_estructura"></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_aprendizajes">Aprendizajes (aprendizajes)</label>
-                                        <textarea id="curso_aprendizajes"></textarea>
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_metodologia">Metodología (metodologia)</label>
-                                        <textarea id="curso_metodologia"></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_perfil_participante">Perfil participante
-                                            (perfil_participante)</label>
-                                        <textarea id="curso_perfil_participante"></textarea>
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_faq">Preguntas frecuentes (faq)</label>
-                                        <textarea id="curso_faq"></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="divider-label">Duración, Fechas, Certificación y Precios</div>
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_duracion_horas">Horas (duracion_horas)</label>
-                                        <input id="curso_duracion_horas" type="number" step="0.1" min="0" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_precio">Precio Base (precio)</label>
-                                        <input id="curso_precio" type="number" step="0.01" min="0" value="0" />
-                                    </div>
-                                </div>
-
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="precioAutodidacta">Precio Autodidacta</label>
-                                        <input type="number" step="0.01" min="0" id="precioAutodidacta"
-                                            name="precio_autodidacta" value="0" required />
-                                    </div>
-                                    <div class="field">
-                                        <label for="precio1x1">Precio 1x1</label>
-                                        <input type="number" step="0.01" min="0" id="precio1x1" name="precio_1x1"
-                                            value="0" required />
-                                    </div>
-                                    <div class="field">
-                                        <label for="precioGrupal">Precio Grupal</label>
-                                        <input type="number" step="0.01" min="0" id="precioGrupal" name="precio_grupal"
-                                            value="0" required />
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_fecha_texto">Fecha texto (fecha_texto)</label>
-                                        <input id="curso_fecha_texto" type="text" placeholder="Ej. Próxima apertura" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_meses_texto">Meses texto (meses_texto)</label>
-                                        <input id="curso_meses_texto" type="text" placeholder="Ej. 2 meses" />
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_horas_texto">Horas texto (horas_texto)</label>
-                                        <input id="curso_horas_texto" type="text" placeholder="Ej. 30 horas" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_clases_texto">Clases texto (clases_texto)</label>
-                                        <input id="curso_clases_texto" type="text" placeholder="Ej. 10 sesiones" />
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_certificado">Certificado (certificado)</label>
-                                        <input id="curso_certificado" type="text" placeholder="Ej. Constancia BBS" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_dc3">DC-3 (dc3)</label>
-                                        <input id="curso_dc3" type="text" placeholder="Ej. Sí / No" />
-                                    </div>
-                                </div>
-
-                                <div class="row-3">
-                                    <div class="field">
-                                        <label for="curso_cupo_maximo">Cupo Máximo</label>
-                                        <input id="curso_cupo_maximo" type="number" min="1" placeholder="Opcional" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_fecha_inicio">Fecha inicio</label>
-                                        <input id="curso_fecha_inicio" type="date" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_fecha_fin">Fecha fin</label>
-                                        <input id="curso_fecha_fin" type="date" />
-                                    </div>
-                                </div>
-
-                                <div class="divider-label">Instructor, Docente e Imágenes (Carpeta: cursos/)</div>
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_instructor">Docente (docente)</label>
-                                        <input id="curso_instructor" type="text" placeholder="Nombre del docente" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_instructor_nombre">Nombre Instructor
-                                            (instructor_nombre)</label>
-                                        <input id="curso_instructor_nombre" type="text"
-                                            placeholder="Opcional (sincronizado)" />
-                                    </div>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_url_docente">URL Docente (url_docente)</label>
-                                        <input id="curso_url_docente" type="text" placeholder="https://..." />
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_imagen">Imagen Principal (carpeta cursos)</label>
-                                        <div class="img-picker-row">
-                                            <select id="curso_imagen">
-                                                <option value="">-- Selecciona de carpeta cursos --</option>
-                                            </select>
-                                            <button type="button" class="secondary sm"
-                                                onclick="abrirModalSubirImagen('curso_imagen')"
-                                                title="Subir nueva imagen a cursos">
-                                                + Subir
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="field">
-                                    <label for="curso_descripcion_docente">Descripción Docente
-                                        (descripcion_docente)</label>
-                                    <textarea id="curso_descripcion_docente"></textarea>
-                                </div>
-
-                                <div class="row-2">
-                                    <div class="field">
-                                        <label for="curso_imagen2">Imagen Secundaria (carpeta cursos)</label>
-                                        <div class="img-picker-row">
-                                            <select id="curso_imagen2">
-                                                <option value="">-- Sin imagen secundaria --</option>
-                                            </select>
-                                            <button type="button" class="secondary sm"
-                                                onclick="abrirModalSubirImagen('curso_imagen2')"
-                                                title="Subir imagen secundaria a cursos">
-                                                + Subir
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="field">
-                                        <label for="curso_foto_docente">Foto Docente (carpeta cursos)</label>
-                                        <div class="img-picker-row">
-                                            <select id="curso_foto_docente">
-                                                <option value="">-- Selecciona foto de carpeta cursos --</option>
-                                            </select>
-                                            <button type="button" class="secondary sm"
-                                                onclick="abrirModalSubirImagen('curso_foto_docente')"
-                                                title="Subir foto de docente a cursos">
-                                                + Subir
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="field">
-                                    <label for="curso_meta">Meta JSON (meta)</label>
-                                    <textarea id="curso_meta"
-                                        placeholder='{"title":"","description":"","keywords":""}'></textarea>
-                                </div>
-
-                                <div class="img-preview-box">
-                                    <img id="previewImagenCurso" src="" alt="Vista previa"
-                                        onerror="this.style.opacity='0.25'" />
-                                    <div style="font-size:0.8rem; color:var(--muted);">
-                                        <div><strong>Ruta guardada:</strong> <span id="textoRutaImagen">Ninguna</span>
-                                        </div>
-                                        <div>Límite por imagen: <strong>100 KB máx.</strong> en carpeta
-                                            <code>cursos/</code>
-                                        </div>
-                                        <div>Nota: imágenes subidas a GitHub aparecen en producción al terminar el
-                                            auto-deploy del frontend en Render.</div>
-                                    </div>
-                                </div>
-
-                                <div class="check-row">
-                                    <label><input id="curso_activo" type="checkbox" checked /> Activo</label>
-                                    <label><input id="curso_destacado" type="checkbox" /> Destacado</label>
-                                </div>
-
-                                <div class="actions">
-                                    <button type="submit" class="success">Guardar Programa</button>
-                                    <button type="button" id="cursoResetBtn" class="secondary">Limpiar /
-                                        Nuevo</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card">
-                            <h2>Listado de Cursos / Diplomados / Mini Cursos</h2>
-                            <div class="toolbar">
-                                <select id="filtroCursoTipo">
-                                    <option value="">Todos los tipos</option>
-                                    <option value="Curso">Curso</option>
-                                    <option value="Diplomado">Diplomado</option>
-                                    <option value="Mini Curso">Mini Curso</option>
-                                </select>
-                                <select id="filtroCursoNivel">
-                                    <option value="">Todos los niveles</option>
-                                    <option value="Foundation">Foundation</option>
-                                    <option value="Intermediate">Intermediate</option>
-                                    <option value="Advanced">Advanced</option>
-                                    <option value="Expert">Expert</option>
-                                </select>
-                                <input id="filtroCursoQ" type="text" placeholder="Buscar por título o clave..." />
-                                <button type="button" id="btnRecargarCursos" class="secondary">Listar /
-                                    Actualizar</button>
-                                <button type="button" id="btnRefrescarCarpetaCursos" class="secondary sm"
-                                    title="Recargar archivos de carpeta cursos">Recargar Imágenes</button>
-                                <button type="button" id="btnImportarJsonCursos" class="warn sm"
-                                    title="Importar/actualizar desde cursos.json">Importar JSON</button>
-                                <button type="button" id="btnExportarJsonSeparados" class="success sm"
-                                    title="Generar cursos/cursos.json y diplomados/diplomados.json limpios desde SQL">
-                                    Exportar JSON (Cursos / Diplomados)
-                                </button>
-                            </div>
-                            <div style="overflow-x:auto;">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Tipo / Nivel</th>
-                                            <th>Título</th>
-                                            <th>Inscritos / Cupo</th>
-                                            <th>Precios</th>
-                                            <th>Estado</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="cursosTbody"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <a target="_self" href="#top" class="btn btn-primary btn-lg rounded-circle" id="btn-back-to-top"
+                    title="Volver arriba">↑</a>
+                <br><br>
             </div>
-
-            <a target="_self" href="#top" class="btn btn-primary btn-lg rounded-circle" id="btn-back-to-top"
-                title="Volver arriba">↑</a>
-            <br><br>
-        </div>
         </section>
 
         <!-- MODAL SUBIR IMAGEN A CARPETA CURSOS (BACKEND -> GITHUB, MÁX. 100 KB) -->
@@ -1247,7 +1326,8 @@
             <div class="modal-box">
                 <div class="modal-header">
                     <h3 style="margin:0;">Subir Imagen a Carpeta <code>cursos/</code></h3>
-                    <button type="button" class="secondary sm" onclick="cerrarModalSubirImagen()">Cerrar</button>
+                    <button type="button" class="secondary text-dark sm text-dark"
+                        onclick="cerrarModalSubirImagen()">Cerrar</button>
                 </div>
                 <p class="sub" style="margin-top:0; margin-bottom:12px;">
                     Selecciona una imagen (<strong>≤ 100 KB</strong>) para subirla al repositorio del frontend en
@@ -1279,9 +1359,11 @@
                     <div class="actions" style="margin-top:14px;">
                         <button type="submit" id="btnConfirmarSubidaImg" class="success">Subir a Servidor / GitHub y
                             Asignar</button>
-                        <button type="button" id="btnSoloDescargarImg" class="secondary">Solo Asignar y Descargar
+                        <button type="button" id="btnSoloDescargarImg" class="secondary text-dark">Solo Asignar y
+                            Descargar
                             Local</button>
-                        <button type="button" class="secondary" onclick="cerrarModalSubirImagen()">Cancelar</button>
+                        <button type="button" class="secondary text-dark"
+                            onclick="cerrarModalSubirImagen()">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -1292,7 +1374,8 @@
             <div class="modal-box">
                 <div class="modal-header">
                     <h3 id="modalPagosTitulo" style="margin:0;">Pagos de Inscripción</h3>
-                    <button type="button" class="secondary sm" onclick="cerrarModalPagos()">Cerrar</button>
+                    <button type="button" class="secondary text-dark sm text-dark"
+                        onclick="cerrarModalPagos()">Cerrar</button>
                 </div>
                 <div id="modalPagosResumen" style="margin-bottom:14px; font-size:0.9rem; color:var(--muted);">
                 </div>
@@ -1352,7 +1435,8 @@
             <div class="modal-box">
                 <div class="modal-header">
                     <h3 id="modalAcadTitulo" style="margin:0;">Evaluación y Constancia</h3>
-                    <button type="button" class="secondary sm" onclick="cerrarModalAcad()">Cerrar</button>
+                    <button type="button" class="secondary text-dark sm text-dark"
+                        onclick="cerrarModalAcad()">Cerrar</button>
                 </div>
                 <form id="formEditarAcadCD">
                     <input type="hidden" id="acad_inscripcion_cd_id" />
@@ -1395,7 +1479,7 @@
                     </div>
                     <div class="actions">
                         <button type="submit" class="success">Guardar Cambios</button>
-                        <button type="button" class="secondary" onclick="cerrarModalAcad()">Cancelar</button>
+                        <button type="button" class="secondary text-dark" onclick="cerrarModalAcad()">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -1711,6 +1795,24 @@
                     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
                     btn.classList.add('active');
                     document.getElementById(`tab-${btn.dataset.tab}`)?.classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.subtab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const groupEl = btn.closest('[data-subtab-group]');
+                    const groupName = groupEl?.dataset.subtabGroup;
+                    if (!groupName) return;
+
+                    document.querySelectorAll(`.subtabs[data-subtab-group="${groupName}"] .subtab-btn`).forEach((b) => {
+                        b.classList.remove('active');
+                    });
+                    document.querySelectorAll(`.subtab-panel[data-subtab-group="${groupName}"]`).forEach((p) => {
+                        p.classList.remove('active');
+                    });
+
+                    btn.classList.add('active');
+                    document.getElementById(`subtab-${btn.dataset.subtab}`)?.classList.add('active');
                 });
             });
 
@@ -2138,8 +2240,8 @@
                                 ${c.destacado ? `<br><span class="badge warn" style="margin-top:4px;">Destacado</span>` : ''}
                             </td>
                             <td class="actions">
-                                <button type="button" class="secondary sm" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
-                                <button type="button" class="secondary sm" onclick="duplicarCursoUI('${esc(c.curso_id)}')" title="Cargar datos como nuevo programa">Duplicar</button>
+                                <button type="button" class="secondary text-dark sm text-dark" onclick="editarCursoUI('${esc(c.curso_id)}')">Editar</button>
+                                <button type="button" class="secondary text-dark sm text-dark" onclick="duplicarCursoUI('${esc(c.curso_id)}')" title="Cargar datos como nuevo programa">Duplicar</button>
                                 <button type="button" class="danger sm" onclick="eliminarCursoUI('${esc(c.curso_id)}')">Eliminar</button>
                             </td>
                         </tr>
@@ -2178,7 +2280,7 @@
                             <td><span class="badge">${esc(i.estatus)}</span></td>
                             <td class="actions">
                                 <button type="button" class="success sm" onclick="abrirModalPagos('${esc(i.inscripcion_cd_id)}')">Cobrar / Pagos</button>
-                                <button type="button" class="secondary sm" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
+                                <button type="button" class="secondary text-dark sm text-dark" onclick="abrirModalAcad('${esc(i.inscripcion_cd_id)}')">Evaluar</button>
                             </td>
                         </tr>
                     `;

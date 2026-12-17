@@ -47,6 +47,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <link id="pagestyle" href="assets/css/material-kit.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/dashboard-shell.css">
 
 
     <script>!function () { window.semaphore = window.semaphore || [], window.ketch = function () { window.semaphore.push(arguments) }; var e = document.createElement("script"); e.type = "text/javascript", e.src = "https://global.ketchcdn.com/web/v3/config/boardroom_business_school/website_smart_tag/boot.js", e.defer = e.async = !0, document.getElementsByTagName("head")[0].appendChild(e) }();</script>
@@ -201,7 +202,7 @@
       </div>
     </section>
 
-    <section class="meetings-page" id="meetings">
+    <section class="meetings-page" id="meetings" data-dash-context="portal">
       <div class="container bg-white rounded-top-4">
         <div class="row bg-white">
           <nav aria-label="breadcrumb text-light">
@@ -220,21 +221,21 @@
           <div class="row">
 
             <!-- Panel Izquierdo: Acciones Rápidas -->
-            <div class="col-md-4 pt-2 text-dark">
+            <div class="col-md-12 pt-2 text-dark">
               <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <h3 class="fw-bold mb-3 h4">Menú de Usuario</h3>
                 <p id="user-info" class="text-muted small">Cargando estado de la sesión...</p>
-                <p class="text-muted small mb-3"><a href="change-password.html"
+                <!-- <p class="text-muted small mb-3"><a href="change-password.html"
                     class="btn btn-outline-info w-100 fw-semibold">Cambiar Contraseña</a></p>
                 <div class="d-grid gap-2">
                   <button class="btn btn-outline-danger w-100 fw-semibold" onclick="logout()">
                     <i class="fa fa-sign-out-alt me-2"></i>Cerrar Sesión
                   </button>
-                </div>
+                </div> -->
                 <!-- MENU SEGUN CASO -->
-                <div id="menu-dinamico">
+                <!-- <div id="menu-dinamico">
                   <p class="text-muted small mb-0">Cargando opciones del perfil...</p>
-                </div>
+                </div> -->
               </div>
             </div>
 
@@ -520,6 +521,7 @@
     <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
     <script src="assets/js/custom.js"></script>
+    <script src="assets/js/dashboard-shell.js"></script>
 
     <!-- Lógica Única de Carga del Perfil y Logout -->
     <script src="auth-check.js"></script>

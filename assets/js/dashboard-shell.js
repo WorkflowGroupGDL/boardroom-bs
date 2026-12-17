@@ -8,6 +8,13 @@
         cursos: {
             title: 'Cursos & Diplomados',
             items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
                 { type: 'section', label: 'Módulos Operativos' },
                 { type: 'tab', tab: 'inscripciones', label: 'Inscripciones y Pagos', icon: 'fas fa-user-plus' },
                 { type: 'tab', tab: 'academico', label: 'Académico y Constancias', icon: 'fas fa-certificate' },
@@ -16,12 +23,20 @@
                 { type: 'section', label: 'Accesos del Sistema' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
-                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' }
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
         },
         'control-escolar': {
             title: 'Control Escolar',
             items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
                 { type: 'section', label: 'Gestión Académica' },
                 { type: 'tab', tab: 'academico', label: 'Ciclos, RVOE y Planes', icon: 'fas fa-university' },
                 { type: 'tab', tab: 'materias', label: 'Materias', icon: 'fas fa-book' },
@@ -43,12 +58,20 @@
                 { type: 'divider' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
-                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' }
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
         },
         noticias: {
             title: 'Editor de Noticias',
             items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
                 { type: 'section', label: 'Redacción y Prensa' },
                 { type: 'action', action: 'new-noticia', label: 'Nueva Noticia', icon: 'fas fa-plus-circle' },
                 { type: 'action', action: 'focus-list', label: 'Noticias Registradas', icon: 'fas fa-list-alt' },
@@ -57,30 +80,136 @@
                 { type: 'section', label: 'Paneles' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
-                { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' }
+                { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
+            ]
+        },
+        newsletters: {
+            title: 'Editor de Newsletters',
+            items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
+                { type: 'section', label: 'Redacción y Prensa' },
+                { type: 'action', action: 'new-noticia', label: 'Nueva Noticia', icon: 'fas fa-plus-circle' },
+                { type: 'action', action: 'focus-list', label: 'Noticias Registradas', icon: 'fas fa-list-alt' },
+                { type: 'link', href: 'noticias.html', label: 'Ver Portal Público', icon: 'fas fa-external-link-alt', external: true },
+                { type: 'divider' },
+                { type: 'section', label: 'Paneles' },
+                { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
+                { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
+                { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
         },
         portal: {
             title: 'Portal Ejecutivo',
             items: [
                 { type: 'section', label: 'Mi Cuenta y Perfil' },
-                { type: 'anchor', href: '#sec-perfil', label: 'Información Personal', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
                 { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
                 { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
                 { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
                 { type: 'divider' },
                 { type: 'section', label: 'Administración' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
-                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' }
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
+            ]
+        },
+        changepassword: {
+            title: 'Change Password',
+            items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
+                { type: 'section', label: 'Administración' },
+                { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
+                { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
         }
     };
 
-    function buildSidebarHtml(contextKey) {
+    const CONTEXT_REQUIRED_PAGE = {
+        cursos: 'admin-cursos.html',
+        'control-escolar': 'administracion.html',
+        noticias: 'admin-noticias.html',
+        newsletters: 'admin-newsletters.html'
+    };
+
+    function normalizarPagina(href = '') {
+        try {
+            const limpia = String(href).split('?')[0].split('#')[0].trim();
+            return (limpia.split('/').pop() || '').toLowerCase();
+        } catch {
+            return '';
+        }
+    }
+
+    function filtrarItemsPorAutorizacion(items, menuState) {
+        const esAdminPrivilegiado = ['admin', 'superadmin', 'super_admin', 'administrador'].includes(
+            String(menuState?.rol || '').trim().toLowerCase()
+        );
+
+        const itemPermitido = (item) => {
+            if (item.type === 'section' || item.type === 'divider') return true;
+            if (item.type === 'anchor') return true;
+            if (item.type === 'link') {
+                const pagina = normalizarPagina(item.href);
+                if (pagina === 'change-password.html' || pagina === 'noticias.html') return true;
+                if (esAdminPrivilegiado) return true;
+                return typeof menuState?.isAuthorizedHref === 'function'
+                    ? menuState.isAuthorizedHref(item.href)
+                    : false;
+            }
+            if (item.type === 'tab' || item.type === 'action') {
+                return Boolean(menuState?.authorized);
+            }
+            return false;
+        };
+
+        const filtrados = items.filter(itemPermitido);
+        const limpios = [];
+
+        for (let i = 0; i < filtrados.length; i++) {
+            const actual = filtrados[i];
+            const siguiente = filtrados[i + 1];
+
+            if (actual.type === 'section') {
+                if (!siguiente || siguiente.type === 'section' || siguiente.type === 'divider') {
+                    continue;
+                }
+            }
+            if (actual.type === 'divider') {
+                if (!limpios.length || limpios[limpios.length - 1].type === 'divider' || !siguiente) {
+                    continue;
+                }
+            }
+            limpios.push(actual);
+        }
+
+        return limpios;
+    }
+
+    function buildSidebarHtml(contextKey, menuState) {
         const config = NAV_BY_CONTEXT[contextKey] || NAV_BY_CONTEXT.portal;
-        const navItemsHtml = config.items
+        const itemsAutorizados = filtrarItemsPorAutorizacion(config.items, menuState);
+
+        const navItemsHtml = itemsAutorizados
             .map((item) => {
                 if (item.type === 'section') {
                     return `<div class="bbs-sidebar-section-title">${item.label}</div>`;
@@ -126,9 +255,14 @@
               <i class="fas fa-chevron-left"></i>
             </button>
           </div>
+          <div id="menu-dinamico">
+          </div>
           <nav class="bbs-sidebar-nav">
             ${navItemsHtml}
           </nav>
+          <button type="button" class="btn btn-outline-danger w-100 fw-semibold mt-3" onclick="logout()">
+            <i class="fa fa-sign-out-alt me-2"></i>Cerrar Sesión
+          </button>
         </div>
         <div class="bbs-sidebar-footer">
           <div class="bbs-sidebar-footer-info">Vista 100% ancho activa</div>
@@ -167,8 +301,6 @@
             wrapper.classList.add('is-collapsed');
         }
 
-        wrapper.insertAdjacentHTML('afterbegin', buildSidebarHtml(contextKey));
-
         const mainArea = document.createElement('div');
         mainArea.className = 'bbs-dash-main';
 
@@ -179,70 +311,108 @@
         wrapper.appendChild(mainArea);
         innerContainer.appendChild(wrapper);
 
-        const toggleCollapse = () => {
-            wrapper.classList.toggle('is-collapsed');
-            localStorage.setItem(COLLAPSE_STORAGE_KEY, wrapper.classList.contains('is-collapsed') ? '1' : '0');
-        };
+        let inicializado = false;
 
-        document.getElementById('bbsSidebarToggle')?.addEventListener('click', toggleCollapse);
-        document.getElementById('bbsSidebarMobileToggle')?.addEventListener('click', toggleCollapse);
-        document.getElementById('bbsSidebarBackdrop')?.addEventListener('click', () => {
-            wrapper.classList.add('is-collapsed');
-            localStorage.setItem(COLLAPSE_STORAGE_KEY, '1');
-        });
+        const inicializarConMenu = (menuState) => {
+            if (inicializado) return;
+            inicializado = true;
 
-        // Sincronizar con pestañas existentes (.tab-btn[data-tab])
-        const pageTabButtons = hostSection.querySelectorAll('.tab-btn[data-tab]');
-        if (pageTabButtons.length) {
-            const initialActive = hostSection.querySelector('.tab-btn.active[data-tab]')?.dataset.tab || pageTabButtons[0].dataset.tab;
-            syncActiveTab(wrapper, initialActive);
+            const paginaRequerida = CONTEXT_REQUIRED_PAGE[contextKey];
+            const esAdminPrivilegiado = ['admin', 'superadmin', 'super_admin', 'administrador'].includes(
+                String(menuState?.rol || '').trim().toLowerCase()
+            );
 
-            pageTabButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    syncActiveTab(wrapper, btn.dataset.tab);
-                });
+            if (
+                paginaRequerida &&
+                !esAdminPrivilegiado &&
+                typeof menuState?.isAuthorizedHref === 'function' &&
+                !menuState.isAuthorizedHref(paginaRequerida)
+            ) {
+                mainArea.innerHTML = `
+                  <div class="alert alert-danger m-4">
+                    Tu perfil (<strong>${menuState.rol || 'sin rol'}</strong>) no tiene acceso a este módulo.
+                  </div>
+                `;
+                return;
+            }
+
+            wrapper.insertAdjacentHTML('afterbegin', buildSidebarHtml(contextKey, menuState));
+
+            const toggleCollapse = () => {
+                wrapper.classList.toggle('is-collapsed');
+                localStorage.setItem(COLLAPSE_STORAGE_KEY, wrapper.classList.contains('is-collapsed') ? '1' : '0');
+            };
+
+            document.getElementById('bbsSidebarToggle')?.addEventListener('click', toggleCollapse);
+            document.getElementById('bbsSidebarMobileToggle')?.addEventListener('click', toggleCollapse);
+            document.getElementById('bbsSidebarBackdrop')?.addEventListener('click', () => {
+                wrapper.classList.add('is-collapsed');
+                localStorage.setItem(COLLAPSE_STORAGE_KEY, '1');
             });
 
-            wrapper.querySelectorAll('.bbs-side-link[data-bbs-tab]').forEach((sideBtn) => {
-                sideBtn.addEventListener('click', () => {
-                    const targetTab = sideBtn.getAttribute('data-bbs-tab');
-                    const matchingBtn = hostSection.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
-                    if (matchingBtn) {
-                        matchingBtn.click();
+            // Sincronizar con pestañas existentes (.tab-btn[data-tab])
+            const pageTabButtons = hostSection.querySelectorAll('.tab-btn[data-tab]');
+            if (pageTabButtons.length) {
+                const initialActive =
+                    hostSection.querySelector('.tab-btn.active[data-tab]')?.dataset.tab ||
+                    pageTabButtons[0].dataset.tab;
+                syncActiveTab(wrapper, initialActive);
+
+                pageTabButtons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        syncActiveTab(wrapper, btn.dataset.tab);
+                    });
+                });
+
+                wrapper.querySelectorAll('.bbs-side-link[data-bbs-tab]').forEach((sideBtn) => {
+                    sideBtn.addEventListener('click', () => {
+                        const targetTab = sideBtn.getAttribute('data-bbs-tab');
+                        const matchingBtn = hostSection.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
+                        if (matchingBtn) {
+                            matchingBtn.click();
+                        }
+                        syncActiveTab(wrapper, targetTab);
+                        if (window.innerWidth < 768) {
+                            wrapper.classList.add('is-collapsed');
+                        }
+                    });
+                });
+            }
+
+            // Acciones específicas para Editor de Noticias
+            wrapper.querySelectorAll('.bbs-side-link[data-bbs-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-bbs-action');
+                    if (action === 'new-noticia') {
+                        document.getElementById('btnLimpiarNoticia')?.click();
+                        document.getElementById('noticia_titulo')?.focus();
+                    } else if (action === 'focus-list') {
+                        document.getElementById('noticiasTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
-                    syncActiveTab(wrapper, targetTab);
                     if (window.innerWidth < 768) {
                         wrapper.classList.add('is-collapsed');
                     }
                 });
             });
+
+            // Resaltar anclas en Portal Ejecutivo
+            wrapper.querySelectorAll('.bbs-side-link[href^="#sec-"]').forEach((anchor) => {
+                anchor.addEventListener('click', () => {
+                    wrapper.querySelectorAll('.bbs-side-link[href^="#sec-"]').forEach((a) => a.classList.remove('active'));
+                    anchor.classList.add('active');
+                    if (window.innerWidth < 768) {
+                        wrapper.classList.add('is-collapsed');
+                    }
+                });
+            });
+        };
+
+        if (window.BBS_MENU_STATE?.loaded) {
+            inicializarConMenu(window.BBS_MENU_STATE);
+        } else {
+            document.addEventListener('bbs:menu-ready', (ev) => {
+                inicializarConMenu(ev.detail || {});
+            }, { once: true });
         }
-
-        // Acciones específicas para Editor de Noticias
-        wrapper.querySelectorAll('.bbs-side-link[data-bbs-action]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const action = btn.getAttribute('data-bbs-action');
-                if (action === 'new-noticia') {
-                    document.getElementById('btnLimpiarNoticia')?.click();
-                    document.getElementById('noticia_titulo')?.focus();
-                } else if (action === 'focus-list') {
-                    document.getElementById('noticiasTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                if (window.innerWidth < 768) {
-                    wrapper.classList.add('is-collapsed');
-                }
-            });
-        });
-
-        // Resaltar anclas en Portal Ejecutivo
-        wrapper.querySelectorAll('.bbs-side-link[href^="#sec-"]').forEach((anchor) => {
-            anchor.addEventListener('click', () => {
-                wrapper.querySelectorAll('.bbs-side-link[href^="#sec-"]').forEach((a) => a.classList.remove('active'));
-                anchor.classList.add('active');
-                if (window.innerWidth < 768) {
-                    wrapper.classList.add('is-collapsed');
-                }
-            });
-        });
     });
 })();
