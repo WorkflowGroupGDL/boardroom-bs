@@ -898,6 +898,29 @@
                                 <button type="submit" class="admin-btn">Guardar Plan de Estudio</button>
                             </form>
                         </div>
+
+                        <div class="admin-card">
+                            <h3>Confirmar Cohorte y Notificar Alianzas</h3>
+                            <form id="form-confirmar-cohorte">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Cohorte / Generación
+                                        <input type="text" class="admin-input" name="cohorte"
+                                            placeholder="Cohorte-2027-01" required />
+                                    </label>
+                                    <label class="admin-field">Fecha Inicio
+                                        <input type="date" class="admin-input" name="fecha_inicio" required />
+                                    </label>
+                                    <label class="admin-field">Programa / Clave Plan (opcional)
+                                        <input type="text" class="admin-input" name="programa" placeholder="MBA-EJ" />
+                                    </label>
+                                    <label class="admin-field">Códigos Alianza (separados por coma, opcional)
+                                        <input type="text" class="admin-input" name="codigos_raw"
+                                            placeholder="TRANTIA-BBS, PARTNER2027" />
+                                    </label>
+                                </div>
+                                <button type="submit" class="admin-btn">Confirmar Cohorte</button>
+                            </form>
+                        </div>
                     </div>
 
                     <!-- 2. MATERIAS -->
@@ -1007,6 +1030,20 @@
                                     <label class="admin-field">CURP
                                         <input type="text" class="admin-input" name="curp" />
                                     </label>
+                                    <label class="admin-field">RFC
+                                        <input type="text" class="admin-input" name="rfc" maxlength="13"
+                                            placeholder="XAXX010101000" />
+                                    </label>
+                                    <label class="admin-field">Tipo de Persona
+                                        <select class="admin-input" name="tipo_persona">
+                                            <option value="persona_fisica">persona_fisica</option>
+                                            <option value="persona_moral">persona_moral</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Código Referido / Alianza
+                                        <input type="text" class="admin-input" name="codigo_referido"
+                                            placeholder="Opcional" />
+                                    </label>
                                     <label class="admin-field">Empresa Actual
                                         <input type="text" class="admin-input" name="empresa_actual" />
                                     </label>
@@ -1015,6 +1052,70 @@
                                     </label>
                                 </div>
                                 <button type="submit" class="admin-btn">Guardar Persona</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Inscripción Directa a Programa y Cohorte (Con RFC, Cohorte y Alianza)</h3>
+                            <form id="form-inscripcion-directa">
+                                <div class="admin-grid">
+                                    <label class="admin-field">Nombre
+                                        <input type="text" class="admin-input" name="nombre" required />
+                                    </label>
+                                    <label class="admin-field">Apellido Paterno
+                                        <input type="text" class="admin-input" name="apellido_paterno" required />
+                                    </label>
+                                    <label class="admin-field">Apellido Materno
+                                        <input type="text" class="admin-input" name="apellido_materno" />
+                                    </label>
+                                    <label class="admin-field">Correo Electrónico
+                                        <input type="email" class="admin-input" name="email" required />
+                                    </label>
+                                    <label class="admin-field">Teléfono
+                                        <input type="text" class="admin-input" name="telefono" />
+                                    </label>
+                                    <label class="admin-field">RFC
+                                        <input type="text" class="admin-input" name="rfc" maxlength="13"
+                                            placeholder="XAXX010101000" />
+                                    </label>
+                                    <label class="admin-field">Tipo de Persona
+                                        <select class="admin-input" name="tipo_persona">
+                                            <option value="persona_fisica">persona_fisica</option>
+                                            <option value="persona_moral">persona_moral</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Plan de Estudio (plan_id)
+                                        <select class="admin-input" id="select-plan-inscripcion-dir" name="plan_id"
+                                            required>
+                                            <option value="">Selecciona plan...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Ciclo de Ingreso (ciclo_ingreso_id)
+                                        <select class="admin-input" id="select-ciclo-inscripcion-dir"
+                                            name="ciclo_ingreso_id" required>
+                                            <option value="">Selecciona ciclo...</option>
+                                        </select>
+                                    </label>
+                                    <label class="admin-field">Cohorte / Generación
+                                        <input type="text" class="admin-input" name="cohorte"
+                                            placeholder="2027-1 / Cohorte Cero" />
+                                    </label>
+                                    <label class="admin-field">Código Alianza / Referido
+                                        <input type="text" class="admin-input" name="codigo_alianza"
+                                            placeholder="TRANTIA-BBS / código" />
+                                    </label>
+                                    <label class="admin-field">Escalón Aplicado
+                                        <input type="number" step="0.01" class="admin-input" name="escalon_aplicado" />
+                                    </label>
+                                    <label class="admin-field">No. Personas Grupo
+                                        <input type="number" min="1" class="admin-input" name="numero_personas_grupo"
+                                            value="1" />
+                                    </label>
+                                </div>
+                                <div class="row-actions">
+                                    <button type="submit" class="admin-btn">Registrar Inscripción en BD y
+                                        HubSpot</button>
+                                </div>
                             </form>
                         </div>
 
@@ -2086,6 +2187,36 @@
                                 </table>
                             </div>
                         </div>
+
+                        <div class="admin-card">
+                            <div class="table-toolbar">
+                                <h3 style="margin:0;">Liquidaciones Emitidas y Reconciliación HubSpot</h3>
+                                <div class="row-actions">
+                                    <button type="button" id="btn-reconciliar-hs-alianzas"
+                                        class="admin-btn secondary sm">Reconciliar Referidos en HubSpot</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive-box">
+                                <table class="ce-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Folio</th>
+                                            <th>Aliado / Código</th>
+                                            <th>Comisiones</th>
+                                            <th>Monto Total</th>
+                                            <th>Método / Referencia</th>
+                                            <th>Fecha Pago</th>
+                                            <th>Estatus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-liquidaciones">
+                                        <tr>
+                                            <td colspan="7" class="text-muted">Sin liquidaciones registradas.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- 14. SERVICIO SOCIAL, PRÁCTICAS Y TITULACIÓN -->
@@ -2633,6 +2764,7 @@
                     alianzas: [],
                     referidosAliado: [],
                     comisiones: [],
+                    liquidaciones: [],
                     servicioPracticas: [],
                     procesosTitulacion: [],
                     avisos: [],
@@ -2866,7 +2998,7 @@
                         `<option value="${escapeHtml(c.ciclo_id)}">${escapeHtml(c.codigo_ciclo)} — ${escapeHtml(c.nombre_ciclo)}</option>`
                     ).join('');
 
-                    ['select-ciclo-grupo', 'select-ciclo-matricular'].forEach((id) => {
+                    ['select-ciclo-grupo', 'select-ciclo-matricular', 'select-ciclo-inscripcion-dir'].forEach((id) => {
                         setSelectOptions(id, `<option value="">Selecciona ciclo...</option>${ciclosOpts}`);
                     });
                     setSelectOptions('filtro-ciclo-grupos', `<option value="">Todos los ciclos</option>${ciclosOpts}`);
@@ -3033,6 +3165,7 @@
                     const planOpts = Array.from(planesMap.entries()).map(([id, txt]) => `<option value="${escapeHtml(id)}">${escapeHtml(txt)}</option>`).join('');
                     setSelectOptions('select-plan-materia', `<option value="">Selecciona plan...</option>${planOpts}`);
                     setSelectOptions('select-plan-matricular', `<option value="">Solo matricular sin plan...</option>${planOpts}`);
+                    setSelectOptions('select-plan-inscripcion-dir', `<option value="">Selecciona plan...</option>${planOpts}`);
                     setSelectOptions('filtro-plan-materias', `<option value="">Todos los planes</option>${planOpts}`);
                 }
 
@@ -3245,7 +3378,7 @@
                         return `
                             <tr>
                                 <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(p.email_personal)}</span></td>
-                                <td>${escapeHtml(p.telefono_movil || '—')}<br><span class="text-muted">${escapeHtml(p.empresa_actual || '')}</span></td>
+                                <td>${escapeHtml(p.telefono_movil || '—')}${p.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(p.rfc)}</span>` : ''}<br><span class="text-muted">${escapeHtml(p.empresa_actual || '')}</span></td>
                                 <td><span class="ce-badge neutral">${escapeHtml(rolTxt)}</span></td>
                                 <td>
                                     <div class="row-actions">
@@ -3268,6 +3401,8 @@
                                 { name: 'email_personal', label: 'Correo Personal', value: p.email_personal },
                                 { name: 'telefono_movil', label: 'Teléfono Móvil', value: p.telefono_movil },
                                 { name: 'curp', label: 'CURP', value: p.curp },
+                                { name: 'rfc', label: 'RFC', value: p.rfc },
+                                { name: 'tipo_persona', label: 'Tipo de Persona', type: 'select', value: p.tipo_persona || 'persona_fisica', options: [{ value: 'persona_fisica', label: 'persona_fisica' }, { value: 'persona_moral', label: 'persona_moral' }] },
                                 { name: 'empresa_actual', label: 'Empresa Actual', value: p.empresa_actual },
                                 { name: 'puesto_actual', label: 'Puesto Actual', value: p.puesto_actual }
                             ]);
@@ -3351,7 +3486,7 @@
                         return `
                             <tr>
                                 <td><strong>${escapeHtml(a.matricula)}</strong></td>
-                                <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span></td>
+                                <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span>${a.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(a.rfc)}</span>` : ''}</td>
                                 <td>${a.nombre_plan ? `${escapeHtml(a.nombre_plan)} (#${escapeHtml(a.plan_id)})` : '<span class="text-muted">Sin inscripción</span>'}</td>
                                 <td>${aliHtml}</td>
                                 <td>${escapeHtml(a.codigo_ciclo || a.ciclo_ingreso_id || '—')} / ${escapeHtml(a.generacion || '—')}</td>
@@ -3381,6 +3516,8 @@
                                 { name: 'apellido_materno', label: 'Apellido Materno', value: a.apellido_materno },
                                 { name: 'telefono_movil', label: 'Teléfono Móvil', value: a.telefono_movil },
                                 { name: 'curp', label: 'CURP', value: a.curp },
+                                { name: 'rfc', label: 'RFC', value: a.rfc },
+                                { name: 'tipo_persona', label: 'Tipo de Persona', type: 'select', value: a.tipo_persona || 'persona_fisica', options: [{ value: 'persona_fisica', label: 'persona_fisica' }, { value: 'persona_moral', label: 'persona_moral' }] },
                                 { name: 'empresa_actual', label: 'Empresa Actual', value: a.empresa_actual },
                                 { name: 'puesto_actual', label: 'Puesto Actual', value: a.puesto_actual },
                                 { name: 'estatus_general', label: 'Estatus General', type: 'select', value: a.estatus_general, options: estatusOpts }
@@ -4008,12 +4145,24 @@
 
                     tbody.querySelectorAll('.btn-abonar').forEach((btn) => {
                         btn.addEventListener('click', async () => {
+                            const cargoObj = state.cargos.find((x) => String(x.cargo_id) === String(btn.dataset.id));
                             const montoStr = prompt(`Monto a registrar (Saldo pendiente: $${btn.dataset.saldo}):`, btn.dataset.saldo);
                             if (!montoStr) return;
+                            const referenciaPago = (prompt('Referencia de pago / SPEI (opcional):', '') || '').trim() || null;
+                            const planPago = ((prompt('Plan de pago (contado / mensualidades):', 'contado') || 'contado').trim().toLowerCase() === 'mensualidades') ? 'mensualidades' : 'contado';
+                            const numPago = Math.max(1, Number(prompt('Número de pago:', '1') || 1));
                             try {
                                 const res = await apiFetch('/api/finanzas/pagos', {
                                     method: 'POST',
-                                    body: JSON.stringify({ cargo_id: btn.dataset.id, monto_pagado: Number(montoStr), metodo_pago: 'transferencia' })
+                                    body: JSON.stringify({
+                                        cargo_id: btn.dataset.id,
+                                        inscripcion_id: cargoObj?.inscripcion_id || null,
+                                        monto_pagado: Number(montoStr),
+                                        metodo_pago: 'transferencia',
+                                        referencia_pago: referenciaPago,
+                                        plan: planPago,
+                                        numero_de_pago: numPago
+                                    })
                                 });
                                 logSalida(res); await Promise.allSettled([cargarFinanzas(), cargarComisiones()]);
                             } catch (err) { logSalida({ ok: false, error: err.message }); }
@@ -4090,12 +4239,11 @@
                 document.getElementById('form-asignar-beca')?.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const payload = normalizarPayload(e.target, {
-                        beca_id: { type: 'number' },
                         porcentaje_autorizado: { type: 'number' }
                     });
                     try {
-                        const res = await apiFetch('/api/finanzas/becas-alumno', { method: 'POST', body: JSON.stringify(payload) });
-                        logSalida(res); e.target.reset();
+                        const res = await apiFetch('/api/finanzas/becas/asignar', { method: 'POST', body: JSON.stringify(payload) });
+                        logSalida(res); e.target.reset(); await cargarFinanzas();
                     } catch (err) { logSalida({ ok: false, error: err.message }); }
                 });
                 document.getElementById('form-crear-cargo')?.addEventListener('submit', async (e) => {
@@ -4297,15 +4445,94 @@
                 document.getElementById('btn-aprobar-disponibles')?.addEventListener('click', () => aprobarComisionesDisponibles().catch((e) => logSalida({ ok: false, error: e.message })));
                 document.getElementById('btn-buscar-comisiones')?.addEventListener('click', () => cargarComisiones().catch((e) => logSalida({ ok: false, error: e.message })));
 
+                document.getElementById('form-inscripcion-directa')?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const payload = normalizarPayload(e.target, {
+                        plan_id: { type: 'number' },
+                        ciclo_ingreso_id: { type: 'number' },
+                        escalon_aplicado: { type: 'number' },
+                        numero_personas_grupo: { type: 'number', default: 1 }
+                    });
+                    try {
+                        const res = await apiFetch('/api/personas/inscripciones', {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+                        logSalida(res);
+                        e.target.reset();
+                        await Promise.allSettled([cargarPersonas(), cargarAlumnos(), cargarCierre()]);
+                    } catch (err) { logSalida({ ok: false, error: err.message }); }
+                });
+
+                document.getElementById('form-confirmar-cohorte')?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    const codigosRaw = String(fd.get('codigos_raw') || '').trim();
+                    const codigos = codigosRaw
+                        ? codigosRaw.split(',').map((s) => s.trim()).filter(Boolean)
+                        : undefined;
+                    const payload = {
+                        cohorte: String(fd.get('cohorte') || '').trim(),
+                        fecha_inicio: String(fd.get('fecha_inicio') || '').trim(),
+                        programa: String(fd.get('programa') || '').trim() || null,
+                        ...(codigos && codigos.length ? { codigos } : {})
+                    };
+                    try {
+                        const res = await apiFetch('/api/cohortes/confirmar', {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+                        logSalida(res);
+                        e.target.reset();
+                    } catch (err) { logSalida({ ok: false, error: err.message }); }
+                });
+
+                async function cargarLiquidaciones() {
+                    const res = await apiFetch('/api/alianzas/liquidaciones');
+                    const rows = res.data || [];
+                    state.liquidaciones = rows;
+                    const tbody = document.getElementById('tbody-liquidaciones');
+                    if (!tbody) return;
+                    if (!rows.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Sin liquidaciones registradas.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = rows.map((l) => `
+                        <tr>
+                            <td><strong>${escapeHtml(l.folio_liquidacion)}</strong></td>
+                            <td><strong>${escapeHtml(l.nombre_aliado || '')}</strong><br><span class="text-muted">${escapeHtml(l.codigo_referido || '')}</span></td>
+                            <td>${escapeHtml(l.total_comisiones ?? 0)}</td>
+                            <td><strong>$${escapeHtml(l.monto_total)}</strong> ${escapeHtml(l.moneda || 'MXN')}</td>
+                            <td>${escapeHtml(l.metodo_pago || 'transferencia')}${l.referencia_pago ? `<br><span class="text-muted">${escapeHtml(l.referencia_pago)}</span>` : ''}</td>
+                            <td>${escapeHtml(String(l.fecha_pago || l.fecha_corte || '').slice(0, 10) || '—')}</td>
+                            <td><span class="ce-badge ${l.estatus === 'pagada' ? 'ok' : 'neutral'}">${escapeHtml(l.estatus || '')}</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                document.getElementById('btn-reconciliar-hs-alianzas')?.addEventListener('click', async () => {
+                    try {
+                        const res = await apiFetch('/api/alianzas/hubspot/reconciliar', {
+                            method: 'POST',
+                            body: JSON.stringify({ limite: 100 })
+                        });
+                        logSalida(res);
+                    } catch (err) { logSalida({ ok: false, error: err.message }); }
+                });
+
                 document.getElementById('form-liquidar-comisiones')?.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const payload = normalizarPayload(e.target);
                     try {
-                        const res = await apiFetch('/api/alianzas/comisiones/liquidar', {
+                        const res = await apiFetch('/api/alianzas/liquidaciones', {
                             method: 'POST',
-                            body: JSON.stringify(payload)
+                            body: JSON.stringify({
+                                aliado_id: payload.aliado_id,
+                                referencia_pago: payload.referencia_liquidacion || payload.referencia_pago || null,
+                                fecha_pago: payload.fecha_liquidacion || payload.fecha_pago || null
+                            })
                         });
-                        logSalida(res); e.target.reset(); await cargarComisiones();
+                        logSalida(res); e.target.reset(); await Promise.allSettled([cargarComisiones(), cargarLiquidaciones()]);
                     } catch (err) { logSalida({ ok: false, error: err.message }); }
                 });
 
@@ -4521,6 +4748,7 @@
                         cargarFinanzas(),
                         cargarAlianzas(),
                         cargarComisiones(),
+                        cargarLiquidaciones(),
                         cargarTitulacion(),
                         cargarSistema(),
                         cargarAuditoria()
