@@ -780,6 +780,20 @@
                       }
 
                       let enviando = false;
+                      function mostrar(mensaje, tipo = "info") {
+                        alerta.className = `alert alert-${tipo} mt-3 mb-0`;
+                        alerta.textContent = mensaje;
+                        alerta.classList.remove("d-none");
+                      }
+
+                      function textoCasilla(id) {
+                        const input = document.getElementById(id);
+                        if (!input) return "";
+                        const label = form.querySelector(`label[for="${id}"]`);
+                        return (label?.textContent || input.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ");
+                      }
+
+                      const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
                       function leerUtmHidden() {
                         const val = (document.getElementById("inputUtmSource")?.value || "").trim();
                         return val || null;
