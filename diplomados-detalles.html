@@ -137,20 +137,18 @@
         margin-right: 15px;
         /* Espacio opcional entre elementos */
       }
-
+    
       .bbs-card {
         background: #ffffff;
         border: 1px solid rgba(0, 30, 96, 0.12);
         border-radius: 16px;
         box-shadow: 0 8px 24px rgba(0, 30, 96, 0.06);
       }
-
       .bbs-certainty-box {
         background: #f8f9fa;
         border: 1px solid rgba(0, 30, 96, 0.12);
         border-radius: 16px;
       }
-
       .bbs-btn-gold {
         background-color: #001E60;
         border: 1px solid #001E60;
@@ -158,14 +156,13 @@
         border-radius: 12px;
         font-weight: 700;
       }
-
       .bbs-btn-gold:hover,
       .bbs-btn-gold:focus {
         background-color: #001440;
         border-color: #001440;
         color: #ffffff;
       }
-    </style>
+        </style>
 
   </head>
 
@@ -662,73 +659,6 @@
                           </div>
                         </div>
 
-                        <input type="hidden" id="tipo_oferta_form" name="tipo_oferta_form" value="diplomado">
-                        <input type="hidden" id="inputUtmSource" name="inputUtmSource" value="">
-                        <input type="hidden" id="inputCohorte" name="inputCohorte" value="">
-
-                        <div class="row">
-                          <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                              <select id="inputTipoPersona" name="inputTipoPersona"
-                                class="form-select rounded-3 bg-light">
-                                <option value="" selected>Sin especificar</option>
-                                <option value="persona_fisica">Persona física</option>
-                                <option value="persona_moral">Persona moral</option>
-                              </select>
-                              <label for="inputTipoPersona">Tipo de persona</label>
-                            </div>
-                          </div>
-                          <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                              <input type="text" class="form-control rounded-3 bg-light" id="inputRfc" name="inputRfc"
-                                placeholder="RFC (opcional)" maxlength="13">
-                              <label for="inputRfc">RFC (opcional)</label>
-                            </div>
-                          </div>
-                          <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                              <input type="text" class="form-control rounded-3 bg-light" id="inputCurp" name="inputCurp"
-                                placeholder="CURP (opcional)" maxlength="18">
-                              <label for="inputCurp">CURP (opcional)</label>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="row">
-                          <div class="col-md-6">
-                            <div class="form-floating mb-3">
-                              <input type="text" class="form-control rounded-3 bg-light" id="inputCodigoAlianza"
-                                name="inputCodigoAlianza" placeholder="Código de alianza o referido">
-                              <label for="inputCodigoAlianza">Código de alianza / referido</label>
-                            </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="form-floating mb-3">
-                              <input type="text" class="form-control rounded-3 bg-light" id="inputLinkedIn"
-                                name="inputLinkedIn" placeholder="URL de tu perfil de LinkedIn">
-                              <label for="inputLinkedIn">URL de tu perfil de LinkedIn</label>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="row">
-                          <div class="col-md-6">
-                            <div class="form-floating mb-3">
-                              <input type="password" class="form-control rounded-3 bg-light" id="inputPassword"
-                                name="inputPassword" placeholder="Contraseña" minlength="6" required>
-                              <label for="inputPassword">Contraseña*</label>
-                            </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="form-floating mb-3">
-                              <input type="password" class="form-control rounded-3 bg-light" id="confirmPassword"
-                                name="confirmPassword" placeholder="Confirmar Contraseña" minlength="6" required>
-                              <label for="confirmPassword">Confirmar Contraseña*</label>
-                            </div>
-                          </div>
-                        </div>
-                        <div id="errorPassword" class="small mb-2 text-danger fw-bold"></div>
-
                         <div class="form-check mb-3">
                           <input class="form-check-input" type="checkbox" id="consentimientoDatos" required>
                           <label class="form-check-label small" for="consentimientoDatos">
@@ -744,6 +674,67 @@
                             electrónico.
                           </label>
                         </div>
+
+                        
+                        <input type="hidden" id="tipo_oferta_form" name="tipo_oferta_form" value="diplomado">
+                        <input type="hidden" id="inputUtmSource" name="inputUtmSource" value="">
+                        <input type="hidden" id="inputCohorte" name="inputCohorte" value="">
+
+                        <div class="row">
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <select id="inputTipoPersona" name="inputTipoPersona" class="form-select rounded-3 bg-light">
+                                <option value="" selected>Sin especificar</option>
+                                <option value="persona_fisica">Persona física</option>
+                                <option value="persona_moral">Persona moral</option>
+                              </select>
+                              <label for="inputTipoPersona">Tipo de persona</label>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputRfc" name="inputRfc" placeholder="RFC (opcional)" maxlength="13">
+                              <label for="inputRfc">RFC (opcional)</label>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputCurp" name="inputCurp" placeholder="CURP (opcional)" maxlength="18">
+                              <label for="inputCurp">CURP (opcional)</label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputCodigoAlianza" name="inputCodigoAlianza" placeholder="Código de alianza o referido">
+                              <label for="inputCodigoAlianza">Código de alianza / referido</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputLinkedIn" name="inputLinkedIn" placeholder="URL de tu perfil de LinkedIn">
+                              <label for="inputLinkedIn">URL de tu perfil de LinkedIn</label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="password" class="form-control rounded-3 bg-light" id="inputPassword" name="inputPassword" placeholder="Contraseña" minlength="6" required>
+                              <label for="inputPassword">Contraseña*</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="password" class="form-control rounded-3 bg-light" id="confirmPassword" name="confirmPassword" placeholder="Confirmar Contraseña" minlength="6" required>
+                              <label for="confirmPassword">Confirmar Contraseña*</label>
+                            </div>
+                          </div>
+                        </div>
+                        <div id="errorPassword" class="small mb-2 text-danger fw-bold"></div>
 
                         <div class="cf-turnstile mb-3" data-sitekey="0x4AAAAAAFWExkDzgS2KJft-" data-action="consulting">
                         </div>
@@ -851,30 +842,55 @@
                       }
 
                       function resolverCursoId() {
+                        const candidatos = [];
+
                         const hiddenId = document.getElementById("curso_id_form")?.value?.trim();
-                        if (hiddenId && /^\d+$/.test(hiddenId)) return Number(hiddenId);
+                        if (hiddenId) candidatos.push(hiddenId);
 
                         const params = new URLSearchParams(window.location.search);
-                        const paramId = params.get("curso_id") || params.get("id");
-                        if (paramId && /^\d+$/.test(paramId.trim())) return Number(paramId.trim());
+                        const paramId = params.get("curso_id") || params.get("id") || params.get("diplomado_id");
+                        if (paramId) candidatos.push(paramId.trim());
 
-                        if (window.cursoActualDetalle && window.cursoActualDetalle.curso_id) {
-                          const num = Number(window.cursoActualDetalle.curso_id);
-                          if (Number.isFinite(num) && num > 0) return num;
-                        }
-
-                        try {
-                          const slugParam = params.get("slug");
-                          const cached = JSON.parse(localStorage.getItem("cursos_ws_cache") || "[]");
-                          if (Array.isArray(cached) && slugParam) {
-                            const match = cached.find(c => String(c.slug) === String(slugParam));
-                            if (match && match.curso_id) return Number(match.curso_id);
+                        const detalle = window.cursoActualDetalle || window.diplomadoActualDetalle || null;
+                        if (detalle && typeof detalle === "object") {
+                          for (const k of ["curso_id", "diplomado_id", "id", "json_id"]) {
+                            if (detalle[k] !== undefined && detalle[k] !== null && String(detalle[k]).trim() !== "") {
+                              candidatos.push(String(detalle[k]).trim());
+                            }
                           }
-                        } catch {
-                          // Ignorar error de caché
                         }
 
-                        return null;
+                        const slugParam = params.get("slug") || detalle?.slug || "";
+                        const claveParam = document.getElementById("curso_clave_form")?.value?.trim() || detalle?.clave || "";
+
+                        for (const cacheKey of ["cursos_ws_cache", "diplomados_ws_cache"]) {
+                          try {
+                            const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+                            if (!Array.isArray(cached)) continue;
+                            const match = cached.find(c =>
+                              (slugParam && String(c.slug || "") === String(slugParam)) ||
+                              (claveParam && String(c.clave || "") === String(claveParam))
+                            );
+                            if (match) {
+                              for (const k of ["curso_id", "diplomado_id", "id", "json_id"]) {
+                                if (match[k] !== undefined && match[k] !== null && String(match[k]).trim() !== "") {
+                                  candidatos.push(String(match[k]).trim());
+                                }
+                              }
+                            }
+                          } catch {
+                            // Ignorar error de caché
+                          }
+                        }
+
+                        for (const raw of candidatos) {
+                          if (/^\d+$/.test(raw)) {
+                            const num = Number(raw);
+                            if (Number.isFinite(num) && num > 0) return num;
+                          }
+                        }
+
+                        return slugParam || claveParam || candidatos[0] || null;
                       }
 
                       function separarApellidos(apellidoCompleto) {
