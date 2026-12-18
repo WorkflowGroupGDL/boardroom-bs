@@ -1104,11 +1104,14 @@
                           linkedin_url: linkedinVal,
                           utm_source: utmSource,
                           codigo_referido: codigoReferidoManual,
+                          codigo_alianza: codigoReferidoManual,
                           cohorte: cohorteVal,
-                          origen: "web_cursos_detalles",
+                          origen: "web_cursos_detalles", // usar "web_diplomados_detalles" en diplomados-detalles_2.html
+                          observaciones: notasExtra || null,
                           notas: notasExtra || null,
                           acepta_marketing: aceptaMarketing
                         };
+
 
                         enviando = true;
                         boton.disabled = true;
@@ -1483,7 +1486,7 @@
         const uno = cursoActualDetalle.precio_1x1 ?? auto;
         const grupal = cursoActualDetalle.precio_grupal ?? auto;
 
-        const mod = modEl.value;
+        const mod = String(modEl.value || '').trim().toLowerCase();
         let elegido = auto;
         if (mod === '1x1') elegido = uno;
         else if (mod === 'grupal') elegido = grupal;

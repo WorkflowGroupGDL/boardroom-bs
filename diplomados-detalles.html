@@ -1111,11 +1111,14 @@
                           linkedin_url: linkedinVal,
                           utm_source: utmSource,
                           codigo_referido: codigoReferidoManual,
+                          codigo_alianza: codigoReferidoManual,
                           cohorte: cohorteVal,
-                          origen: "web_diplomados_detalles",
+                          origen: "web_cursos_detalles", // usar "web_diplomados_detalles" en diplomados-detalles_2.html
+                          observaciones: notasExtra || null,
                           notas: notasExtra || null,
                           acepta_marketing: aceptaMarketing
                         };
+
 
                         enviando = true;
                         boton.disabled = true;
@@ -1212,14 +1215,6 @@
 
       </div>
     </section>
-
-    </div>
-    </section>
-
-
-
-
-
 
 
     <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
