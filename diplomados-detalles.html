@@ -773,17 +773,14 @@
                       ).replace(/\/+$/, "");
 
                       const INSCRIPCION_URL = `${API_BASE_URL}/api/cursos-diplomados/inscripciones`;
+
                       const HUBSPOT_SUBMIT_URL =
                         "https://api.hsforms.com/submissions/v3/integration/submit/" +
                         "44884955/9c1be1ea-cb46-4293-82f5-d8c7e6b42fec";
+
                       const MARKETING_SUBSCRIPTION_ID = 281703877;
-
-                      const ORIGEN_POR_DEFECTO =
-                        document.getElementById("tipo_oferta_form")?.value?.toLowerCase() === "diplomado"
-                          ? "web_diplomados_detalles"
-                          : "web_cursos_detalles";
-
                       const telefono = document.getElementById("mobilephone");
+
                       if (telefono) {
                         telefono.type = "tel";
                         telefono.inputMode = "tel";
@@ -791,41 +788,30 @@
                       }
 
                       let enviando = false;
-
                       function mostrar(mensaje, tipo = "info") {
                         alerta.className = `alert alert-${tipo} mt-3 mb-0`;
                         alerta.textContent = mensaje;
                         alerta.classList.remove("d-none");
                       }
 
-                      function getCookie(name) {
-                        const match = document.cookie
-                          .split(";")
-                          .map((c) => c.trim())
-                          .find((c) => c.startsWith(`${name}=`));
-                        return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : null;
+                      function textoCasilla(id) {
+                        const input = document.getElementById(id);
+                        if (!input) return "";
+                        const label = form.querySelector(`label[for="${id}"]`);
+                        return (label?.textContent || input.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ");
                       }
 
+                      const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
                       function normalizarCodigo(val) {
                         const limpio = String(val || "").trim().toUpperCase();
                         return limpio || null;
                       }
 
-                      function textoCasilla(id) {
-                        const input = document.getElementById(id);
-                        if (!input) return "";
-                        const label = form.querySelector(`label[for="${id}"]`);
-                        return (label?.textContent || input.getAttribute("aria-label") || "")
-                          .trim()
-                          .replace(/\s+/g, " ");
-                      }
-
-                      const UUID_REGEX =
-                        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
                       const paramsUrl = new URLSearchParams(window.location.search);
                       const codigoUrlInicial = normalizarCodigo(
-                        paramsUrl.get("utm_source") || paramsUrl.get("codigo_referido") || paramsUrl.get("ref")
+                        paramsUrl.get("utm_source") ||
+                        paramsUrl.get("codigo_referido") ||
+                        paramsUrl.get("ref")
                       );
                       if (codigoUrlInicial) {
                         const inputUtmEl = document.getElementById("inputUtmSource");
@@ -834,16 +820,21 @@
                         if (inputAlianzaEl && !inputAlianzaEl.value) inputAlianzaEl.value = codigoUrlInicial;
                       }
 
-                      function resolverCodigosTracking() {
-                        const utmHidden = normalizarCodigo(document.getElementById("inputUtmSource")?.value);
-                        const codigoInput = normalizarCodigo(document.getElementById("inputCodigoAlianza")?.value);
-                        const codigoReferido = codigoInput || utmHidden || codigoUrlInicial || null;
-                        const utmSource = utmHidden || codigoInput || codigoUrlInicial || null;
-                        return { utmSource, codigoReferido };
+                      function leerUtmHidden() {
+                        const utm = normalizarCodigo(document.getElementById("inputUtmSource")?.value);
+                        const ref = normalizarCodigo(document.getElementById("inputCodigoAlianza")?.value);
+                        return utm || ref || codigoUrlInicial || null;
+                      }
+
+                      function leerCodigoReferidoInput() {
+                        const ref = normalizarCodigo(document.getElementById("inputCodigoAlianza")?.value);
+                        const utm = normalizarCodigo(document.getElementById("inputUtmSource")?.value);
+                        return ref || utm || codigoUrlInicial || null;
                       }
 
                       function resolverCursoId() {
                         const candidatos = [];
+
                         const hiddenId = document.getElementById("curso_id_form")?.value?.trim();
                         if (hiddenId) candidatos.push(hiddenId);
 
@@ -874,10 +865,9 @@
                           try {
                             const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
                             if (!Array.isArray(cached)) continue;
-                            const match = cached.find(
-                              (c) =>
-                                (slugParam && String(c.slug || "").trim() === slugParam) ||
-                                (claveParam && String(c.clave || "").trim() === claveParam)
+                            const match = cached.find((c) =>
+                              (slugParam && String(c.slug || "").trim() === slugParam) ||
+                              (claveParam && String(c.clave || "").trim() === claveParam)
                             );
                             if (match) {
                               for (const k of ["curso_id", "diplomado_id", "id", "json_id"]) {
@@ -899,6 +889,7 @@
                             if (Number.isSafeInteger(num) && num > 0) return num;
                           }
                         }
+
                         return null;
                       }
 
@@ -906,7 +897,9 @@
                         const limpio = String(apellidoCompleto || "").trim().replace(/\s+/g, " ");
                         if (!limpio) return { apellido_paterno: "Por confirmar", apellido_materno: null };
                         const partes = limpio.split(" ");
-                        if (partes.length === 1) return { apellido_paterno: partes[0], apellido_materno: null };
+                        if (partes.length === 1) {
+                          return { apellido_paterno: partes[0], apellido_materno: null };
+                        }
                         return {
                           apellido_paterno: partes[0],
                           apellido_materno: partes.slice(1).join(" ")
@@ -936,13 +929,14 @@
                           });
                         }
 
-                        const hutk = getCookie("hubspotutk");
                         const payload = {
                           fields,
                           context: {
                             pageUri: location.origin + location.pathname,
                             pageName: document.title,
-                            ...(hutk ? { hutk } : {})
+                            ...(typeof getCookie === "function" && getCookie("hubspotutk")
+                              ? { hutk: getCookie("hubspotutk") }
+                              : {})
                           },
                           legalConsentOptions: {
                             consent: {
@@ -953,19 +947,20 @@
                           }
                         };
 
-                        const resp = await fetch(HUBSPOT_SUBMIT_URL, {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify(payload)
-                        });
-                        if (!resp.ok) {
-                          const errBody = await resp.text();
-                          console.warn("HubSpot submission warning:", resp.status, errBody);
+                        try {
+                          await fetch(HUBSPOT_SUBMIT_URL, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                          });
+                        } catch {
+                          // No bloquear si HubSpot falla tras registrar en la API principal
                         }
                       }
 
-                      form.addEventListener("submit", async (event) => {
+                      form.addEventListener("submit", async event => {
                         event.preventDefault();
+
                         if (enviando || !form.reportValidity()) return;
 
                         const consentimientoDatos = document.getElementById("consentimientoDatos");
@@ -978,12 +973,14 @@
 
                         const textoDatos = textoCasilla("consentimientoDatos");
                         const textoMarketing = textoCasilla("consentimientoMarketing");
+
                         if (!textoDatos) {
                           mostrar("Falta el texto del consentimiento de datos.", "danger");
                           return;
                         }
 
                         const aceptaMarketing = consentimientoMarketing?.checked === true;
+
                         const pass = document.getElementById("inputPassword")?.value || "";
                         const pass2 = document.getElementById("confirmPassword")?.value || "";
                         const errPass = document.getElementById("errorPassword");
@@ -1044,8 +1041,8 @@
                         const fechaFin = document.getElementById("curso_fecha_fin_form")?.value?.trim() || "";
                         const inversionEst = document.getElementById("inversion_estimada_preview")?.value?.trim() || "";
                         const mensajeBase = valores.message || "";
-
-                        const { utmSource, codigoReferido } = resolverCodigosTracking();
+                        const utmSource = leerUtmHidden();
+                        const codigoReferidoManual = leerCodigoReferidoInput();
 
                         const partesContexto = [];
                         if (tipoProg) partesContexto.push(`Tipo: ${tipoProg}`);
@@ -1054,12 +1051,17 @@
                         if (inversionEst && inversionEst !== "—") partesContexto.push(`Inversión: ${inversionEst}`);
                         if (fechaIni || fechaFin) partesContexto.push(`Fechas: ${fechaIni || "—"} al ${fechaFin || "—"}`);
                         if (utmSource) partesContexto.push(`UTM: ${utmSource}`);
-                        if (codigoReferido) partesContexto.push(`Referido: ${codigoReferido}`);
+                        if (codigoReferidoManual) partesContexto.push(`Referido: ${codigoReferidoManual}`);
 
                         const prefijoMeta = partesContexto.length ? `[${partesContexto.join(" | ")}]` : "";
                         const mensajeFinal = [prefijoMeta, mensajeBase].filter(Boolean).join(" ").trim();
+
                         if (mensajeFinal) {
-                          fields.push({ objectTypeId: "0-1", name: "message", value: mensajeFinal });
+                          fields.push({
+                            objectTypeId: "0-1",
+                            name: "message",
+                            value: mensajeFinal
+                          });
                         }
 
                         const { apellido_paterno, apellido_materno } = separarApellidos(valores.lastname);
@@ -1067,23 +1069,22 @@
                           valores.city ? `Ciudad: ${valores.city}` : null,
                           valores.state ? `Estado: ${valores.state}` : null,
                           valores.country ? `País: ${valores.country}` : null,
-                          utmSource ? `utm_source: ${utmSource}` : null,
-                          codigoReferido ? `codigo_referido: ${codigoReferido}` : null,
                           mensajeBase ? `Contexto: ${mensajeBase}` : null
-                        ]
-                          .filter(Boolean)
-                          .join(" | ");
+                        ].filter(Boolean).join(" | ");
 
-                        const tipoOferta = (document.getElementById("tipo_oferta_form")?.value || "curso").toLowerCase();
+                        const tipoOferta = (
+                          document.getElementById("tipo_oferta_form")?.value || "diplomado"
+                        ).toLowerCase();
                         const tipoPersona = document.getElementById("inputTipoPersona")?.value || null;
                         const rfcVal = document.getElementById("inputRfc")?.value?.trim() || null;
                         const curpVal = document.getElementById("inputCurp")?.value?.trim() || null;
                         const linkedinVal = document.getElementById("inputLinkedIn")?.value?.trim() || null;
                         const cohorteVal = document.getElementById("inputCohorte")?.value?.trim() || null;
 
+
                         const extraHsFields = [
                           ["utm_source", utmSource || ""],
-                          ["codigo_referido", codigoReferido || ""],
+                          ["codigo_referido", codigoReferidoManual || ""],
                           ["tipo_persona", tipoPersona || ""],
                           ["rfc", rfcVal || ""],
                           ["curp", curpVal || ""],
@@ -1109,9 +1110,9 @@
                           curp: curpVal,
                           linkedin_url: linkedinVal,
                           utm_source: utmSource,
-                          codigo_referido: codigoReferido,
+                          codigo_referido: codigoReferidoManual,
                           cohorte: cohorteVal,
-                          origen: ORIGEN_POR_DEFECTO,
+                          origen: "web_diplomados_detalles",
                           notas: notasExtra || null,
                           acepta_marketing: aceptaMarketing
                         };
@@ -1130,21 +1131,17 @@
 
                           const textoRespuesta = await respuesta.text();
                           let resultado;
+
                           try {
                             resultado = JSON.parse(textoRespuesta);
                           } catch {
-                            mostrar(
-                              `Respuesta inesperada del servidor (HTTP ${respuesta.status}). No se pudo confirmar la inscripción.`,
-                              "danger"
-                            );
+                            mostrar(`Respuesta inesperada del servidor (HTTP ${respuesta.status}). No se pudo confirmar la inscripción.`, "danger");
                             return;
                           }
 
                           if (!respuesta.ok || resultado.ok === false) {
                             mostrar(
-                              resultado.error ||
-                              resultado.message ||
-                              `No se pudo completar la inscripción (HTTP ${respuesta.status}).`,
+                              resultado.error || resultado.message || `No se pudo completar la inscripción (HTTP ${respuesta.status}).`,
                               "danger"
                             );
                             return;
@@ -1154,6 +1151,7 @@
                           const textoConfirmacion = folio
                             ? `Inscripción registrada correctamente. Folio: ${folio}. Nos pondremos en contacto contigo.`
                             : "Inscripción registrada correctamente. Nos pondremos en contacto contigo.";
+
                           mostrar(textoConfirmacion, "success");
 
                           await enviarRespaldoHubSpot({
@@ -1169,10 +1167,7 @@
                             window.sincronizarTituloDesdeH1();
                           }
                         } catch {
-                          mostrar(
-                            "No se pudo conectar con el servidor de inscripciones. Intenta nuevamente en unos momentos.",
-                            "danger"
-                          );
+                          mostrar("No se pudo conectar con el servidor de inscripciones. Intenta nuevamente en unos momentos.", "danger");
                         } finally {
                           enviando = false;
                           boton.disabled = false;
@@ -1181,7 +1176,6 @@
                       });
                     })();
                   </script>
-
                 </div>
               </div>
 
@@ -1478,6 +1472,17 @@
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
+    <script>
+      (() => {
+        document.addEventListener("error", (event) => {
+          const img = event.target;
+          if (!(img instanceof HTMLImageElement)) return;
+          img.onerror = null;
+          img.removeAttribute("src");
+          img.style.display = "none";
+        }, true);
+      })();
+    </script>
   </body>
 
 </html>
