@@ -788,6 +788,14 @@
                       }
 
                       let enviando = false;
+                      const refInicial = obtenerReferenciaAlianza();
+                      if (refInicial) {
+                        const inputRefEl = document.getElementById("inputCodigoAlianza");
+                        const inputUtmEl = document.getElementById("inputUtmSource");
+                        if (inputRefEl && !inputRefEl.value) inputRefEl.value = refInicial;
+                        if (inputUtmEl) inputUtmEl.value = refInicial;
+                      }
+
 
                       function mostrar(mensaje, tipo) {
                         alerta.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
@@ -812,43 +820,100 @@
                         return null;
                       }
 
-                      function obtenerReferenciaAlianza() {
-                        const desdeInput = document.getElementById("inputCodigoAlianza")?.value?.trim();
-                        if (desdeInput) return desdeInput.slice(0, 120);
-                        const params = new URLSearchParams(window.location.search);
-                        const desdeUrl =
-                          params.get("utm_source") ||
-                          params.get("ref") ||
-                          params.get("codigo_referido") ||
-                          params.get("alianza");
-
-                        let desdeHelper = null;
-                        if (typeof window.getReferralSource === "function") {
-                          try {
-                            const r = window.getReferralSource();
-                            if (typeof r === "string") desdeHelper = r;
-                            else if (r && typeof r === "object") {
-                              desdeHelper = r.codigo_referido || r.utm_source || r.ref || null;
-                            }
-                          } catch {
-                            // Ignorar error del helper externo
+                      function leerCookieReferencia(nombres = []) {
+                        const cookies = document.cookie ? document.cookie.split(";") : [];
+                        const mapa = new Map();
+                        for (const raw of cookies) {
+                          const idx = raw.indexOf("=");
+                          if (idx === -1) continue;
+                          const clave = raw.slice(0, idx).trim();
+                          const valor = raw.slice(idx + 1).trim();
+                          if (clave) {
+                            try { mapa.set(clave, decodeURIComponent(valor)); }
+                            catch { mapa.set(clave, valor); }
                           }
                         }
-
-                        const desdeCookie =
-                          leerCookie("escuela_codigo_referido") ||
-                          leerCookie("bbs_ref") ||
-                          leerCookie("utm_source");
-
-                        const desdeStorage =
-                          localStorage.getItem("escuela_codigo_referido") ||
-                          localStorage.getItem("bbs_ref") ||
-                          sessionStorage.getItem("utm_source");
-
-                        const raw = desdeUrl || desdeHelper || desdeCookie || desdeStorage || "";
-                        const limpio = String(raw).trim();
-                        return limpio ? limpio.slice(0, 120) : null;
+                        for (const nombre of nombres) {
+                          const val = mapa.get(nombre);
+                          if (val && val.trim()) return val.trim();
+                        }
+                        return "";
                       }
+
+                      function guardarCookieReferencia(valor, dias = 30) {
+                        if (!valor) return;
+                        const seguro = location.protocol === "https:" ? "; Secure" : "";
+                        const maxAge = Math.max(1, Math.floor(dias * 86400));
+                        const codificado = encodeURIComponent(valor.trim());
+                        for (const nombre of ["bbs_utm_source", "utm_source", "escuela_codigo_referido"]) {
+                          document.cookie = `${nombre}=${codificado}; path=/; max-age=${maxAge}; SameSite=Lax${seguro}`;
+                        }
+                      }
+
+                      function obtenerReferenciaAlianza() {
+                        const clavesReferencia = [
+                          "bbs_utm_source",
+                          "utm_source",
+                          "escuela_codigo_referido",
+                          "bbs_ref"
+                        ];
+
+                        // 1. Prioridad absoluta: utm_source (o ref) explícito en la URL
+                        const params = new URLSearchParams(window.location.search);
+                        const utmUrl = (params.get("utm_source") || params.get("ref") || "").trim();
+                        if (utmUrl) {
+                          try {
+                            sessionStorage.setItem("bbs_utm_source", utmUrl);
+                            localStorage.setItem("utm_source", utmUrl);
+                            localStorage.setItem("escuela_codigo_referido", utmUrl);
+                          } catch {
+                            // Ignorar si storage está bloqueado
+                          }
+                          guardarCookieReferencia(utmUrl, 30);
+                          return utmUrl;
+                        }
+
+                        // 2. Cookie vigente (si no vino parámetro en la URL)
+                        const cookieRef = leerCookieReferencia(clavesReferencia);
+                        if (cookieRef) {
+                          try {
+                            sessionStorage.setItem("bbs_utm_source", cookieRef);
+                            localStorage.setItem("utm_source", cookieRef);
+                          } catch {
+                            // Ignorar si storage está bloqueado
+                          }
+                          return cookieRef;
+                        }
+
+                        // 3. Storage de respaldo
+                        try {
+                          for (const clave of clavesReferencia) {
+                            const val = (
+                              sessionStorage.getItem(clave) ||
+                              localStorage.getItem(clave) ||
+                              ""
+                            ).trim();
+                            if (val) {
+                              guardarCookieReferencia(val, 30);
+                              return val;
+                            }
+                          }
+                        } catch {
+                          // Ignorar error de storage
+                        }
+
+                        // 4. Input manual o helper global
+                        const inputRef = (document.getElementById("inputCodigoAlianza")?.value || "").trim();
+                        if (inputRef) return inputRef;
+
+                        if (typeof window.getReferralSource === "function") {
+                          const helperRef = String(window.getReferralSource() || "").trim();
+                          if (helperRef) return helperRef;
+                        }
+
+                        return "";
+                      }
+
 
                       const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
