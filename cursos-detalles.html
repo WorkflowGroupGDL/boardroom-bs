@@ -1088,6 +1088,10 @@
                           if (hsVal) fields.push({ objectTypeId: "0-1", name: hsName, value: hsVal });
                         }
 
+                        const sesionRef = typeof window.getSesionReferido === 'function'
+                          ? window.getSesionReferido()
+                          : { codigo_referido: null, utm_source: null };
+
                         const payloadInscripcion = {
                           curso_id: cursoId,
                           tipo_oferta: tipoOferta,
@@ -1102,8 +1106,10 @@
                           rfc: rfcVal,
                           curp: curpVal,
                           linkedin_url: linkedinVal,
-                          utm_source: utmSource,
-                          codigo_referido: codigoReferidoManual,
+                          // utm_source: utmSource,
+                          // codigo_referido: codigoReferidoManual,
+                          codigo_referido: sesionRef.codigo_referido,
+                          utm_source: sesionRef.utm_source,
                           codigo_alianza: codigoReferidoManual,
                           cohorte: cohorteVal,
                           origen: "web_cursos_detalles", // usar "web_diplomados_detalles" en diplomados-detalles_2.html

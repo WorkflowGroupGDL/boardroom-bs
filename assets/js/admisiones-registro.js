@@ -287,9 +287,84 @@
         urlParams.codigo ||
         null;
 
+      // const utmSource =
+      //   document.getElementById('inputUtmSource')?.value?.trim() ||
+      //   urlParams.utm_source ||
+      //   null;
+      
+      //   const sesionRef = typeof window.getSesionReferido === 'function'
+      //   ? window.getSesionReferido()
+      //   : { codigo_referido: null, utm_source: null };
+
+      // const payload = {
+      //   nombre: document.getElementById('inputNombre')?.value?.trim() || '',
+      //   apellido_paterno: document.getElementById('inputApellidoPaterno')?.value?.trim() || '',
+      //   apellido_materno: document.getElementById('inputApellidoMaterno')?.value?.trim() || null,
+      //   email,
+      //   password,
+      //   telefono: document.getElementById('inputTelefono')?.value?.trim() || '',
+      //   ciudad: document.getElementById('inputCity')?.value?.trim() || '',
+      //   estado: document.getElementById('inputState')?.value?.trim() || '',
+      //   pais: document.getElementById('inputCountry')?.value || 'Mexico',
+      //   curp: document.getElementById('inputCurp')?.value?.trim().toUpperCase() || null,
+      //   rfc: document.getElementById('inputRfc')?.value?.trim().toUpperCase() || null,
+      //   tipo_persona: document.getElementById('inputTipoPersona')?.value || null,
+      //   fuente_origen: 'admisiones_web',
+      //   rol_principal: 'alumno',
+      //   notas: notasCombinadas || null,
+      //   plan_id: planId,
+      //   ciclo_ingreso_id: cicloIngresoId,
+      //   cohorte: cohorteTexto,
+      //   generacion: cohorteTexto,
+      //   grado_academico_previo:
+      //     document.getElementById('inputGradoPrevio')?.value?.trim() || null,
+      //   institucion_procedencia:
+      //     document.getElementById('inputInstitucionPrevio')?.value?.trim() || null,
+      //   empresa_actual: document.getElementById('inputCompany')?.value?.trim() || null,
+      //   puesto_actual: document.getElementById('inputJobTitle')?.value?.trim() || null,
+      //   utm_source: utmSource,
+      //   codigo_referido: utmSource || codigoAlianza || null,
+      //   utm_medium: urlParams.utm_medium || 'web_admisiones',
+      //   utm_campaign: urlParams.utm_campaign || 'admisiones_2027',
+      //   codigo_alianza: codigoAlianza,
+      //   consentimiento_datos: consentimientoDatosEl ? consentimientoDatosEl.checked : true,
+      //   consentimiento_marketing: consentimientoMarketingEl ? consentimientoMarketingEl.checked : false,
+      //   captchaToken: turnstileToken || null,
+      //   cf_turnstile_response: turnstileToken || null
+      // };
+
+      const sesionRef =
+        typeof window.getSesionReferido === 'function'
+          ? window.getSesionReferido()
+          : {
+              codigo_referido: window.BBS_CODIGO_REFERIDO || null,
+              utm_source: window.BBS_UTM_SOURCE || null
+      };
+
+      const utmDataSesion =
+        typeof window.getUtmData === 'function'
+          ? window.getUtmData()
+          : {};
+
       const utmSource =
         document.getElementById('inputUtmSource')?.value?.trim() ||
         urlParams.utm_source ||
+        sesionRef.utm_source ||
+        null;
+
+      const codigoReferidoFinal =
+        document.getElementById('inputCodigoReferido')?.value?.trim() ||
+        urlParams.codigo_referido ||
+        urlParams.ref ||
+        sesionRef.codigo_referido ||
+        utmSource ||
+        codigoAlianza ||
+        null;
+
+      const codigoAlianzaFinal =
+        codigoAlianza ||
+        urlParams.alianza ||
+        sesionRef.codigo_referido ||
         null;
 
       const payload = {
@@ -319,15 +394,16 @@
         empresa_actual: document.getElementById('inputCompany')?.value?.trim() || null,
         puesto_actual: document.getElementById('inputJobTitle')?.value?.trim() || null,
         utm_source: utmSource,
-        codigo_referido: utmSource || codigoAlianza || null,
-        utm_medium: urlParams.utm_medium || 'web_admisiones',
-        utm_campaign: urlParams.utm_campaign || 'admisiones_2027',
-        codigo_alianza: codigoAlianza,
+        codigo_referido: codigoReferidoFinal,
+        utm_medium: urlParams.utm_medium || utmDataSesion.utm_medium || 'web_admisiones',
+        utm_campaign: urlParams.utm_campaign || utmDataSesion.utm_campaign || 'admisiones_2027',
+        codigo_alianza: codigoAlianzaFinal,
         consentimiento_datos: consentimientoDatosEl ? consentimientoDatosEl.checked : true,
         consentimiento_marketing: consentimientoMarketingEl ? consentimientoMarketingEl.checked : false,
         captchaToken: turnstileToken || null,
         cf_turnstile_response: turnstileToken || null
       };
+
 
       const submitBtn = document.getElementById('btnSubmitAdmision');
       const originalBtnText = submitBtn ? submitBtn.innerHTML : '';

@@ -6,12 +6,25 @@ const API_BASE_URL = window.location.hostname === 'localhost' || window.location
 
 const REF_COOKIE_NAME = 'escuela_codigo_referido';
 const REF_EXP_STORAGE_KEY = 'escuela_codigo_referido_exp';
-const REF_DAYS = 8;
+const UTM_STORAGE_KEY = 'bbs_utm_data';
+const REF_DAYS = 30;
 
-function setCookie(name, value, days) {
+const REF_PARAM_KEYS = ['codigo_referido', 'ref', 'affiliate_id', 'alianza'];
+const UTM_PARAM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+function getCookieDomainAttr() {
+  const host = window.location.hostname;
+  if (host === 'boardroom-business.school' || host.endsWith('.boardroom-business.school')) {
+    return '; domain=.boardroom-business.school';
+  }
+  return '';
+}
+
+function setCookie(name, value, days = REF_DAYS) {
   const maxAge = days * 24 * 60 * 60;
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secure}`;
+  const domain = getCookieDomainAttr();
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/${domain}; SameSite=Lax${secure}`;
 }
 
 function getCookie(name) {
@@ -21,64 +34,186 @@ function getCookie(name) {
 
 function deleteCookie(name) {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax${secure}`;
+  const domain = getCookieDomainAttr();
+  document.cookie = `${name}=; max-age=0; path=/${domain}; SameSite=Lax${secure}`;
+}
+
+function readUtmStorage() {
+  try {
+    const raw = localStorage.getItem(UTM_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function getUtmData() {
+  const stored = readUtmStorage() || {};
+  const fallbackSource = getCookie('utm_source') || getReferralSource() || null;
+  return {
+    utm_source: stored.utm_source || fallbackSource,
+    utm_medium: stored.utm_medium || null,
+    utm_campaign: stored.utm_campaign || null,
+    utm_term: stored.utm_term || null,
+    utm_content: stored.utm_content || null,
+    landing_page: stored.landing_page || null,
+    captured_at: stored.captured_at || null
+  };
 }
 
 function getReferralSource() {
-  const fromCookie = getCookie(REF_COOKIE_NAME);
-  if (fromCookie) {
-    return fromCookie;
-  }
+  let storageValue = null;
+  let storageExp = 0;
 
   try {
-    const exp = Number(localStorage.getItem(REF_EXP_STORAGE_KEY) || 0);
-    const fromStorage = localStorage.getItem(REF_COOKIE_NAME);
-    if (fromStorage && (!exp || Date.now() < exp)) {
-      return fromStorage;
-    }
-    if (exp && Date.now() >= exp) {
+    storageExp = Number(localStorage.getItem(REF_EXP_STORAGE_KEY) || 0);
+    storageValue = localStorage.getItem(REF_COOKIE_NAME);
+
+    if (storageExp && Date.now() >= storageExp) {
       localStorage.removeItem(REF_COOKIE_NAME);
       localStorage.removeItem(REF_EXP_STORAGE_KEY);
+      localStorage.removeItem(UTM_STORAGE_KEY);
+      storageValue = null;
+    } else if (storageValue) {
+      return storageValue.trim();
     }
   } catch (_) { }
 
-  return null;
+  const fromCookie = getCookie(REF_COOKIE_NAME);
+  return fromCookie ? fromCookie.trim() : null;
 }
 
 function captureReferralSource(days = REF_DAYS) {
   const params = new URLSearchParams(window.location.search);
-  const utmSource = (params.get('utm_source') || '').trim();
-  const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
 
-  if (utmSource) {
-    setCookie(REF_COOKIE_NAME, utmSource, days);
-    try {
-      localStorage.setItem(REF_COOKIE_NAME, utmSource);
-      localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
-    } catch (_) { }
-    return utmSource;
+  const paramRef = REF_PARAM_KEYS
+    .map((k) => (params.get(k) || '').trim())
+    .find(Boolean) || '';
+
+  const incomingUtm = {};
+  UTM_PARAM_KEYS.forEach((k) => {
+    const v = (params.get(k) || '').trim();
+    if (v) incomingUtm[k] = v;
+  });
+
+  const existingRef = getReferralSource();
+  const existingUtm = readUtmStorage();
+  const now = Date.now();
+  const expiresAt = now + days * 24 * 60 * 60 * 1000;
+
+  // First-Touch: si ya existe un código vigente, NO se sobrescribe
+  if (existingRef) {
+    if (!getCookie(REF_COOKIE_NAME)) {
+      let remainingDays = days;
+      try {
+        const exp = Number(localStorage.getItem(REF_EXP_STORAGE_KEY) || 0);
+        if (exp > now) {
+          remainingDays = Math.max(1, Math.ceil((exp - now) / 86400000));
+        }
+      } catch (_) { }
+      setCookie(REF_COOKIE_NAME, existingRef, remainingDays);
+    }
+    return existingRef;
   }
 
-  const existingCookie = getReferralSource();
-  if (existingCookie) {
-    setCookie(REF_COOKIE_NAME, existingCookie, days);
-    try {
-      localStorage.setItem(REF_COOKIE_NAME, existingCookie);
-      localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
-    } catch (_) { }
-    return existingCookie;
+  const finalRef = paramRef || incomingUtm.utm_source || '';
+  if (!finalRef) {
+    return null;
   }
 
-  return null;
+  setCookie(REF_COOKIE_NAME, finalRef, days);
+  if (incomingUtm.utm_source) {
+    setCookie('utm_source', incomingUtm.utm_source, days);
+  }
+
+  const utmRecord = {
+    utm_source: existingUtm?.utm_source || incomingUtm.utm_source || finalRef,
+    utm_medium: existingUtm?.utm_medium || incomingUtm.utm_medium || null,
+    utm_campaign: existingUtm?.utm_campaign || incomingUtm.utm_campaign || null,
+    utm_term: existingUtm?.utm_term || incomingUtm.utm_term || null,
+    utm_content: existingUtm?.utm_content || incomingUtm.utm_content || null,
+    landing_page: existingUtm?.landing_page || window.location.href,
+    captured_at: existingUtm?.captured_at || new Date(now).toISOString()
+  };
+
+  try {
+    localStorage.setItem(REF_COOKIE_NAME, finalRef);
+    localStorage.setItem(REF_EXP_STORAGE_KEY, String(expiresAt));
+    localStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(utmRecord));
+  } catch (_) { }
+
+  return finalRef;
 }
 
 function clearReferralSource() {
   deleteCookie(REF_COOKIE_NAME);
+  deleteCookie('utm_source');
   try {
     localStorage.removeItem(REF_COOKIE_NAME);
     localStorage.removeItem(REF_EXP_STORAGE_KEY);
+    localStorage.removeItem(UTM_STORAGE_KEY);
   } catch (_) { }
 }
+
+const SESION_REF_KEY = 'bbs_sesion_codigo_referido';
+const SESION_UTM_KEY = 'bbs_sesion_utm_source';
+
+window.BBS_CODIGO_REFERIDO = null;
+window.BBS_UTM_SOURCE = null;
+
+function hidratarVariablesSesion() {
+  const params = new URLSearchParams(window.location.search);
+
+  const codigoUrl = (
+    params.get('codigo_referido') ||
+    params.get('ref') ||
+    params.get('alianza') ||
+    ''
+  ).trim();
+
+  const utmUrl = (params.get('utm_source') || '').trim();
+
+  let codigoGuardado = null;
+  let utmGuardado = null;
+  try {
+    codigoGuardado = sessionStorage.getItem(SESION_REF_KEY);
+    utmGuardado = sessionStorage.getItem(SESION_UTM_KEY);
+  } catch (_) {}
+
+  // First-Touch en sesión: prioriza lo ya guardado; si no hay, toma URL o cookie existente
+  const cookieRef = typeof getReferralSource === 'function' ? getReferralSource() : null;
+  const cookieUtm = typeof getCookie === 'function' ? getCookie('utm_source') : null;
+
+  const codigoFinal = (codigoGuardado || codigoUrl || cookieRef || utmUrl || '').trim() || null;
+  const utmFinal = (utmGuardado || utmUrl || cookieUtm || codigoFinal || '').trim() || null;
+
+  window.BBS_CODIGO_REFERIDO = codigoFinal;
+  window.BBS_UTM_SOURCE = utmFinal;
+
+  try {
+    if (codigoFinal) sessionStorage.setItem(SESION_REF_KEY, codigoFinal);
+    if (utmFinal) sessionStorage.setItem(SESION_UTM_KEY, utmFinal);
+  } catch (_) {}
+
+  return {
+    codigo_referido: codigoFinal,
+    utm_source: utmFinal
+  };
+}
+
+function getSesionReferido() {
+  if (window.BBS_CODIGO_REFERIDO || window.BBS_UTM_SOURCE) {
+    return {
+      codigo_referido: window.BBS_CODIGO_REFERIDO || null,
+      utm_source: window.BBS_UTM_SOURCE || null
+    };
+  }
+  return hidratarVariablesSesion();
+}
+
+window.getSesionReferido = getSesionReferido;
+hidratarVariablesSesion();
+
 
 function getToken() { return localStorage.getItem('jwt_token'); }
 function setToken(token) { localStorage.setItem('jwt_token', token); }
@@ -233,13 +368,18 @@ async function renderAuthNavigation(userData = null) {
 }
 
 async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
-  const utmSource = getReferralSource();
+  const referralCode = getReferralSource();
+  const utm = getUtmData();
   const token = getToken();
 
   const payload = {
     ...body,
-    utm_source: body.utm_source ?? utmSource ?? null,
-    codigo_referido: body.codigo_referido ?? utmSource ?? null,
+    utm_source: body.utm_source ?? utm.utm_source ?? referralCode ?? null,
+    utm_medium: body.utm_medium ?? utm.utm_medium ?? null,
+    utm_campaign: body.utm_campaign ?? utm.utm_campaign ?? null,
+    utm_term: body.utm_term ?? utm.utm_term ?? null,
+    utm_content: body.utm_content ?? utm.utm_content ?? null,
+    codigo_referido: body.codigo_referido ?? referralCode ?? null,
   };
 
   const headers = {
@@ -251,8 +391,8 @@ async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHea
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  if (utmSource) {
-    headers['X-Referral-Source'] = utmSource;
+  if (referralCode) {
+    headers['X-Referral-Source'] = referralCode;
   }
 
   const url = endpoint.startsWith('http')
@@ -304,9 +444,13 @@ window.requireAuth = requireAuth;
 window.logout = logout;
 window.captureReferralSource = captureReferralSource;
 window.getReferralSource = getReferralSource;
+window.getUtmData = getUtmData;
 window.clearReferralSource = clearReferralSource;
 window.sendWithReferral = sendWithReferral;
 window.renderAuthNavigation = renderAuthNavigation;
+
+// Captura inmediata en cuanto carga el script en cualquier página
+captureReferralSource(REF_DAYS);
 
 document.addEventListener('DOMContentLoaded', () => {
   captureReferralSource(REF_DAYS);
