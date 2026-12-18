@@ -788,12 +788,10 @@
                       }
 
                       let enviando = false;
-                      const refInicial = obtenerReferenciaAlianza();
-                      if (refInicial) {
-                        const inputRefEl = document.getElementById("inputCodigoAlianza");
+                      const utmInicial = obtenerUtmSource();
+                      if (utmInicial) {
                         const inputUtmEl = document.getElementById("inputUtmSource");
-                        if (inputRefEl && !inputRefEl.value) inputRefEl.value = refInicial;
-                        if (inputUtmEl) inputUtmEl.value = refInicial;
+                        if (inputUtmEl) inputUtmEl.value = utmInicial;
                       }
 
 
@@ -850,22 +848,15 @@
                         }
                       }
 
-                      function obtenerReferenciaAlianza() {
-                        const clavesReferencia = [
-                          "bbs_utm_source",
-                          "utm_source",
-                          "escuela_codigo_referido",
-                          "bbs_ref"
-                        ];
+                      function obtenerUtmSource() {
+                        const clavesUtm = ["bbs_utm_source", "utm_source", "bbs_ref"];
 
-                        // 1. Prioridad absoluta: utm_source (o ref) explícito en la URL
                         const params = new URLSearchParams(window.location.search);
                         const utmUrl = (params.get("utm_source") || params.get("ref") || "").trim();
                         if (utmUrl) {
                           try {
                             sessionStorage.setItem("bbs_utm_source", utmUrl);
                             localStorage.setItem("utm_source", utmUrl);
-                            localStorage.setItem("escuela_codigo_referido", utmUrl);
                           } catch {
                             // Ignorar si storage está bloqueado
                           }
@@ -873,21 +864,19 @@
                           return utmUrl;
                         }
 
-                        // 2. Cookie vigente (si no vino parámetro en la URL)
-                        const cookieRef = leerCookieReferencia(clavesReferencia);
-                        if (cookieRef) {
+                        const cookieUtm = leerCookieReferencia(clavesUtm);
+                        if (cookieUtm) {
                           try {
-                            sessionStorage.setItem("bbs_utm_source", cookieRef);
-                            localStorage.setItem("utm_source", cookieRef);
+                            sessionStorage.setItem("bbs_utm_source", cookieUtm);
+                            localStorage.setItem("utm_source", cookieUtm);
                           } catch {
                             // Ignorar si storage está bloqueado
                           }
-                          return cookieRef;
+                          return cookieUtm;
                         }
 
-                        // 3. Storage de respaldo
                         try {
-                          for (const clave of clavesReferencia) {
+                          for (const clave of clavesUtm) {
                             const val = (
                               sessionStorage.getItem(clave) ||
                               localStorage.getItem(clave) ||
@@ -902,9 +891,8 @@
                           // Ignorar error de storage
                         }
 
-                        // 4. Input manual o helper global
-                        const inputRef = (document.getElementById("inputCodigoAlianza")?.value || "").trim();
-                        if (inputRef) return inputRef;
+                        const hiddenUtm = (document.getElementById("inputUtmSource")?.value || "").trim();
+                        if (hiddenUtm) return hiddenUtm;
 
                         if (typeof window.getReferralSource === "function") {
                           const helperRef = String(window.getReferralSource() || "").trim();
@@ -912,6 +900,11 @@
                         }
 
                         return "";
+                      }
+
+                      function obtenerCodigoReferidoManual() {
+                        const inputManual = (document.getElementById("inputCodigoAlianza")?.value || "").trim();
+                        return inputManual || null;
                       }
 
 
@@ -1123,7 +1116,8 @@
                         const fechaFin = document.getElementById("curso_fecha_fin_form")?.value?.trim() || "";
                         const inversionEst = document.getElementById("inversion_estimada_preview")?.value?.trim() || "";
                         const mensajeBase = valores.message || "";
-                        const utmSource = obtenerReferenciaAlianza();
+                        const utmSource = obtenerUtmSource();
+                        const codigoReferidoManual = obtenerCodigoReferidoManual();
 
                         const partesContexto = [];
                         if (tipoProg) partesContexto.push(`Tipo: ${tipoProg}`);
@@ -1131,7 +1125,8 @@
                         if (modalidadSel) partesContexto.push(`Modalidad: ${modalidadSel}`);
                         if (inversionEst && inversionEst !== "—") partesContexto.push(`Inversión: ${inversionEst}`);
                         if (fechaIni || fechaFin) partesContexto.push(`Fechas: ${fechaIni || "—"} al ${fechaFin || "—"}`);
-                        if (utmSource) partesContexto.push(`Referido: ${utmSource}`);
+                        if (utmSource) partesContexto.push(`UTM: ${utmSource}`);
+                        if (codigoReferidoManual) partesContexto.push(`Referido: ${codigoReferidoManual}`);
 
                         const prefijoMeta = partesContexto.length ? `[${partesContexto.join(" | ")}]` : "";
                         const mensajeFinal = [prefijoMeta, mensajeBase].filter(Boolean).join(" ").trim();
@@ -1165,7 +1160,7 @@
 
                         const extraHsFields = [
                           ["password", pass],
-                          ["codigo_referido", utmSource || ""],
+                          ["codigo_referido", codigoReferidoManual || ""],
                           ["tipo_persona", tipoPersona || ""],
                           ["rfc", rfcVal || ""],
                           ["curp", curpVal || ""],
@@ -1190,8 +1185,8 @@
                           rfc: rfcVal,
                           curp: curpVal,
                           linkedin_url: linkedinVal,
-                          utm_source: utmSource,
-                          codigo_referido: utmSource,
+                          utm_source: utmSource || null,
+                          codigo_referido: codigoReferidoManual,
                           cohorte: cohorteVal,
                           origen: "web_diplomados_detalles",
                           notas: notasExtra || null,
