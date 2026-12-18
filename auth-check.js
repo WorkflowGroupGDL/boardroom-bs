@@ -155,6 +155,36 @@ function clearReferralSource() {
   } catch (_) { }
 }
 
+function propagarReferidoEnEnlaces() {
+  const ref = typeof window.getReferralSource === 'function' ? window.getReferralSource() : null;
+  const utm = typeof window.getUtmData === 'function' ? window.getUtmData() : {};
+  const utmSource = utm.utm_source || ref;
+  if (!ref && !utmSource) return;
+
+  document.querySelectorAll('a[href]').forEach((a) => {
+    const rawHref = a.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+    let url;
+    try {
+      url = new URL(rawHref, window.location.origin);
+    } catch (_) {
+      return;
+    }
+
+    if (url.origin !== window.location.origin) return;
+
+    if (ref && !url.searchParams.get('codigo_referido') && !url.searchParams.get('ref')) {
+      url.searchParams.set('codigo_referido', ref);
+    }
+    if (utmSource && !url.searchParams.get('utm_source')) {
+      url.searchParams.set('utm_source', utmSource);
+    }
+
+    a.setAttribute('href', url.pathname + url.search + url.hash);
+  });
+}
+
 const SESION_REF_KEY = 'bbs_sesion_codigo_referido';
 const SESION_UTM_KEY = 'bbs_sesion_utm_source';
 
