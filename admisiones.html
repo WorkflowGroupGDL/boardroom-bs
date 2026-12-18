@@ -1020,6 +1020,29 @@
 
                                                 <div id="errorPassword" class="small mb-2 text-danger fw-bold"></div>
 
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="consentimientoDatos" required>
+                                                    <label class="form-check-label small" for="consentimientoDatos">
+                                                        Autorizo el tratamiento de mis datos para atender mi solicitud
+                                                        de diagnóstico ejecutivo,
+                                                        conforme al aviso de privacidad.
+                                                    </label>
+                                                </div>
+
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="consentimientoMarketing">
+                                                    <label class="form-check-label small" for="consentimientoMarketing">
+                                                        Deseo recibir novedades y comunicaciones comerciales de
+                                                        Boardroom Business School por correo
+                                                        electrónico.
+                                                    </label>
+                                                </div>
+
+                                                <div class="cf-turnstile mb-3" data-sitekey="0x4AAAAAAFWExkDzgS2KJft-"
+                                                    data-action="consulting"> </div>
+
                                                 <button id="btnSubmitAdmision"
                                                     class="w-100 w-md-50 btn btn-dark-blue rounded-3 fw-bold py-3"
                                                     type="submit">
@@ -1325,6 +1348,8 @@
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/owl-carousel-min.js"></script>
         <script src="assets/js/custom.js"></script>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 
         <!-- Lógica de control -->
         <script src="auth-check.js"></script>
