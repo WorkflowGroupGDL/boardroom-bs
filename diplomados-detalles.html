@@ -788,127 +788,22 @@
                       }
 
                       let enviando = false;
-                      const utmInicial = obtenerUtmSource();
-                      if (utmInicial) {
+                      function leerUtmHidden() {
+                        const val = (document.getElementById("inputUtmSource")?.value || "").trim();
+                        return val || null;
+                      }
+
+                      function leerCodigoReferidoInput() {
+                        const val = (document.getElementById("inputCodigoAlianza")?.value || "").trim();
+                        return val || null;
+                      }
+
+                      const paramsUrl = new URLSearchParams(window.location.search);
+                      const utmUrlInicial = (paramsUrl.get("utm_source") || paramsUrl.get("ref") || "").trim();
+                      if (utmUrlInicial) {
                         const inputUtmEl = document.getElementById("inputUtmSource");
-                        if (inputUtmEl) inputUtmEl.value = utmInicial;
+                        if (inputUtmEl) inputUtmEl.value = utmUrlInicial;
                       }
-
-
-                      function mostrar(mensaje, tipo) {
-                        alerta.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
-                        alerta.classList.add(`alert-${tipo}`);
-                        alerta.textContent = mensaje;
-                      }
-
-                      function textoCasilla(id) {
-                        return form.querySelector(`label[for="${id}"]`)?.textContent.trim();
-                      }
-
-                      function leerCookie(nombre) {
-                        const partes = document.cookie ? document.cookie.split(";") : [];
-                        for (const item of partes) {
-                          const idx = item.indexOf("=");
-                          if (idx === -1) continue;
-                          const k = item.slice(0, idx).trim();
-                          if (k === nombre) {
-                            return decodeURIComponent(item.slice(idx + 1).trim());
-                          }
-                        }
-                        return null;
-                      }
-
-                      function leerCookieReferencia(nombres = []) {
-                        const cookies = document.cookie ? document.cookie.split(";") : [];
-                        const mapa = new Map();
-                        for (const raw of cookies) {
-                          const idx = raw.indexOf("=");
-                          if (idx === -1) continue;
-                          const clave = raw.slice(0, idx).trim();
-                          const valor = raw.slice(idx + 1).trim();
-                          if (clave) {
-                            try { mapa.set(clave, decodeURIComponent(valor)); }
-                            catch { mapa.set(clave, valor); }
-                          }
-                        }
-                        for (const nombre of nombres) {
-                          const val = mapa.get(nombre);
-                          if (val && val.trim()) return val.trim();
-                        }
-                        return "";
-                      }
-
-                      function guardarCookieReferencia(valor, dias = 30) {
-                        if (!valor) return;
-                        const seguro = location.protocol === "https:" ? "; Secure" : "";
-                        const maxAge = Math.max(1, Math.floor(dias * 86400));
-                        const codificado = encodeURIComponent(valor.trim());
-                        for (const nombre of ["bbs_utm_source", "utm_source", "escuela_codigo_referido"]) {
-                          document.cookie = `${nombre}=${codificado}; path=/; max-age=${maxAge}; SameSite=Lax${seguro}`;
-                        }
-                      }
-
-                      function obtenerUtmSource() {
-                        const clavesUtm = ["bbs_utm_source", "utm_source", "bbs_ref"];
-
-                        const params = new URLSearchParams(window.location.search);
-                        const utmUrl = (params.get("utm_source") || params.get("ref") || "").trim();
-                        if (utmUrl) {
-                          try {
-                            sessionStorage.setItem("bbs_utm_source", utmUrl);
-                            localStorage.setItem("utm_source", utmUrl);
-                          } catch {
-                            // Ignorar si storage está bloqueado
-                          }
-                          guardarCookieReferencia(utmUrl, 30);
-                          return utmUrl;
-                        }
-
-                        const cookieUtm = leerCookieReferencia(clavesUtm);
-                        if (cookieUtm) {
-                          try {
-                            sessionStorage.setItem("bbs_utm_source", cookieUtm);
-                            localStorage.setItem("utm_source", cookieUtm);
-                          } catch {
-                            // Ignorar si storage está bloqueado
-                          }
-                          return cookieUtm;
-                        }
-
-                        try {
-                          for (const clave of clavesUtm) {
-                            const val = (
-                              sessionStorage.getItem(clave) ||
-                              localStorage.getItem(clave) ||
-                              ""
-                            ).trim();
-                            if (val) {
-                              guardarCookieReferencia(val, 30);
-                              return val;
-                            }
-                          }
-                        } catch {
-                          // Ignorar error de storage
-                        }
-
-                        const hiddenUtm = (document.getElementById("inputUtmSource")?.value || "").trim();
-                        if (hiddenUtm) return hiddenUtm;
-
-                        if (typeof window.getReferralSource === "function") {
-                          const helperRef = String(window.getReferralSource() || "").trim();
-                          if (helperRef) return helperRef;
-                        }
-
-                        return "";
-                      }
-
-                      function obtenerCodigoReferidoManual() {
-                        const inputManual = (document.getElementById("inputCodigoAlianza")?.value || "").trim();
-                        return inputManual || null;
-                      }
-
-
-                      const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
                       function resolverCursoId() {
                         const candidatos = [];
@@ -1116,8 +1011,8 @@
                         const fechaFin = document.getElementById("curso_fecha_fin_form")?.value?.trim() || "";
                         const inversionEst = document.getElementById("inversion_estimada_preview")?.value?.trim() || "";
                         const mensajeBase = valores.message || "";
-                        const utmSource = obtenerUtmSource();
-                        const codigoReferidoManual = obtenerCodigoReferidoManual();
+                        const utmSource = leerUtmHidden();
+                        const codigoReferidoManual = leerCodigoReferidoInput();
 
                         const partesContexto = [];
                         if (tipoProg) partesContexto.push(`Tipo: ${tipoProg}`);
@@ -1155,8 +1050,7 @@
                         const curpVal = document.getElementById("inputCurp")?.value?.trim() || null;
                         const linkedinVal = document.getElementById("inputLinkedIn")?.value?.trim() || null;
                         const cohorteVal = document.getElementById("inputCohorte")?.value?.trim() || null;
-                        const utmInputEl = document.getElementById("inputUtmSource");
-                        if (utmInputEl && utmSource) utmInputEl.value = utmSource;
+                        
 
                         const extraHsFields = [
                           ["password", pass],
@@ -1185,7 +1079,7 @@
                           rfc: rfcVal,
                           curp: curpVal,
                           linkedin_url: linkedinVal,
-                          utm_source: utmSource || null,
+                          utm_source: utmSource,
                           codigo_referido: codigoReferidoManual,
                           cohorte: cohorteVal,
                           origen: "web_diplomados_detalles",
