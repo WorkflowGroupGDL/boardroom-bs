@@ -137,6 +137,34 @@
         margin-right: 15px;
         /* Espacio opcional entre elementos */
       }
+
+      .bbs-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 30, 96, 0.12);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 30, 96, 0.06);
+      }
+
+      .bbs-certainty-box {
+        background: #f8f9fa;
+        border: 1px solid rgba(0, 30, 96, 0.12);
+        border-radius: 16px;
+      }
+
+      .bbs-btn-gold {
+        background-color: #001E60;
+        border: 1px solid #001E60;
+        color: #ffffff;
+        border-radius: 12px;
+        font-weight: 700;
+      }
+
+      .bbs-btn-gold:hover,
+      .bbs-btn-gold:focus {
+        background-color: #001440;
+        border-color: #001440;
+        color: #ffffff;
+      }
     </style>
 
   </head>
@@ -278,7 +306,7 @@
       </div>
     </header>
 
-    <section class="diplomados-page header-text" id="top">
+    <section class="diplomados-page header-text">
       <div class="container">
         <div class="row">
           <div class="col-lg-12">
@@ -650,6 +678,74 @@
                           </label>
                         </div>
 
+
+                        <input type="hidden" id="tipo_oferta_form" name="tipo_oferta_form" value="diplomado">
+                        <input type="hidden" id="inputUtmSource" name="inputUtmSource" value="">
+                        <input type="hidden" id="inputCohorte" name="inputCohorte" value="">
+
+                        <div class="row">
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <select id="inputTipoPersona" name="inputTipoPersona"
+                                class="form-select rounded-3 bg-light">
+                                <option value="" selected>Sin especificar</option>
+                                <option value="persona_fisica">Persona física</option>
+                                <option value="persona_moral">Persona moral</option>
+                              </select>
+                              <label for="inputTipoPersona">Tipo de persona</label>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputRfc" name="inputRfc"
+                                placeholder="RFC (opcional)" maxlength="13">
+                              <label for="inputRfc">RFC (opcional)</label>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputCurp" name="inputCurp"
+                                placeholder="CURP (opcional)" maxlength="18">
+                              <label for="inputCurp">CURP (opcional)</label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputCodigoAlianza"
+                                name="inputCodigoAlianza" placeholder="Código de alianza o referido">
+                              <label for="inputCodigoAlianza">Código de alianza / referido</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="text" class="form-control rounded-3 bg-light" id="inputLinkedIn"
+                                name="inputLinkedIn" placeholder="URL de tu perfil de LinkedIn">
+                              <label for="inputLinkedIn">URL de tu perfil de LinkedIn</label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="password" class="form-control rounded-3 bg-light" id="inputPassword"
+                                name="inputPassword" placeholder="Contraseña" minlength="6" required>
+                              <label for="inputPassword">Contraseña*</label>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                              <input type="password" class="form-control rounded-3 bg-light" id="confirmPassword"
+                                name="confirmPassword" placeholder="Confirmar Contraseña" minlength="6" required>
+                              <label for="confirmPassword">Confirmar Contraseña*</label>
+                            </div>
+                          </div>
+                        </div>
+                        <div id="errorPassword" class="small mb-2 text-danger fw-bold"></div>
+
                         <div class="cf-turnstile mb-3" data-sitekey="0x4AAAAAAFWExkDzgS2KJft-" data-action="consulting">
                         </div>
 
@@ -718,6 +814,8 @@
                       }
 
                       function obtenerReferenciaAlianza() {
+                        const desdeInput = document.getElementById("inputCodigoAlianza")?.value?.trim();
+                        if (desdeInput) return desdeInput.slice(0, 120);
                         const params = new URLSearchParams(window.location.search);
                         const desdeUrl =
                           params.get("utm_source") ||
@@ -865,6 +963,16 @@
 
                         const aceptaMarketing = consentimientoMarketing?.checked === true;
 
+                        const pass = document.getElementById("inputPassword")?.value || "";
+                        const pass2 = document.getElementById("confirmPassword")?.value || "";
+                        const errPass = document.getElementById("errorPassword");
+                        if (pass.length < 6 || pass !== pass2) {
+                          if (errPass) errPass.textContent = "La contraseña debe tener al menos 6 caracteres y coincidir.";
+                          mostrar("Revisa la contraseña y su confirmación.", "danger");
+                          return;
+                        }
+                        if (errPass) errPass.textContent = "";
+
                         if (
                           aceptaMarketing &&
                           (!Number.isInteger(MARKETING_SUBSCRIPTION_ID) || MARKETING_SUBSCRIPTION_ID <= 0 || !textoMarketing)
@@ -944,17 +1052,48 @@
                           mensajeBase ? `Contexto: ${mensajeBase}` : null
                         ].filter(Boolean).join(" | ");
 
+                        const tipoOferta = (
+                          document.getElementById("tipo_oferta_form")?.value || "diplomado"
+                        ).toLowerCase();
+                        const tipoPersona = document.getElementById("inputTipoPersona")?.value || null;
+                        const rfcVal = document.getElementById("inputRfc")?.value?.trim() || null;
+                        const curpVal = document.getElementById("inputCurp")?.value?.trim() || null;
+                        const linkedinVal = document.getElementById("inputLinkedIn")?.value?.trim() || null;
+                        const cohorteVal = document.getElementById("inputCohorte")?.value?.trim() || null;
+                        const utmInputEl = document.getElementById("inputUtmSource");
+                        if (utmInputEl && utmSource) utmInputEl.value = utmSource;
+
+                        const extraHsFields = [
+                          ["password", pass],
+                          ["codigo_referido", utmSource || ""],
+                          ["tipo_persona", tipoPersona || ""],
+                          ["rfc", rfcVal || ""],
+                          ["curp", curpVal || ""],
+                          ["linkedin_url", linkedinVal || ""],
+                          ["tipo_oferta", tipoOferta]
+                        ];
+                        for (const [hsName, hsVal] of extraHsFields) {
+                          if (hsVal) fields.push({ objectTypeId: "0-1", name: hsName, value: hsVal });
+                        }
+
                         const payloadInscripcion = {
                           curso_id: cursoId,
+                          tipo_oferta: tipoOferta,
                           nombre: valores.firstname,
                           apellido_paterno,
                           apellido_materno,
                           email_personal: valores.email,
                           telefono_movil: valores.mobilephone || null,
                           modalidad_precio: modalidadPrecio,
+                          password: pass,
+                          tipo_persona: tipoPersona,
+                          rfc: rfcVal,
+                          curp: curpVal,
+                          linkedin_url: linkedinVal,
                           utm_source: utmSource,
                           codigo_referido: utmSource,
-                          origen: "web_cursos_detalles",
+                          cohorte: cohorteVal,
+                          origen: "web_diplomados_detalles",
                           notas: notasExtra || null,
                           acepta_marketing: aceptaMarketing
                         };
@@ -1183,25 +1322,25 @@
                   <div class="col-sm-2">
                     <div class="input-group input-group-outline mb-4">
                       <label class="form-label text-light">Nombres...</label>
-                      <input class="form-control" type="text" id="firstname" name="firstname">
+                      <input class="form-control" type="text" id="nl_firstname" name="firstname">
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="input-group input-group-outline mb-4">
                       <label class="form-label text-light">Apellidos...</label>
-                      <input class="form-control" type="text" id="lastname" name="lastname">
+                      <input class="form-control" type="text" id="nl_lastname" name="lastname">
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="input-group input-group-outline mb-4">
                       <label class="form-label text-light">Teléfono...</label>
-                      <input class="form-control" type="text" id="mobilephone" name="mobilephone">
+                      <input class="form-control" type="text" id="nl_mobilephone" name="mobilephone">
                     </div>
                   </div>
                   <div class="col-sm-3">
                     <div class="input-group input-group-outline mb-4">
                       <label class="form-label text-light">Tu Email...</label>
-                      <input class="form-control" type="email" id="email" name="email">
+                      <input class="form-control" type="email" id="nl_email" name="email">
                     </div>
                   </div>
                   <div class="col-sm-3 ps-0">
@@ -1305,12 +1444,11 @@
     <script src="diplomados/diplomados-detalles.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        // 1. Seleccionar el elemento que tiene el texto (ajusta el selector a tu HTML)
-        const textoOrigen = document.querySelector("h1").textContent.trim();
-
-        // 2. Seleccionar el input y asignarle el valor
-        const campoCurso = document.getElementById("curso-form-admision");
-        campoCurso.value = textoOrigen;
+        const h1 = document.querySelector("h1");
+        const campoCurso = document.getElementById("cual_es_su_objetivo_");
+        if (h1 && campoCurso && !campoCurso.value) {
+          campoCurso.value = h1.textContent.trim();
+        }
       });
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
