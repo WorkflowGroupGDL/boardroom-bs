@@ -2898,14 +2898,21 @@
                 function saveConfig() {
                     const cfg = getConfig();
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+                    authBlocked = false;
                     logSalida({ ok: true, mensaje: 'Configuración guardada', baseUrl: cfg.baseUrl });
                 }
+
+                let authBlocked = false;
 
                 async function apiFetch(path, options = {}) {
                     const { baseUrl, apiKey, token } = getConfig();
                     if (!baseUrl) {
                         throw new Error('Configura primero la Base URL API en Conexión y Seguridad.');
                     }
+                    if (authBlocked && !options.ignoreAuthBlock) {
+                        throw new Error('Pausado por 401: actualiza x-api-key o sesión y guarda conexión.');
+                    }
+
                     const headers = {
                         'Content-Type': 'application/json',
                         ...(apiKey ? { 'x-api-key': apiKey } : {}),
@@ -2915,6 +2922,14 @@
 
                     const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
                     const json = await res.json().catch(() => ({}));
+
+                    if (res.status === 401) {
+                        authBlocked = true;
+                        const detalle = apiKey
+                            ? 'x-api-key rechazada por el servidor (verifica API_KEY en Render).'
+                            : 'Falta x-api-key en Conexión y Seguridad.';
+                        throw new Error(`${json.error || `401 Unauthorized en ${path}`} — ${detalle}`);
+                    }
                     if (!res.ok || json.ok === false) {
                         throw new Error(json.error || `Error HTTP ${res.status} en ${path}`);
                     }
@@ -4842,9 +4857,16 @@
                     if (apiKeyInput) apiKeyInput.value = saved.apiKey || '';
                     if (tokenInput) tokenInput.value = saved.token || (typeof getToken === 'function' ? getToken() : '') || '';
 
-                    if (getConfig().baseUrl) {
+                    const cfgInicial = getConfig();
+                    if (cfgInicial.baseUrl && cfgInicial.apiKey) {
                         cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message }));
+                    } else if (cfgInicial.baseUrl) {
+                        logSalida({
+                            ok: false,
+                            error: 'Ingresa tu x-api-key en Conexión y Seguridad y pulsa "Guardar Conexión" antes de cargar los datos.'
+                        });
                     }
+
                 });
             })();
         </script>
