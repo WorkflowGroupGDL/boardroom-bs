@@ -2036,6 +2036,38 @@
           });
         })();
     </script>
+    <script>
+      // A) Inscripción / admisión a PROGRAMAS (personas / registro-alumno-db)
+      async function enviarInscripcionPrograma(formPayload) {
+        const body = {
+          ...formPayload,
+          ...window.BBSAttribution.getPayload(),
+        };
+
+        const res = await fetch(`${API_BASE}/api/personas/registro-alumno-db`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return res.json();
+      }
+
+      // B) Inscripción a CURSOS / DIPLOMADOS
+      async function enviarInscripcionCursoDiplomado(formPayload) {
+        const body = {
+          ...formPayload,
+          ...window.BBSAttribution.getPayload(),
+        };
+
+        const res = await fetch(`${API_BASE}/api/cursos-diplomados/inscripciones`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return res.json();
+      }
+
+    </script>
   </body>
 
 </html>

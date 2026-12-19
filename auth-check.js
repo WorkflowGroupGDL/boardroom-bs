@@ -12,6 +12,10 @@ const REF_DAYS = 30;
 const REF_PARAM_KEYS = ['codigo_referido', 'ref', 'affiliate_id', 'alianza'];
 const UTM_PARAM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
+// =======================================================
+// ALIANZAS / REFERENCIADOS
+// =======================================================
+
 function getCookieDomainAttr() {
   const host = window.location.hostname;
   if (host === 'boardroom-business.school' || host.endsWith('.boardroom-business.school')) {
@@ -252,6 +256,56 @@ function removeToken() {
   localStorage.removeItem('user');
 }
 
+async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
+  const referralCode = getReferralSource();
+  const utm = getUtmData();
+  const token = getToken();
+
+  const payload = {
+    ...body,
+    utm_source: body.utm_source ?? utm.utm_source ?? referralCode ?? null,
+    utm_medium: body.utm_medium ?? utm.utm_medium ?? null,
+    utm_campaign: body.utm_campaign ?? utm.utm_campaign ?? null,
+    utm_term: body.utm_term ?? utm.utm_term ?? null,
+    utm_content: body.utm_content ?? utm.utm_content ?? null,
+    codigo_referido: body.codigo_referido ?? referralCode ?? null,
+  };
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...extraHeaders,
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  if (referralCode) {
+    headers['X-Referral-Source'] = referralCode;
+  }
+
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || data.error || `Error HTTP ${res.status}`);
+  }
+
+  return data;
+}
+
+// =======================================================
+// SESSION STATE
+// =======================================================
+
 async function checkAuth() {
   const token = getToken();
   if (!token) return null;
@@ -308,6 +362,137 @@ function handleInactivityLogout() {
   }
 }
 
+// =======================================================
+// FRANQUICIAS / REFERENCIAS
+// =======================================================
+(function (global) {
+  const STORAGE_KEY = 'bbs_ref_attribution_v1';
+  const API_BASE = global.BBS_API_BASE || 'https://boardroom-bs-api.onrender.com';
+
+  function readTokenFromUrl() {
+    const params = new URLSearchParams(global.location.search);
+    const token = params.get('ref_token');
+    const status = params.get('ref_status');
+
+    if (token || status) {
+      params.delete('ref_token');
+      params.delete('ref_status');
+      const nextQuery = params.toString();
+      const cleanUrl =
+        global.location.pathname + (nextQuery ? `?${nextQuery}` : '') + global.location.hash;
+      global.history.replaceState({}, '', cleanUrl);
+    }
+
+    return { token: token ? token.trim() : null, status };
+  }
+
+  function loadStoredAttribution() {
+    try {
+      const raw = global.sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed?.token || !parsed?.expiresAt || Date.now() > parsed.expiresAt) {
+        global.sessionStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveAttribution(token, data) {
+    try {
+      const record = {
+        token,
+        nombre: data?.nombre || '',
+        slug: data?.slug || '',
+        codigo_referido: data?.codigo_referido || '',
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      };
+      global.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      return record;
+    } catch {
+      return null;
+    }
+  }
+
+  async function resolveToken(token) {
+    const res = await fetch(`${API_BASE}/api/atribucion/resolver`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref_token: token }),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json?.ok || !json?.valid) return null;
+    return json.data;
+  }
+
+  function renderBadge(record, status) {
+    const target = document.querySelector('[data-franquicia-badge]');
+    if (!target) return;
+
+    if (record?.nombre) {
+      target.textContent = `Sede asignada: ${record.nombre} (${record.codigo_referido})`;
+      target.hidden = false;
+      return;
+    }
+
+    if (status === 'invalid') {
+      target.textContent = 'El código de referido no está activo; tu registro continuará con matriz.';
+      target.hidden = false;
+    }
+  }
+
+  async function initAttribution() {
+    const { token, status } = readTokenFromUrl();
+    let current = loadStoredAttribution();
+
+    if (token) {
+      const data = await resolveToken(token);
+      if (data) {
+        current = saveAttribution(token, data);
+      }
+    }
+
+    renderBadge(current, status);
+    global.dispatchEvent(new CustomEvent('bbs:attribution-ready', { detail: current }));
+    return current;
+  }
+
+  function getAttributionPayload() {
+    const current = loadStoredAttribution();
+    if (!current?.token) return {};
+    return {
+      ref_token: current.token,
+      codigo_referido: current.codigo_referido || undefined,
+      franquicia_slug: current.slug || undefined,
+    };
+  }
+
+  global.BBSAttribution = {
+    init: initAttribution,
+    getPayload: getAttributionPayload,
+    clear() {
+      try {
+        global.sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignorar
+      }
+    },
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAttribution);
+  } else {
+    initAttribution();
+  }
+})(window);
+
+// =======================================================
+// API HEALTH CHECKS & DATABASE HEALTH
+// =======================================================
 function resetInactivityTimer() {
   if (!hasActiveSession()) {
     if (inactivityTimerId) {
