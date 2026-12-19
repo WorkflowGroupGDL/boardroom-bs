@@ -287,7 +287,7 @@
                                     <label class="form-label small fw-semibold">Token Admin / Matriz (<span
                                             class="mono">x-admin-token</span>)</label>
                                     <input id="adminToken" type="password" class="form-control form-control-sm mono"
-                                        placeholder="Pega tu ADMIN_API_TOKEN" />
+                                        placeholder="Opcional: se usa sesión JWT automática" />
                                 </div>
                                 <div class="col-md-2 d-grid">
                                     <button id="btnConectar" class="btn btn-dark btn-sm">Cargar</button>
@@ -440,10 +440,36 @@
 
                     const $ = (id) => document.getElementById(id);
                     const getBase = () => $('apiBase').value.trim().replace(/\/+$/, '');
-                    const getHeaders = () => ({
-                        'Content-Type': 'application/json',
-                        'x-admin-token': $('adminToken').value.trim()
-                    });
+
+                    function getJwtToken() {
+                        const raw =
+                            (typeof getSessionToken === 'function' ? getSessionToken() : '') ||
+                            (typeof getToken === 'function' ? getToken() : '') ||
+                            localStorage.getItem('jwt_token') ||
+                            '';
+                        return String(raw || '').replace(/^Bearer\s+/i, '').trim();
+                    }
+
+                    function getFallbackAdminToken() {
+                        const manual = $('adminToken') ? $('adminToken').value.trim() : '';
+                        if (manual) {
+                            if (typeof setAdminFallbackToken === 'function') setAdminFallbackToken(manual);
+                            return manual;
+                        }
+                        return typeof getAdminFallbackToken === 'function' ? getAdminFallbackToken() : '';
+                    }
+
+                    const getHeaders = () => {
+                        const h = { 'Content-Type': 'application/json' };
+                        const jwt = getJwtToken();
+                        const adminToken = getFallbackAdminToken();
+                        if (jwt) {
+                            h['Authorization'] = `Bearer ${jwt}`;
+                        } else if (adminToken) {
+                            h['x-admin-token'] = adminToken;
+                        }
+                        return h;
+                    };
 
                     function showMsg(text, type = 'info') {
                         const el = $('statusMsg');
@@ -458,13 +484,14 @@
                     }
 
                     async function api(path, options = {}) {
+                        const headers = { ...getHeaders(), ...(options.headers || {}) };
                         const res = await fetch(`${getBase()}${path}`, {
                             ...options,
-                            headers: { ...getHeaders(), ...(options.headers || {}) }
+                            headers
                         });
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || data.ok === false) {
-                            throw new Error(data.error || `HTTP ${res.status}`);
+                            throw new Error(data.error || data.message || `HTTP ${res.status}`);
                         }
                         return data;
                     }
@@ -626,6 +653,15 @@
                     $('btnRefrescar').addEventListener('click', cargarTodo);
                     $('btnCopiarSecret').addEventListener('click', () => navigator.clipboard?.writeText($('secretValue').textContent));
                     $('btnCerrarSecret').addEventListener('click', () => $('secretAlert').classList.add('d-none'));
+
+                    document.addEventListener('DOMContentLoaded', () => {
+                        if ($('adminToken') && typeof getAdminFallbackToken === 'function' && !$('adminToken').value) {
+                            $('adminToken').value = getAdminFallbackToken();
+                        }
+                        if (getJwtToken() || getFallbackAdminToken()) {
+                            cargarTodo();
+                        }
+                    });
                 </script>
 
                 <!-- Toast Bootstrap -->
@@ -900,10 +936,11 @@
             const apiBaseInput = document.getElementById('apiBaseInput');
             const apiKeyInput = document.getElementById('apiKeyInput');
 
-            apiBaseInput.value = localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE;
-            apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
+            if (apiBaseInput) apiBaseInput.value = localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE;
+            if (apiKeyInput) apiKeyInput.value = localStorage.getItem('bbs_api_key') || '';
 
-            const quillEditor = new Quill('#wysiwygEditor', {
+            const quillEl = document.getElementById('wysiwygEditor');
+            const quillEditor = quillEl ? new Quill('#wysiwygEditor', {
                 theme: 'snow',
                 placeholder: 'Redacta y da formato al contenido de la noticia...',
                 modules: {
@@ -915,7 +952,7 @@
                         ['clean']
                     ]
                 }
-            });
+            }) : null;
 
             const contenidoHidden = document.getElementById('noticia_contenido');
 
@@ -929,16 +966,18 @@
             }
 
             function getEditorHtml() {
+                if (!quillEditor) return contenidoHidden ? contenidoHidden.value : '';
                 const html = quillEditor.root.innerHTML;
                 const isEmpty = quillEditor.getText().trim().length === 0 && !html.includes('<img');
                 const cleanHtml = isEmpty ? '' : html;
-                contenidoHidden.value = cleanHtml;
+                if (contenidoHidden) contenidoHidden.value = cleanHtml;
                 return cleanHtml;
             }
 
             function setEditorHtml(html = '') {
                 const safeHtml = html || '';
-                contenidoHidden.value = safeHtml;
+                if (contenidoHidden) contenidoHidden.value = safeHtml;
+                if (!quillEditor) return;
                 if (!safeHtml) {
                     quillEditor.setText('');
                     return;
@@ -951,16 +990,20 @@
                 }
             }
 
-            quillEditor.on('text-change', () => {
-                getEditorHtml();
-            });
+            if (quillEditor) {
+                quillEditor.on('text-change', () => {
+                    getEditorHtml();
+                });
+            }
 
             function getApiBase() {
-                return (apiBaseInput.value.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
+                const fromInput = document.getElementById('apiBase')?.value || apiBaseInput?.value || '';
+                return (fromInput.trim() || localStorage.getItem('bbs_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
             }
 
             function getTokenValue() {
                 const rawToken =
+                    (typeof getSessionToken === 'function' ? getSessionToken() : '') ||
                     (typeof getToken === 'function' ? getToken() : '') ||
                     localStorage.getItem('jwt_token') ||
                     localStorage.getItem('token') ||
@@ -969,12 +1012,27 @@
                 return String(rawToken || '').replace(/^Bearer\s+/i, '').trim();
             }
 
+            function getAdminFallbackValue() {
+                const inputEl = document.getElementById('adminToken');
+                const manual = inputEl ? inputEl.value.trim() : '';
+                if (manual) {
+                    if (typeof setAdminFallbackToken === 'function') setAdminFallbackToken(manual);
+                    return manual;
+                }
+                return typeof getAdminFallbackToken === 'function' ? getAdminFallbackToken() : '';
+            }
+
             function getHeaders() {
                 const h = { 'Content-Type': 'application/json' };
-                const apiKey = apiKeyInput.value.trim() || localStorage.getItem('bbs_api_key') || '';
+                const apiKey = apiKeyInput?.value.trim() || localStorage.getItem('bbs_api_key') || '';
                 if (apiKey) h['x-api-key'] = apiKey;
                 const token = getTokenValue();
-                if (token) h['Authorization'] = `Bearer ${token}`;
+                const fallbackAdmin = getAdminFallbackValue();
+                if (token) {
+                    h['Authorization'] = `Bearer ${token}`;
+                } else if (fallbackAdmin) {
+                    h['x-admin-token'] = fallbackAdmin;
+                }
                 return h;
             }
 
@@ -1041,9 +1099,10 @@
             }
 
             async function apiFetch(path, opts = {}) {
+                const headers = { ...getHeaders(), ...(opts.headers || {}) };
                 const res = await fetch(`${getApiBase()}${path}`, {
                     ...opts,
-                    headers: { ...getHeaders(), ...(opts.headers || {}) }
+                    headers
                 });
                 if (res.status === 204) return null;
                 const rawText = await res.text();
@@ -1078,17 +1137,22 @@
                 const borradores = noticiasCache.filter((n) => getEstadoNoticia(n) === 'borrador').length;
                 const destacadas = noticiasCache.filter((n) => getDestacadaNoticia(n)).length;
 
-                document.getElementById('kpiTotal').textContent = total;
-                document.getElementById('kpiPublicadas').textContent = publicadas;
-                document.getElementById('kpiBorradores').textContent = borradores;
-                document.getElementById('kpiDestacadas').textContent = destacadas;
+                const elTotal = document.getElementById('kpiTotal');
+                const elPub = document.getElementById('kpiPublicadas');
+                const elBor = document.getElementById('kpiBorradores');
+                const elDes = document.getElementById('kpiDestacadas');
+                if (elTotal) elTotal.textContent = total;
+                if (elPub) elPub.textContent = publicadas;
+                if (elBor) elBor.textContent = borradores;
+                if (elDes) elDes.textContent = destacadas;
             }
 
             function renderTabla() {
                 const tbody = document.getElementById('noticiasTbody');
-                const estadoFiltro = document.getElementById('filtroEstado').value.trim().toLowerCase();
-                const catFiltro = document.getElementById('filtroCategoria').value.trim().toLowerCase();
-                const qFiltro = document.getElementById('filtroBusqueda').value.trim().toLowerCase();
+                if (!tbody) return;
+                const estadoFiltro = (document.getElementById('filtroEstado')?.value || '').trim().toLowerCase();
+                const catFiltro = (document.getElementById('filtroCategoria')?.value || '').trim().toLowerCase();
+                const qFiltro = (document.getElementById('filtroBusqueda')?.value || '').trim().toLowerCase();
 
                 const lista = noticiasCache.filter((n) => {
                     const est = getEstadoNoticia(n);
@@ -1140,7 +1204,7 @@
 
             async function cargarNoticias() {
                 let res;
-                if (getTokenValue()) {
+                if (getTokenValue() || getAdminFallbackValue()) {
                     try {
                         res = await apiFetch('/api/noticias/admin/todas');
                     } catch {
@@ -1155,15 +1219,17 @@
             }
 
             function resetForm() {
+                const form = document.getElementById('noticiaForm');
+                if (!form) return;
                 document.getElementById('noticia_id').value = '';
-                document.getElementById('noticiaForm').reset();
+                form.reset();
                 document.getElementById('noticia_estado').value = 'publicado';
                 setEditorHtml('');
                 document.getElementById('noticiaFormTitle').textContent = 'Nueva Noticia';
             }
 
             function poblarEditorConItem(item) {
-                if (!item) return;
+                if (!item || !document.getElementById('noticiaForm')) return;
 
                 document.getElementById('noticia_id').value = getId(item);
                 document.getElementById('noticia_titulo').value = item.titulo || '';
@@ -1200,7 +1266,7 @@
 
                 try {
                     let detalle;
-                    if (getTokenValue()) {
+                    if (getTokenValue() || getAdminFallbackValue()) {
                         try {
                             detalle = await apiFetch(`/api/noticias/admin/${encodeURIComponent(id)}`);
                         } catch {
@@ -1232,7 +1298,7 @@
                 }
             }
 
-            document.getElementById('noticiasTbody').addEventListener('click', (e) => {
+            document.getElementById('noticiasTbody')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('button[data-action]');
                 if (!btn) return;
                 const id = btn.dataset.id;
@@ -1240,13 +1306,13 @@
                 if (btn.dataset.action === 'delete') eliminarNoticia(id);
             });
 
-            document.getElementById('noticiaForm').addEventListener('submit', async (e) => {
+            document.getElementById('noticiaForm')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const contenidoHtml = getEditorHtml();
                 const contenidoTexto = htmlToPlainText(contenidoHtml);
                 if (!contenidoHtml || !contenidoTexto) {
                     showToast('Escribe el contenido de la noticia antes de guardar.', true);
-                    quillEditor.focus();
+                    quillEditor?.focus();
                     return;
                 }
 
@@ -1319,13 +1385,13 @@
                 }
             });
 
-            document.getElementById('btnLimpiarNoticia').addEventListener('click', resetForm);
-            document.getElementById('btnFiltrar').addEventListener('click', renderTabla);
-            document.getElementById('filtroEstado').addEventListener('change', renderTabla);
-            document.getElementById('filtroCategoria').addEventListener('input', renderTabla);
-            document.getElementById('filtroBusqueda').addEventListener('input', renderTabla);
+            document.getElementById('btnLimpiarNoticia')?.addEventListener('click', resetForm);
+            document.getElementById('btnFiltrar')?.addEventListener('click', renderTabla);
+            document.getElementById('filtroEstado')?.addEventListener('change', renderTabla);
+            document.getElementById('filtroCategoria')?.addEventListener('input', renderTabla);
+            document.getElementById('filtroBusqueda')?.addEventListener('input', renderTabla);
 
-            document.getElementById('btnGuardarKey').addEventListener('click', () => {
+            document.getElementById('btnGuardarKey')?.addEventListener('click', () => {
                 const cleanBase = (apiBaseInput.value.trim() || DEFAULT_API_BASE).replace(/\/+$/, '');
                 apiBaseInput.value = cleanBase;
                 localStorage.setItem('bbs_api_base', cleanBase);
@@ -1334,13 +1400,20 @@
                 cargarNoticias().catch((err) => showToast(err.message, true));
             });
 
-            document.getElementById('btnRefrescarTodo').addEventListener('click', () => {
+            document.getElementById('btnRefrescarTodo')?.addEventListener('click', () => {
                 cargarNoticias()
                     .then(() => showToast('Sincronizado.'))
                     .catch((err) => showToast(err.message, true));
             });
 
-            cargarNoticias().catch((err) => showToast(err.message, true));
+            document.addEventListener('DOMContentLoaded', () => {
+                if (document.getElementById('adminToken') && typeof getAdminFallbackToken === 'function' && !document.getElementById('adminToken').value) {
+                    document.getElementById('adminToken').value = getAdminFallbackToken();
+                }
+                if (document.getElementById('noticiasTbody')) {
+                    cargarNoticias().catch((err) => showToast(err.message, true));
+                }
+            });
         </script>
     </body>
 

@@ -248,7 +248,6 @@ function getSesionReferido() {
 window.getSesionReferido = getSesionReferido;
 hidratarVariablesSesion();
 
-
 function getToken() { return localStorage.getItem('jwt_token'); }
 function setToken(token) { localStorage.setItem('jwt_token', token); }
 function removeToken() {
@@ -256,50 +255,106 @@ function removeToken() {
   localStorage.removeItem('user');
 }
 
-async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
-  const referralCode = getReferralSource();
-  const utm = getUtmData();
-  const token = getToken();
+// =======================================================
+// ADMINISTRACIÓN (SUPERADMIN / MATRIZ)
+// =======================================================
 
-  const payload = {
-    ...body,
-    utm_source: body.utm_source ?? utm.utm_source ?? referralCode ?? null,
-    utm_medium: body.utm_medium ?? utm.utm_medium ?? null,
-    utm_campaign: body.utm_campaign ?? utm.utm_campaign ?? null,
-    utm_term: body.utm_term ?? utm.utm_term ?? null,
-    utm_content: body.utm_content ?? utm.utm_content ?? null,
-    codigo_referido: body.codigo_referido ?? referralCode ?? null,
-  };
+const ADMIN_TOKEN_KEY = 'bbs_admin_jwt';
+const ADMIN_HEADER_KEY = 'bbs_admin_token_fallback';
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...extraHeaders,
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+function getSessionToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || getToken() || '';
+  } catch (_) {
+    return getToken() || '';
   }
+}
 
-  if (referralCode) {
-    headers['X-Referral-Source'] = referralCode;
+function setSessionToken(token) {
+  try {
+    if (token) {
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, String(token).trim());
+    } else {
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+  } catch (_) { }
+}
+
+function getAdminFallbackToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_HEADER_KEY) || '';
+  } catch (_) {
+    return '';
   }
+}
 
-  const url = endpoint.startsWith('http')
-    ? endpoint
-    : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+function setAdminFallbackToken(token) {
+  try {
+    if (token) {
+      sessionStorage.setItem(ADMIN_HEADER_KEY, String(token).trim());
+    } else {
+      sessionStorage.removeItem(ADMIN_HEADER_KEY);
+    }
+  } catch (_) { }
+}
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: JSON.stringify(payload),
+function clearAdminSession() {
+  setSessionToken('');
+  setAdminFallbackToken('');
+}
+
+function triggerAdminLoginPrompt(message = 'Tu sesión expiró. Vuelve a iniciar sesión.') {
+  if (typeof window.mostrarModalLogin === 'function') {
+    window.mostrarModalLogin(message);
+    return;
+  }
+  window.dispatchEvent(new CustomEvent('bbs:session-expired', { detail: { message } }));
+}
+
+async function loginAdmin(email, password) {
+  const res = await fetch(`${API_BASE_URL}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
   });
-
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.message || data.error || `Error HTTP ${res.status}`);
+  if (!res.ok || !data.token) {
+    throw new Error(data.message || data.error || 'No se pudo iniciar sesión');
+  }
+  setSessionToken(data.token);
+  setToken(data.token);
+  if (data.user) {
+    try {
+      localStorage.setItem('user', JSON.stringify(data.user));
+    } catch (_) { }
+  }
+  return data.user;
+}
+
+async function adminFetch(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const jwtToken = getSessionToken();
+  const fallbackAdminToken = getAdminFallbackToken();
+
+  if (jwtToken) {
+    headers.set('Authorization', `Bearer ${jwtToken}`);
+  } else if (fallbackAdminToken) {
+    headers.set('x-admin-token', fallbackAdminToken);
   }
 
-  return data;
+  const url = String(path).startsWith('http')
+    ? path
+    : `${API_BASE_URL}${String(path).startsWith('/') ? '' : '/'}${path}`;
+
+  const res = await fetch(url, { ...options, headers });
+
+  if (res.status === 401) {
+    setSessionToken('');
+    triggerAdminLoginPrompt('Tu sesión expiró. Vuelve a iniciar sesión.');
+    throw new Error('Sesión expirada');
+  }
+
+  return res;
 }
 
 // =======================================================
@@ -336,6 +391,7 @@ async function requireAuth() {
 
 function logout() {
   removeToken();
+  clearAdminSession();
   window.location.href = 'login.html';
 }
 
@@ -358,6 +414,7 @@ function handleInactivityLogout() {
     logout();
   } else {
     removeToken();
+    clearAdminSession();
     window.location.href = 'login.html';
   }
 }
@@ -367,7 +424,7 @@ function handleInactivityLogout() {
 // =======================================================
 (function (global) {
   const STORAGE_KEY = 'bbs_ref_attribution_v1';
-  const API_BASE = global.BBS_API_BASE || 'https://boardroom-bs-api.onrender.com';
+  const API_BASE = global.BBS_API_BASE || API_BASE_URL;
 
   function readTokenFromUrl() {
     const params = new URLSearchParams(global.location.search);
@@ -654,6 +711,13 @@ window.API_BASE_URL = API_BASE_URL;
 window.getToken = getToken;
 window.setToken = setToken;
 window.removeToken = removeToken;
+window.getSessionToken = getSessionToken;
+window.setSessionToken = setSessionToken;
+window.getAdminFallbackToken = getAdminFallbackToken;
+window.setAdminFallbackToken = setAdminFallbackToken;
+window.clearAdminSession = clearAdminSession;
+window.loginAdmin = loginAdmin;
+window.adminFetch = adminFetch;
 window.checkAuth = checkAuth;
 window.requireAuth = requireAuth;
 window.logout = logout;
