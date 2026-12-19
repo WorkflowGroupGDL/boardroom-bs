@@ -23,6 +23,7 @@
                 { type: 'section', label: 'Accesos del Sistema' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
@@ -58,6 +59,7 @@
                 { type: 'divider' },
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
@@ -81,6 +83,7 @@
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
@@ -104,6 +107,7 @@
                 { type: 'link', href: 'dashboard.html', label: 'Portal Ejecutivo', icon: 'fas fa-th-large' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
@@ -121,6 +125,7 @@
                 { type: 'section', label: 'Administración' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
@@ -138,6 +143,25 @@
                 { type: 'section', label: 'Administración' },
                 { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
                 { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
+                { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
+                { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
+            ]
+        },
+        franquicias: {
+            title: 'Admin Franquicias',
+            items: [
+                { type: 'section', label: 'Mi Cuenta y Perfil' },
+                { type: 'anchor', href: 'dashboard.html', label: 'Dashboard', icon: 'fas fa-id-card' },
+                { type: 'anchor', href: '#sec-profesional', label: 'Perfil Profesional', icon: 'fas fa-briefcase' },
+                { type: 'anchor', href: '#sec-programa', label: 'Programa y Estatus', icon: 'fas fa-graduation-cap' },
+                { type: 'anchor', href: '#sec-cursos', label: 'Mis Cursos', icon: 'fas fa-book-reader' },
+                { type: 'link', href: 'change-password.html', label: 'Cambiar Contraseña', icon: 'fas fa-key' },
+                { type: 'divider' },
+                { type: 'section', label: 'Administración' },
+                { type: 'link', href: 'administracion.html', label: 'Control Escolar RVOE', icon: 'fas fa-university' },
+                { type: 'link', href: 'admin-cursos.html', label: 'Cursos y Diplomados', icon: 'fas fa-layer-group' },
+                { type: 'link', href: 'admin-franquicias.html', label: 'Franquicias', icon: 'fas fa-briefcase' },
                 { type: 'link', href: 'admin-noticias.html', label: 'Editor de Noticias', icon: 'fas fa-newspaper' },
                 { type: 'link', href: 'admin-newsletters.html', label: 'Editor de Newsletters', icon: 'fas fa-newspaper' }
             ]
