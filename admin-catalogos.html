@@ -791,6 +791,7 @@
                 const STORAGE_CFG_KEY = "br_admin_cfg_v1";
                 const TOKEN_KEYS = ["br_token", "token", "access_token", "jwt", "authToken", "id_token", "sb-access-token"];
                 const SESSION_OBJ_KEYS = ["br_session", "br_auth", "auth", "session", "user"];
+                const DEFAULT_API_BASE = "https://boardroom-bs-api.onrender.com";
 
                 const CATALOGOS = [
                     { key: "roles", label: "Roles (BD)", desc: "Perfiles de acceso y roles matriculables." },
@@ -837,10 +838,11 @@
                 function normalizarApiBase(rawBase) {
                     let base = String(rawBase || "").trim();
                     if (!base || base === "null" || base === "undefined" || /^file:\/\//i.test(base)) {
-                        return window.location.origin.replace(/\/+$/, "");
+                        base = DEFAULT_API_BASE;
                     }
                     base = base.replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "");
-                    return base.replace(/\/+$/, "");
+                    base = base.replace(/\/+$/, "").replace(/\/api$/i, "");
+                    return base || DEFAULT_API_BASE;
                 }
 
                 function getConfig() {
@@ -895,45 +897,65 @@
                 function setSalidaJson(payload) {
                     const salida = document.getElementById("salida");
                     if (salida) {
-                        salida.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+                        salida.textContent =
+                            typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
                     }
                 }
 
                 async function apiFetch(path, options = {}) {
                     const cfg = getConfig();
-                    const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
-                    const token = cfg.token || getTokenFromStorage();
-                    if (token) headers["Authorization"] = `Bearer ${token}`;
-                    if (cfg.apiKey) headers["x-api-key"] = cfg.apiKey;
-
+                    const base = normalizarApiBase(cfg.apiBase);
                     const cleanPath = path.startsWith("/") ? path : `/${path}`;
-                    const url = `${cfg.apiBase}${cleanPath}`;
-                    const res = await fetch(url, Object.assign({}, options, { headers, credentials: "include" }));
+
+                    const urlObj = new URL(cleanPath, `${base}/`);
+                    if (urlObj.protocol !== "https:" && urlObj.protocol !== "http:") {
+                        throw new Error(`Esquema de URL no permitido: ${urlObj.protocol}`);
+                    }
+
+                    const headers = Object.assign({}, options.headers || {});
+                    if (options.body && !headers["Content-Type"] && !(options.body instanceof FormData)) {
+                        headers["Content-Type"] = "application/json";
+                    }
+
+                    const token = cfg.token || (typeof getTokenFromStorage === "function" ? getTokenFromStorage() : "");
+                    if (token && !headers["Authorization"]) {
+                        headers["Authorization"] = `Bearer ${token}`;
+                    }
+                    if (cfg.apiKey && !headers["x-api-key"]) {
+                        headers["x-api-key"] = cfg.apiKey;
+                    }
+
+                    const isSameOrigin = urlObj.origin === window.location.origin;
+                    const credentials = options.credentials || (isSameOrigin ? "include" : "omit");
+
+                    let res;
+                    try {
+                        res = await fetch(urlObj.toString(), Object.assign({}, options, {
+                            headers,
+                            credentials,
+                        }));
+                    } catch (err) {
+                        const msg = err && err.message ? err.message : "Failed to fetch";
+                        setSalidaJson({ ok: false, url: urlObj.toString(), error: msg });
+                        throw err;
+                    }
 
                     const text = await res.text();
                     let data = null;
                     if (text) {
-                        try { data = JSON.parse(text); } catch (_) { data = { message: text }; }
+                        try {
+                            data = JSON.parse(text);
+                        } catch (_) {
+                            data = { message: text };
+                        }
                     }
+
                     setSalidaJson(data ?? { status: res.status });
 
                     if (!res.ok) {
                         throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
                     }
                     return data;
-                }
-
-                function renderTabs() {
-                    const tabs = document.getElementById("cat-tabs");
-                    if (!tabs) return;
-                    tabs.innerHTML = CATALOGOS.map((c) => {
-                        const active = c.key === estado.catActual ? "active" : "";
-                        return `<button type="button" class="cat-tab-btn ${active}" data-cat="${escapeHtml(c.key)}">${escapeHtml(c.label)}</button>`;
-                    }).join("");
-
-                    tabs.querySelectorAll("[data-cat]").forEach((btn) => {
-                        btn.addEventListener("click", () => seleccionarCatalogo(btn.dataset.cat));
-                    });
                 }
 
                 function renderTabla() {
