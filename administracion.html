@@ -1100,24 +1100,9 @@
                                             placeholder="control_escolar" />
                                     </label>
                                     <label class="admin-field">Rol Principal
-                                        <select class="admin-input" name="rol_principal">
-                                            <option value="prospecto">prospecto</option>
-                                            <option value="alumno">alumno</option>
-                                            <option value="docente">docente</option>
-                                            <option value="director">director</option>
-                                            <option value="director general">director general</option>
-                                            <option value="administrativo">administrativo</option>
-                                            <option value="aliado">aliado</option>
-                                            <option value="franquiciatario">franquiciatario</option>
-                                            <option value="rector">rector</option>
-                                            <option value="decano">decano</option>
-                                            <option value="coordinador">coordinador</option>
-                                            <option value="prefecto">prefecto</option>
-                                            <option value="consejal">consejal</option>
-                                            <option value="trabajador">trabajador</option>
-                                            <option value="asistente">asistente</option>
-                                        </select>
-                                    </label>
+                                        <select id="select-rol-principal-form" class="admin-input" name="rol_principal">
+                                            <option value="prospecto">Cargando roles...</option>
+                                        </select> </label>
                                     <label class="admin-field" style="grid-column: 1 / -1;">Notas
                                         <input type="text" class="admin-input" name="notas"
                                             placeholder="Observaciones adicionales..." /> </label>
@@ -1221,9 +1206,10 @@
                             <h3>Matricular / Inscribir a Plan de Estudios</h3>
                             <form id="form-matricular-persona">
                                 <div class="admin-grid">
-                                    <label class="admin-field">Persona Existente
-                                        <select class="admin-input" id="select-persona-matricular" name="persona_id">
-                                            <option value="">Selecciona una persona...</option>
+                                    <label class="admin-field" for="select-persona-matricular">
+                                        Persona existente
+                                        <select id="select-persona-matricular" name="persona_id" class="admin-input">
+                                            <option value="">Selecciona persona...</option>
                                         </select>
                                     </label>
                                     <label class="admin-field">Matrícula (opcional si se autogenera)
@@ -2882,42 +2868,19 @@
                             .replace(/"/g, '&quot;');
                     }
 
-                    const ROLES_NO_MATRICULABLES = new Set([
-                        'docente',
-                        'administrativo',
-                        'aliado',
-                        'franquiciatario',
-                        'rector',
-                        'decano',
-                        'coordinador',
-                        'prefecto',
-                        'consejal',
-                        'trabajador',
-                        'asistente',
-                        'director general'
-                    ]);
-
-                    const ROLES_MATRICULABLES = new Set([
-                        'prospecto',
-                        'aspirante',
-                        'alumno'
-                    ]);
+                    const ROLES_MATRICULABLES = new Set(['prospecto', 'aspirante', 'alumno']);
 
                     function limpiarValor(v) {
                         const s = String(v ?? '').trim();
-                        if (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') {
-                            return '';
-                        }
+                        if (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
                         return s;
                     }
 
                     function esProspectoElegibleMatricula(p) {
                         if (!p) return false;
+                        const rol = limpiarValor(p.rol_principal || p.tipo_persona || 'prospecto').toLowerCase();
+                        if (!esRolMatriculableUI(rol)) return false;
 
-                        const esRolPermitido = ROLES_MATRICULABLES.has(rol) || rol.startsWith('alumno_');
-                        if (!esRolPermitido) return false;
-
-                        // Quita alumno_id / matricula de este bloque si permites reingreso de alumnos ya matriculados
                         const bloqueado =
                             limpiarValor(p.alumno_id) ||
                             limpiarValor(p.docente_id) ||
@@ -2925,6 +2888,20 @@
                             limpiarValor(p.numero_empleado);
 
                         return !bloqueado;
+                    }
+
+                    function esRolMatriculableUI(rol) {
+                        const r = limpiarValor(rol).toLowerCase();
+                        if (!r) return false;
+                        if (r.startsWith('alumno_')) return true;
+
+                        const catalogo = Array.isArray(state?.catalogoRoles) ? state.catalogoRoles : [];
+                        const match = catalogo.find((item) => limpiarValor(item?.codigo).toLowerCase() === r);
+                        if (match && typeof match.es_matriculable === 'boolean') {
+                            return match.es_matriculable;
+                        }
+
+                        return ['prospecto', 'aspirante', 'alumno', 'docente'].includes(r);
                     }
 
 
@@ -3082,28 +3059,28 @@
                         modalFields.innerHTML = fields.map((f) => {
                             if (f.type === 'checkbox') {
                                 return `
-                                <label class="admin-field-inline" style="margin:0;">
-                                    <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} />
-                                    ${escapeHtml(f.label)}
-                                </label>
-                            `;
+                                    <label class="admin-field-inline" style="margin:0;">
+                                        <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} />
+                                        ${escapeHtml(f.label)}
+                                    </label>
+                                `;
                             }
                             if (f.type === 'select') {
                                 const opts = (f.options || []).map((o) =>
                                     `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(f.value ?? '') ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
                                 ).join('');
                                 return `
-                                <label class="admin-field">${escapeHtml(f.label)}
-                                    <select class="admin-input" name="${escapeHtml(f.name)}">${opts}</select>
-                                </label>
-                            `;
+                                    <label class="admin-field">${escapeHtml(f.label)}
+                                        <select class="admin-input" name="${escapeHtml(f.name)}">${opts}</select>
+                                    </label>
+                                `;
                             }
                             return `
-                            <label class="admin-field">${escapeHtml(f.label)}
-                                <input type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} class="admin-input"
-                                    name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" />
-                            </label>
-                        `;
+                                <label class="admin-field">${escapeHtml(f.label)}
+                                    <input type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} class="admin-input"
+                                        name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" />
+                                </label>
+                            `;
                         }).join('');
                         modalBackdrop.classList.add('open');
                     }
@@ -3160,7 +3137,8 @@
                     });
 
                     function sincronizarSelectores() {
-                        const ciclosOpts = state.ciclos.map((c) =>
+                        const ciclos = Array.isArray(state?.ciclos) ? state.ciclos : [];
+                        const ciclosOpts = ciclos.map((c) =>
                             `<option value="${escapeHtml(c.ciclo_id)}">${escapeHtml(c.codigo_ciclo)} — ${escapeHtml(c.nombre_ciclo)}</option>`
                         ).join('');
 
@@ -3169,88 +3147,53 @@
                         });
                         setSelectOptions('filtro-ciclo-grupos', `<option value="">Todos los ciclos</option>${ciclosOpts}`);
 
-                        const matOpts = state.materias.map((m) =>
+                        const materias = Array.isArray(state?.materias) ? state.materias : [];
+                        const matOpts = materias.map((m) =>
                             `<option value="${escapeHtml(m.materia_id)}">${escapeHtml(m.clave_materia_sep)} — ${escapeHtml(m.nombre_materia)}</option>`
                         ).join('');
                         setSelectOptions('select-materia-grupo', `<option value="">Selecciona materia...</option>${matOpts}`);
 
-                        // Un solo origen para #select-persona-matricular: prioriza elegibles, pero no deja vacío si todos ya tienen vínculo
-                        // const elegibles = state.personas.filter(esProspectoElegibleMatricula);
-                        // const opciones = elegibles.length
-                        //     ? elegibles
-                        //         .map((p) => {
-                        //             const nombre = [p.nombre, p.apellido_paterno, p.apellido_materno]
-                        //                 .filter(Boolean)
-                        //                 .join(' ');
-                        //             const correo = limpiarValor(p.email_personal) || 'sin correo';
-                        //             return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nombre)} (${escapeHtml(correo)})</option>`;
-                        //         })
-                        //         .join('')
-                        //     : '<option value="" disabled>No hay personas elegibles para matrícula</option>';
-
-                        // setSelectOptions(
-                        //     'select-persona-matricular',
-                        //     `<option value="">Selecciona persona...</option>${opciones}`
-                        // );
-                        const ROLES_MATRICULABLES_UI = new Set(['prospecto', 'aspirante', 'alumno']);
-                        const limpiarUI = (v) => {
-                            const s = String(v ?? '').trim();
-                            return (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') ? '' : s;
-                        };
-
+                        // Un solo origen para #select-persona-matricular usando catalogo_roles
                         const personasLista = Array.isArray(state?.personas) ? state.personas : [];
-                        const elegibles = personasLista.filter((p) => {
+                        const rolesCatalogo = Array.isArray(state?.catalogoRoles) ? state.catalogoRoles : [];
+                        const rolesMatriculablesBD = new Set(
+                            rolesCatalogo
+                                .filter((r) => r && r.es_matriculable === true && r.codigo)
+                                .map((r) => limpiarValor(r.codigo).toLowerCase())
+                        );
+                        const rolesPermitidos = rolesMatriculablesBD.size
+                            ? rolesMatriculablesBD
+                            : new Set(['prospecto', 'aspirante', 'alumno']);
+
+                        const personasElegibles = personasLista.filter((p) => {
                             if (!p) return false;
-                            const rol = (limpiarUI(p.rol_principal) || 'prospecto').toLowerCase();
-                            const rolOk = ROLES_MATRICULABLES_UI.has(rol) || rol.startsWith('alumno_');
-                            const yaVinculado =
-                                limpiarUI(p.alumno_id) ||
-                                //limpiarUI(p.docente_id) ||
-                                limpiarUI(p.matricula);
-                            //limpiarUI(p.numero_empleado);
+                            const rol = limpiarValor(p.rol_principal || p.tipo_persona || 'prospecto').toLowerCase();
+                            const rolOk = rolesPermitidos.has(rol) || rol.startsWith('alumno_');
+                            const yaVinculado = Boolean(limpiarValor(p.alumno_id) || limpiarValor(p.matricula));
                             return rolOk && !yaVinculado;
                         });
 
-                        console.log('[matricular] total:', personasLista.length, 'elegibles:', elegibles.length, elegibles.map(p => p.nombre));
-
-                        const opciones = elegibles.length
-                            ? elegibles
-                                .map((p) => {
-                                    const nombre = [p.nombre, p.apellido_paterno, p.apellido_materno]
-                                        .filter(Boolean)
-                                        .join(' ');
-                                    const correo = limpiarUI(p.email_personal) || 'sin correo';
-                                    return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nombre)} (${escapeHtml(correo)})</option>`;
-                                })
-                                .join('')
-                            : '<option value="" disabled>No hay personas elegibles para matrícula</option>';
-
-                        setSelectOptions(
-                            'select-persona-matricular',
-                            `<option value="">Selecciona persona...</option>${opciones}`
-                        );
-
-
-
-                        const listaPersonas = Array.isArray(state?.personas) ? state.personas : [];
-                        const personasElegibles = listaPersonas.filter(esProspectoElegibleMatricula);
-
-                        const fuenteMatricula = personasElegibles.length ? personasElegibles : listaPersonas;
+                        const fuenteMatricula = personasElegibles.length ? personasElegibles : personasLista;
                         const perMatricularOpts = fuenteMatricula.map((p) => {
-                            const nom = [p.nombre, p.apellido_paterno, p.apellido_materno].filter(Boolean).join(' ');
+                            const idPersona = p.persona_id ?? p.id ?? '';
+                            const nom = [p.nombre, p.apellido_paterno, p.apellido_materno].filter(Boolean).join(' ') || 'Sin nombre';
+                            const correo = limpiarValor(p.email_personal) || 'sin correo';
                             const tag = p.matricula
                                 ? ` · Mat: ${p.matricula}`
-                                : (p.numero_empleado ? ` · Doc: ${p.numero_empleado}` : ` · ${p.rol_principal || 'prospecto'}`);
-                            return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nom)} (${escapeHtml(p.email_personal || 'sin correo')}${escapeHtml(tag)})</option>`;
+                                : (p.numero_empleado ? ` · Doc: ${p.numero_empleado}` : ` · ${limpiarValor(p.rol_principal) || 'prospecto'}`);
+                            return `<option value="${escapeHtml(idPersona)}">${escapeHtml(nom)} (${escapeHtml(correo)}${escapeHtml(tag)})</option>`;
                         }).join('');
 
                         setSelectOptions(
                             'select-persona-matricular',
-                            `<option value="">${personasElegibles.length ? 'Selecciona un prospecto...' : 'Selecciona persona (ya vinculada)...'}</option>${perMatricularOpts}`
+                            `<option value="">${!personasLista.length
+                                ? 'No hay personas cargadas...'
+                                : (personasElegibles.length ? 'Selecciona un prospecto...' : 'Selecciona persona...')
+                            }</option>${perMatricularOpts}`
                         );
 
-
-                        const docOpts = state.docentes.map((d) => {
+                        const docentes = Array.isArray(state?.docentes) ? state.docentes : [];
+                        const docOpts = docentes.map((d) => {
                             const nom = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
                             return `<option value="${escapeHtml(d.docente_id)}">${escapeHtml(nom)} (${escapeHtml(d.numero_empleado || 'Doc')})</option>`;
                         }).join('');
@@ -3258,7 +3201,8 @@
                         setSelectOptions('select-docente-eval', `<option value="">Selecciona docente...</option>${docOpts}`);
                         setSelectOptions('filtro-docente-eval', `<option value="">Todos los docentes</option>${docOpts}`);
 
-                        const inscritosOpts = state.alumnos
+                        const alumnos = Array.isArray(state?.alumnos) ? state.alumnos : [];
+                        const inscritosOpts = alumnos
                             .filter((a) => Boolean(a.inscripcion_id))
                             .map((a) => {
                                 const nom = [a.nombre, a.apellido_paterno].filter(Boolean).join(' ');
@@ -3277,7 +3221,8 @@
                             setSelectOptions(id, `<option value="">Selecciona alumno inscrito...</option>${inscritosOpts}`);
                         });
 
-                        const grpOpts = state.grupos.map((g) =>
+                        const grupos = Array.isArray(state?.grupos) ? state.grupos : [];
+                        const grpOpts = grupos.map((g) =>
                             `<option value="${escapeHtml(g.grupo_id)}">${escapeHtml(g.clave_grupo)} — ${escapeHtml(g.nombre_materia)}</option>`
                         ).join('');
                         ['select-grupo-inscribir', 'select-grupo-sesion', 'select-grupo-eval'].forEach((id) => {
@@ -3285,17 +3230,20 @@
                         });
                         setSelectOptions('filtro-grupo-kardex', `<option value="">Todos los grupos</option>${grpOpts}`);
 
-                        const becaOpts = state.becas.map((b) =>
+                        const becas = Array.isArray(state?.becas) ? state.becas : [];
+                        const becaOpts = becas.map((b) =>
                             `<option value="${escapeHtml(b.beca_id)}">${escapeHtml(b.clave_beca)} — ${escapeHtml(b.nombre_beca)} (${escapeHtml(b.valor_descuento)})</option>`
                         ).join('');
                         setSelectOptions('select-beca-asignar', `<option value="">Selecciona beca...</option>${becaOpts}`);
 
-                        const concOpts = state.conceptos.map((c) =>
+                        const conceptos = Array.isArray(state?.conceptos) ? state.conceptos : [];
+                        const concOpts = conceptos.map((c) =>
                             `<option value="${escapeHtml(c.concepto_id)}">${escapeHtml(c.clave_concepto)} — ${escapeHtml(c.nombre_concepto)} ($${escapeHtml(c.monto_base)})</option>`
                         ).join('');
                         setSelectOptions('select-concepto-cargo', `<option value="">Selecciona concepto...</option>${concOpts}`);
 
-                        const aliadoOpts = state.alianzas.map((al) =>
+                        const alianzas = Array.isArray(state?.alianzas) ? state.alianzas : [];
+                        const aliadoOpts = alianzas.map((al) =>
                             `<option value="${escapeHtml(al.aliado_id)}">${escapeHtml(al.nombre_aliado)} (${escapeHtml(al.codigo_referido)})</option>`
                         ).join('');
                         ['select-aliado-referidos', 'select-aliado-liquidar'].forEach((id) => {
@@ -3303,11 +3251,13 @@
                         });
                         setSelectOptions('filtro-com-aliado', `<option value="">Todos los aliados</option>${aliadoOpts}`);
 
-                        const rolOpts = state.roles.map((r) =>
+                        const roles = Array.isArray(state?.roles) ? state.roles : [];
+                        const rolOpts = roles.map((r) =>
                             `<option value="${escapeHtml(r.rol_id)}">${escapeHtml(r.nombre_rol)}</option>`
                         ).join('');
                         setSelectOptions('select-rol-usuario', `<option value="">Selecciona rol...</option>${rolOpts}`);
                     }
+
 
                     // 1. CICLOS
                     async function cargarCiclos() {
@@ -3326,16 +3276,16 @@
                             return;
                         }
                         tbody.innerHTML = state.ciclos.map((c) => `
-                        <tr>
-                            <td>${escapeHtml(c.ciclo_id)}</td>
-                            <td><strong>${escapeHtml(c.codigo_ciclo)}</strong></td>
-                            <td>${escapeHtml(c.nombre_ciclo)}</td>
-                            <td>${escapeHtml(String(c.fecha_inicio || '').slice(0, 10))}</td>
-                            <td>${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}</td>
-                            <td><span class="ce-badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
-                            <td><button type="button" class="admin-btn sm btn-edit-ciclo" data-id="${escapeHtml(c.ciclo_id)}">Editar</button></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td>${escapeHtml(c.ciclo_id)}</td>
+                                <td><strong>${escapeHtml(c.codigo_ciclo)}</strong></td>
+                                <td>${escapeHtml(c.nombre_ciclo)}</td>
+                                <td>${escapeHtml(String(c.fecha_inicio || '').slice(0, 10))}</td>
+                                <td>${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}</td>
+                                <td><span class="ce-badge ${c.activo ? 'ok' : 'off'}">${c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                                <td><button type="button" class="admin-btn sm btn-edit-ciclo" data-id="${escapeHtml(c.ciclo_id)}">Editar</button></td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-edit-ciclo').forEach((btn) => {
                             btn.addEventListener('click', () => {
                                 const c = state.ciclos.find((x) => Number(x.ciclo_id) === Number(btn.dataset.id));
@@ -3413,22 +3363,22 @@
                             return;
                         }
                         tbody.innerHTML = state.programasRvoe.map((r) => `
-                        <tr>
-                            <td>${escapeHtml(r.programa_id)}</td>
-                            <td><strong>${escapeHtml(r.clave_interna)}</strong><br>${escapeHtml(r.nombre_programa)}</td>
-                            <td>${escapeHtml(r.nivel_educativo || '')}</td>
-                            <td>${r.rvoe_id ? `<strong>${escapeHtml(r.numero_acuerdo_rvoe)}</strong> (#${escapeHtml(r.rvoe_id)})` : '<span class="text-muted">Sin RVOE</span>'}</td>
-                            <td>${r.rvoe_id ? `<span class="ce-badge neutral">${escapeHtml(r.modalidad || '')}</span> <span class="ce-badge ${r.estatus_rvoe === 'vigente' ? 'ok' : 'off'}">${escapeHtml(r.estatus_rvoe || '')}</span>` : '—'}</td>
-                            <td>${r.plan_id ? `<strong>${escapeHtml(r.clave_plan)}</strong> — ${escapeHtml(r.nombre_plan)} (#${escapeHtml(r.plan_id)})` : '<span class="text-muted">Sin Plan</span>'}</td>
-                            <td>
-                                <div class="row-actions">
-                                    <button type="button" class="admin-btn sm btn-edit-prog" data-prog="${escapeHtml(r.programa_id)}">Prog.</button>
-                                    ${r.rvoe_id ? `<button type="button" class="admin-btn secondary sm btn-edit-rvoe" data-rvoe="${escapeHtml(r.rvoe_id)}">RVOE</button>` : ''}
-                                    ${r.plan_id ? `<button type="button" class="admin-btn secondary sm btn-edit-plan" data-plan="${escapeHtml(r.plan_id)}">Plan</button>` : ''}
-                                </div>
-                            </td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td>${escapeHtml(r.programa_id)}</td>
+                                <td><strong>${escapeHtml(r.clave_interna)}</strong><br>${escapeHtml(r.nombre_programa)}</td>
+                                <td>${escapeHtml(r.nivel_educativo || '')}</td>
+                                <td>${r.rvoe_id ? `<strong>${escapeHtml(r.numero_acuerdo_rvoe)}</strong> (#${escapeHtml(r.rvoe_id)})` : '<span class="text-muted">Sin RVOE</span>'}</td>
+                                <td>${r.rvoe_id ? `<span class="ce-badge neutral">${escapeHtml(r.modalidad || '')}</span> <span class="ce-badge ${r.estatus_rvoe === 'vigente' ? 'ok' : 'off'}">${escapeHtml(r.estatus_rvoe || '')}</span>` : '—'}</td>
+                                <td>${r.plan_id ? `<strong>${escapeHtml(r.clave_plan)}</strong> — ${escapeHtml(r.nombre_plan)} (#${escapeHtml(r.plan_id)})` : '<span class="text-muted">Sin Plan</span>'}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="button" class="admin-btn sm btn-edit-prog" data-prog="${escapeHtml(r.programa_id)}">Prog.</button>
+                                        ${r.rvoe_id ? `<button type="button" class="admin-btn secondary sm btn-edit-rvoe" data-rvoe="${escapeHtml(r.rvoe_id)}">RVOE</button>` : ''}
+                                        ${r.plan_id ? `<button type="button" class="admin-btn secondary sm btn-edit-plan" data-plan="${escapeHtml(r.plan_id)}">Plan</button>` : ''}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
 
                         tbody.querySelectorAll('.btn-edit-prog').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -3537,18 +3487,18 @@
                             return;
                         }
                         tbody.innerHTML = state.materias.map((m) => `
-                        <tr>
-                            <td>${escapeHtml(m.materia_id)}</td>
-                            <td>${escapeHtml(m.clave_plan || m.plan_id)}</td>
-                            <td><strong>${escapeHtml(m.clave_materia_sep)}</strong></td>
-                            <td>${escapeHtml(m.nombre_materia)}</td>
-                            <td>${escapeHtml(m.numero_periodo)}</td>
-                            <td>${escapeHtml(m.creditos)}</td>
-                            <td>${escapeHtml(m.horas_docente)} / ${escapeHtml(m.horas_independientes)}</td>
-                            <td>${m.es_optativa ? 'Sí' : 'No'}</td>
-                            <td><button type="button" class="admin-btn sm btn-edit-materia" data-id="${escapeHtml(m.materia_id)}">Editar</button></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td>${escapeHtml(m.materia_id)}</td>
+                                <td>${escapeHtml(m.clave_plan || m.plan_id)}</td>
+                                <td><strong>${escapeHtml(m.clave_materia_sep)}</strong></td>
+                                <td>${escapeHtml(m.nombre_materia)}</td>
+                                <td>${escapeHtml(m.numero_periodo)}</td>
+                                <td>${escapeHtml(m.creditos)}</td>
+                                <td>${escapeHtml(m.horas_docente)} / ${escapeHtml(m.horas_independientes)}</td>
+                                <td>${m.es_optativa ? 'Sí' : 'No'}</td>
+                                <td><button type="button" class="admin-btn sm btn-edit-materia" data-id="${escapeHtml(m.materia_id)}">Editar</button></td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-edit-materia').forEach((btn) => {
                             btn.addEventListener('click', () => {
                                 const m = state.materias.find((x) => Number(x.materia_id) === Number(btn.dataset.id));
@@ -3590,14 +3540,36 @@
 
                     // 4. PERSONAS Y MATRICULACIÓN
                     async function cargarPersonas() {
-                        const q = document.getElementById('buscar-personas')?.value.trim() || '';
-                        const rol = document.getElementById('filtro-rol-persona')?.value || '';
+                        const q = document.getElementById('buscar-personas')?.value?.trim() || '';
+                        const rol = document.getElementById('filtro-rol-persona')?.value?.trim() || '';
+
+                        if (!Array.isArray(state.catalogoRoles) || state.catalogoRoles.length === 0) {
+                            try {
+                                const resRoles = await apiFetch('/api/catalogos/roles');
+                                state.catalogoRoles = Array.isArray(resRoles?.data) ? resRoles.data : [];
+                            } catch (err) {
+                                console.warn('[cargarPersonas] No se pudo cargar catalogoRoles:', err);
+                                state.catalogoRoles = [];
+                            }
+                        }
+
                         const params = new URLSearchParams();
                         if (q) params.set('q', q);
                         if (rol) params.set('rol', rol);
-                        const res = await apiFetch(`/api/personas${params.toString() ? `?${params.toString()}` : ''}`);
-                        state.personas = res.data || [];
-                        renderPersonas();
+                        const url = `/api/personas${params.toString() ? `?${params.toString()}` : ''}`;
+
+                        try {
+                            const res = await apiFetch(url);
+                            state.personas = Array.isArray(res?.data)
+                                ? res.data
+                                : (Array.isArray(res?.personas) ? res.personas : (Array.isArray(res) ? res : []));
+                        } catch (err) {
+                            console.error('[cargarPersonas] Error:', err);
+                            if (typeof logSalida === 'function') logSalida({ ok: false, error: err.message, endpoint: url });
+                            state.personas = [];
+                        }
+
+                        if (typeof renderPersonas === 'function') renderPersonas();
                         sincronizarSelectores();
                     }
 
@@ -3612,18 +3584,18 @@
                             const nom = [p.nombre, p.apellido_paterno, p.apellido_materno].filter(Boolean).join(' ');
                             const rolTxt = p.matricula ? `Alumno (${p.matricula})` : (p.numero_empleado ? `Docente (${p.numero_empleado})` : 'Prospecto');
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(p.email_personal)}</span></td>
-                                <td>${escapeHtml(p.telefono_movil || '—')}${p.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(p.rfc)}</span>` : ''}<br><span class="text-muted">${escapeHtml(p.empresa_actual || '')}</span></td>
-                                <td><span class="ce-badge neutral">${escapeHtml(rolTxt)}</span></td>
-                                <td>
-                                    <div class="row-actions">
-                                        <button type="button" class="admin-btn sm btn-edit-persona" data-id="${escapeHtml(p.persona_id)}">Editar</button>
-                                        <button type="button" class="admin-btn secondary sm btn-pre-matricular" data-id="${escapeHtml(p.persona_id)}">Matricular</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(p.email_personal)}</span></td>
+                                    <td>${escapeHtml(p.telefono_movil || '—')}${p.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(p.rfc)}</span>` : ''}<br><span class="text-muted">${escapeHtml(p.empresa_actual || '')}</span></td>
+                                    <td><span class="ce-badge neutral">${escapeHtml(rolTxt)}</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button type="button" class="admin-btn sm btn-edit-persona" data-id="${escapeHtml(p.persona_id)}">Editar</button>
+                                            <button type="button" class="admin-btn secondary sm btn-pre-matricular" data-id="${escapeHtml(p.persona_id)}">Matricular</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-edit-persona').forEach((btn) => {
@@ -3727,25 +3699,25 @@
                                 ? `<span class="ce-badge ok">${escapeHtml(ali.aliadoNombre || 'Aliado')}</span>${ali.codigoRef ? `<br><span class="text-muted">Ref: ${escapeHtml(ali.codigoRef)}</span>` : ''}`
                                 : '<span class="text-muted">Directo / Sin alianza</span>';
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(a.matricula)}</strong></td>
-                                <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span>${a.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(a.rfc)}</span>` : ''}</td>
-                                <td>${a.nombre_plan ? `${escapeHtml(a.nombre_plan)} (#${escapeHtml(a.plan_id)})` : '<span class="text-muted">Sin inscripción</span>'}</td>
-                                <td>${aliHtml}</td>
-                                <td>${escapeHtml(a.codigo_ciclo || a.ciclo_ingreso_id || '—')} / ${escapeHtml(a.generacion || '—')}</td>
-                                <td><span class="ce-badge ${est === 'activo' || est === 'titulado' || est === 'egresado' ? 'ok' : 'neutral'}">${escapeHtml(est)}</span></td>
-                                <td>
-                                    <div class="row-actions">
-                                        <button type="button" class="admin-btn sm btn-edit-alumno" data-id="${escapeHtml(a.alumno_id)}">Alumno</button>
-                                        ${a.inscripcion_id ? `
-                                            <button type="button" class="admin-btn secondary sm btn-edit-insc" data-insc="${escapeHtml(a.inscripcion_id)}">Inscripción</button>
-                                            <button type="button" class="admin-btn secondary sm btn-ver-exp" data-insc="${escapeHtml(a.inscripcion_id)}">Expediente</button>
-                                        ` : ''}
-                                        ${ali?.aliadoId ? `<button type="button" class="admin-btn secondary sm btn-ver-aliado-alum" data-aliado="${escapeHtml(ali.aliadoId)}">Aliado</button>` : ''}
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(a.matricula)}</strong></td>
+                                    <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(a.email_personal)}</span>${a.rfc ? `<br><span class="text-muted">RFC: ${escapeHtml(a.rfc)}</span>` : ''}</td>
+                                    <td>${a.nombre_plan ? `${escapeHtml(a.nombre_plan)} (#${escapeHtml(a.plan_id)})` : '<span class="text-muted">Sin inscripción</span>'}</td>
+                                    <td>${aliHtml}</td>
+                                    <td>${escapeHtml(a.codigo_ciclo || a.ciclo_ingreso_id || '—')} / ${escapeHtml(a.generacion || '—')}</td>
+                                    <td><span class="ce-badge ${est === 'activo' || est === 'titulado' || est === 'egresado' ? 'ok' : 'neutral'}">${escapeHtml(est)}</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button type="button" class="admin-btn sm btn-edit-alumno" data-id="${escapeHtml(a.alumno_id)}">Alumno</button>
+                                            ${a.inscripcion_id ? `
+                                                <button type="button" class="admin-btn secondary sm btn-edit-insc" data-insc="${escapeHtml(a.inscripcion_id)}">Inscripción</button>
+                                                <button type="button" class="admin-btn secondary sm btn-ver-exp" data-insc="${escapeHtml(a.inscripcion_id)}">Expediente</button>
+                                            ` : ''}
+                                            ${ali?.aliadoId ? `<button type="button" class="admin-btn secondary sm btn-ver-aliado-alum" data-aliado="${escapeHtml(ali.aliadoId)}">Aliado</button>` : ''}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-edit-alumno').forEach((btn) => {
@@ -3816,16 +3788,16 @@
                             return;
                         }
                         tbody.innerHTML = state.expediente.map((d) => `
-                        <tr>
-                            <td><strong>${escapeHtml(d.codigo)}</strong></td>
-                            <td>${escapeHtml(d.nombre_documento)}</td>
-                            <td><span class="ce-badge ${d.estatus === 'validado' ? 'ok' : (d.estatus === 'rechazado' ? 'off' : 'neutral')}">${escapeHtml(d.estatus)}</span></td>
-                            <td>${d.archivo_digital_url ? escapeHtml(d.archivo_digital_url) : '<span class="text-muted">Sin archivo</span>'}</td>
-                            <td>${d.cotejado_fisicamente ? 'Sí' : 'No'}</td>
-                            <td>${escapeHtml(d.validado_por || '—')}</td>
-                            <td><button type="button" class="admin-btn sm btn-edit-exp" data-id="${escapeHtml(d.expediente_id)}">Validar / Editar</button></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(d.codigo)}</strong></td>
+                                <td>${escapeHtml(d.nombre_documento)}</td>
+                                <td><span class="ce-badge ${d.estatus === 'validado' ? 'ok' : (d.estatus === 'rechazado' ? 'off' : 'neutral')}">${escapeHtml(d.estatus)}</span></td>
+                                <td>${d.archivo_digital_url ? escapeHtml(d.archivo_digital_url) : '<span class="text-muted">Sin archivo</span>'}</td>
+                                <td>${d.cotejado_fisicamente ? 'Sí' : 'No'}</td>
+                                <td>${escapeHtml(d.validado_por || '—')}</td>
+                                <td><button type="button" class="admin-btn sm btn-edit-exp" data-id="${escapeHtml(d.expediente_id)}">Validar / Editar</button></td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-edit-exp').forEach((btn) => {
                             btn.addEventListener('click', () => {
                                 const d = state.expediente.find((x) => String(x.expediente_id) === String(btn.dataset.id));
@@ -3870,14 +3842,14 @@
                         tbody.innerHTML = state.docentes.map((d) => {
                             const nom = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(d.numero_empleado || '—')}</strong></td>
-                                <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(d.email_personal)}</span></td>
-                                <td>${escapeHtml(d.grado_academico || '—')} — ${escapeHtml(d.especialidad || '—')}</td>
-                                <td><span class="ce-badge ${d.estatus === 'activo' ? 'ok' : 'off'}">${escapeHtml(d.estatus || '')}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-doc" data-id="${escapeHtml(d.docente_id)}">Editar</button></td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(d.numero_empleado || '—')}</strong></td>
+                                    <td><strong>${escapeHtml(nom)}</strong><br><span class="text-muted">${escapeHtml(d.email_personal)}</span></td>
+                                    <td>${escapeHtml(d.grado_academico || '—')} — ${escapeHtml(d.especialidad || '—')}</td>
+                                    <td><span class="ce-badge ${d.estatus === 'activo' ? 'ok' : 'off'}">${escapeHtml(d.estatus || '')}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-doc" data-id="${escapeHtml(d.docente_id)}">Editar</button></td>
+                                </tr>
+                            `;
                         }).join('');
                         tbody.querySelectorAll('.btn-edit-doc').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -3933,21 +3905,21 @@
                         tbody.innerHTML = state.grupos.map((g) => {
                             const docNom = g.docente_nombre ? `${g.docente_nombre} ${g.docente_apellido_paterno || ''}`.trim() : '<span class="text-muted">Sin docente</span>';
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(g.clave_grupo)}</strong></td>
-                                <td>${escapeHtml(g.codigo_ciclo)}<br><strong>${escapeHtml(g.nombre_materia)}</strong></td>
-                                <td>${escapeHtml(docNom)}</td>
-                                <td>${escapeHtml(g.modalidad_grupo || '')}<br><span class="text-muted">${escapeHtml(g.horario_resumen || '—')}</span></td>
-                                <td>${escapeHtml(g.total_inscritos ?? 0)} / ${escapeHtml(g.cupo_maximo)}</td>
-                                <td><span class="ce-badge ${g.estatus === 'abierto' || g.estatus === 'en_curso' ? 'ok' : 'neutral'}">${escapeHtml(g.estatus || '')}</span></td>
-                                <td>
-                                    <div class="row-actions">
-                                        <button type="button" class="admin-btn sm btn-edit-grupo" data-id="${escapeHtml(g.grupo_id)}">Editar</button>
-                                        <button type="button" class="admin-btn secondary sm btn-ver-kardex-grupo" data-id="${escapeHtml(g.grupo_id)}">Kárdex</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(g.clave_grupo)}</strong></td>
+                                    <td>${escapeHtml(g.codigo_ciclo)}<br><strong>${escapeHtml(g.nombre_materia)}</strong></td>
+                                    <td>${escapeHtml(docNom)}</td>
+                                    <td>${escapeHtml(g.modalidad_grupo || '')}<br><span class="text-muted">${escapeHtml(g.horario_resumen || '—')}</span></td>
+                                    <td>${escapeHtml(g.total_inscritos ?? 0)} / ${escapeHtml(g.cupo_maximo)}</td>
+                                    <td><span class="ce-badge ${g.estatus === 'abierto' || g.estatus === 'en_curso' ? 'ok' : 'neutral'}">${escapeHtml(g.estatus || '')}</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button type="button" class="admin-btn sm btn-edit-grupo" data-id="${escapeHtml(g.grupo_id)}">Editar</button>
+                                            <button type="button" class="admin-btn secondary sm btn-ver-kardex-grupo" data-id="${escapeHtml(g.grupo_id)}">Kárdex</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-edit-grupo').forEach((btn) => {
@@ -4021,20 +3993,20 @@
                             return;
                         }
                         tbody.innerHTML = state.sesiones.map((s) => `
-                        <tr>
-                            <td>${escapeHtml(String(s.fecha_sesion || '').slice(0, 10))}</td>
-                            <td><strong>${escapeHtml(s.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(s.nombre_materia)}</span></td>
-                            <td>${escapeHtml(s.tema_sesion)}</td>
-                            <td>${escapeHtml(s.horas_sesion)}</td>
-                            <td>${escapeHtml(s.total_pase_lista ?? 0)}</td>
-                            <td>
-                                <div class="row-actions">
-                                    <button type="button" class="admin-btn sm btn-abrir-lista" data-id="${escapeHtml(s.sesion_id)}" data-tema="${escapeHtml(s.tema_sesion)}">Pase de Lista</button>
-                                    <button type="button" class="admin-btn secondary sm btn-edit-sesion" data-id="${escapeHtml(s.sesion_id)}">Editar</button>
-                                </div>
-                            </td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td>${escapeHtml(String(s.fecha_sesion || '').slice(0, 10))}</td>
+                                <td><strong>${escapeHtml(s.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(s.nombre_materia)}</span></td>
+                                <td>${escapeHtml(s.tema_sesion)}</td>
+                                <td>${escapeHtml(s.horas_sesion)}</td>
+                                <td>${escapeHtml(s.total_pase_lista ?? 0)}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="button" class="admin-btn sm btn-abrir-lista" data-id="${escapeHtml(s.sesion_id)}" data-tema="${escapeHtml(s.tema_sesion)}">Pase de Lista</button>
+                                        <button type="button" class="admin-btn secondary sm btn-edit-sesion" data-id="${escapeHtml(s.sesion_id)}">Editar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-abrir-lista').forEach((btn) => {
                             btn.addEventListener('click', () => abrirPaseLista(btn.dataset.id, btn.dataset.tema).catch((e) => logSalida({ ok: false, error: e.message })));
                         });
@@ -4065,21 +4037,21 @@
                         tbody.innerHTML = state.paseLista.map((r, idx) => {
                             const nom = [r.nombre, r.apellido_paterno, r.apellido_materno].filter(Boolean).join(' ');
                             return `
-                            <tr data-idx="${idx}">
-                                <td><strong>${escapeHtml(r.matricula)}</strong></td>
-                                <td>${escapeHtml(nom)}</td>
-                                <td>
-                                    <select class="admin-input asis-estado" style="max-width:150px;">
-                                        <option value="presente" ${r.estado_asistencia === 'presente' ? 'selected' : ''}>presente</option>
-                                        <option value="falta" ${r.estado_asistencia === 'falta' ? 'selected' : ''}>falta</option>
-                                        <option value="retardo" ${r.estado_asistencia === 'retardo' ? 'selected' : ''}>retardo</option>
-                                        <option value="justificada" ${r.estado_asistencia === 'justificada' ? 'selected' : ''}>justificada</option>
-                                    </select>
-                                </td>
-                                <td><input type="number" class="admin-input asis-retardo" value="${escapeHtml(r.minutos_retardo ?? 0)}" style="max-width:90px;" /></td>
-                                <td><input type="text" class="admin-input asis-just" value="${escapeHtml(r.justificante ?? '')}" /></td>
-                            </tr>
-                        `;
+                                <tr data-idx="${idx}">
+                                    <td><strong>${escapeHtml(r.matricula)}</strong></td>
+                                    <td>${escapeHtml(nom)}</td>
+                                    <td>
+                                        <select class="admin-input asis-estado" style="max-width:150px;">
+                                            <option value="presente" ${r.estado_asistencia === 'presente' ? 'selected' : ''}>presente</option>
+                                            <option value="falta" ${r.estado_asistencia === 'falta' ? 'selected' : ''}>falta</option>
+                                            <option value="retardo" ${r.estado_asistencia === 'retardo' ? 'selected' : ''}>retardo</option>
+                                            <option value="justificada" ${r.estado_asistencia === 'justificada' ? 'selected' : ''}>justificada</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="admin-input asis-retardo" value="${escapeHtml(r.minutos_retardo ?? 0)}" style="max-width:90px;" /></td>
+                                    <td><input type="text" class="admin-input asis-just" value="${escapeHtml(r.justificante ?? '')}" /></td>
+                                </tr>
+                            `;
                         }).join('');
                     }
 
@@ -4146,16 +4118,16 @@
                         tbody.innerHTML = state.kardex.map((k) => {
                             const nom = [k.nombre, k.apellido_paterno, k.apellido_materno].filter(Boolean).join(' ');
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(k.matricula)}</strong><br>${escapeHtml(nom)}</td>
-                                <td><strong>${escapeHtml(k.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(k.codigo_ciclo)}</span></td>
-                                <td>${escapeHtml(k.clave_materia_sep)} — ${escapeHtml(k.nombre_materia)}</td>
-                                <td><strong>${escapeHtml(k.calificacion_final ?? '—')}</strong></td>
-                                <td>${k.porcentaje_asistencia !== null && k.porcentaje_asistencia !== undefined ? `${escapeHtml(k.porcentaje_asistencia)}%` : '—'}</td>
-                                <td><span class="ce-badge ${k.estado_academico === 'aprobado' ? 'ok' : (k.estado_academico === 'reprobado' ? 'off' : 'neutral')}">${escapeHtml(k.estado_academico || '')}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-kardex" data-id="${escapeHtml(k.kardex_id)}">Calificar</button></td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(k.matricula)}</strong><br>${escapeHtml(nom)}</td>
+                                    <td><strong>${escapeHtml(k.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(k.codigo_ciclo)}</span></td>
+                                    <td>${escapeHtml(k.clave_materia_sep)} — ${escapeHtml(k.nombre_materia)}</td>
+                                    <td><strong>${escapeHtml(k.calificacion_final ?? '—')}</strong></td>
+                                    <td>${k.porcentaje_asistencia !== null && k.porcentaje_asistencia !== undefined ? `${escapeHtml(k.porcentaje_asistencia)}%` : '—'}</td>
+                                    <td><span class="ce-badge ${k.estado_academico === 'aprobado' ? 'ok' : (k.estado_academico === 'reprobado' ? 'off' : 'neutral')}">${escapeHtml(k.estado_academico || '')}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-kardex" data-id="${escapeHtml(k.kardex_id)}">Calificar</button></td>
+                                </tr>
+                            `;
                         }).join('');
                         tbody.querySelectorAll('.btn-edit-kardex').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -4195,15 +4167,15 @@
                         tbody.innerHTML = state.evaluaciones.map((ev) => {
                             const docNom = `${ev.docente_nombre || ''} ${ev.docente_apellido_paterno || ''}`.trim();
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(docNom)}</strong></td>
-                                <td><strong>${escapeHtml(ev.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(ev.nombre_materia)}</span></td>
-                                <td>${escapeHtml(ev.puntaje_dominio)} / ${escapeHtml(ev.puntaje_didactica)} / ${escapeHtml(ev.puntaje_puntualidad)} / ${escapeHtml(ev.puntaje_retro)}</td>
-                                <td><span class="ce-badge ok">${escapeHtml(ev.puntaje_promedio)}</span></td>
-                                <td>${escapeHtml(ev.comentarios || '—')}</td>
-                                <td><button type="button" class="admin-btn sm btn-edit-eval" data-id="${escapeHtml(ev.evaluacion_id)}">Editar</button></td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(docNom)}</strong></td>
+                                    <td><strong>${escapeHtml(ev.clave_grupo)}</strong><br><span class="text-muted">${escapeHtml(ev.nombre_materia)}</span></td>
+                                    <td>${escapeHtml(ev.puntaje_dominio)} / ${escapeHtml(ev.puntaje_didactica)} / ${escapeHtml(ev.puntaje_puntualidad)} / ${escapeHtml(ev.puntaje_retro)}</td>
+                                    <td><span class="ce-badge ok">${escapeHtml(ev.puntaje_promedio)}</span></td>
+                                    <td>${escapeHtml(ev.comentarios || '—')}</td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-eval" data-id="${escapeHtml(ev.evaluacion_id)}">Editar</button></td>
+                                </tr>
+                            `;
                         }).join('');
                         tbody.querySelectorAll('.btn-edit-eval').forEach((btn) => {
                             btn.addEventListener('click', () => {
@@ -4257,21 +4229,21 @@
                         tbody.innerHTML = state.cierres.map((c) => {
                             const nom = [c.nombre, c.apellido_paterno, c.apellido_materno].filter(Boolean).join(' ');
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(c.matricula)}</strong><br>${escapeHtml(nom)}</td>
-                                <td>${escapeHtml(c.nombre_programa)}<br><span class="text-muted">${escapeHtml(c.clave_plan)}</span></td>
-                                <td><strong>${escapeHtml(c.promedio_general)}</strong></td>
-                                <td>${escapeHtml(c.creditos_acumulados)} / ${escapeHtml(c.creditos_requeridos)} (${escapeHtml(c.porcentaje_avance)}%)</td>
-                                <td><span class="ce-badge ${c.expediente_sep_completo ? 'ok' : 'neutral'}">${c.expediente_sep_completo ? 'Completo' : 'Pendiente'}</span></td>
-                                <td><span class="ce-badge ${c.estatus_egreso === 'egresado' || c.estatus_egreso === 'titulado' ? 'ok' : 'neutral'}">${escapeHtml(c.estatus_egreso)}</span></td>
-                                <td>
-                                    <div class="row-actions">
-                                        <button type="button" class="admin-btn sm btn-calc-cierre" data-insc="${escapeHtml(c.inscripcion_id)}">Calcular</button>
-                                        ${c.cierre_id ? `<button type="button" class="admin-btn secondary sm btn-edit-cierre" data-id="${escapeHtml(c.cierre_id)}">Editar</button>` : ''}
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(c.matricula)}</strong><br>${escapeHtml(nom)}</td>
+                                    <td>${escapeHtml(c.nombre_programa)}<br><span class="text-muted">${escapeHtml(c.clave_plan)}</span></td>
+                                    <td><strong>${escapeHtml(c.promedio_general)}</strong></td>
+                                    <td>${escapeHtml(c.creditos_acumulados)} / ${escapeHtml(c.creditos_requeridos)} (${escapeHtml(c.porcentaje_avance)}%)</td>
+                                    <td><span class="ce-badge ${c.expediente_sep_completo ? 'ok' : 'neutral'}">${c.expediente_sep_completo ? 'Completo' : 'Pendiente'}</span></td>
+                                    <td><span class="ce-badge ${c.estatus_egreso === 'egresado' || c.estatus_egreso === 'titulado' ? 'ok' : 'neutral'}">${escapeHtml(c.estatus_egreso)}</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button type="button" class="admin-btn sm btn-calc-cierre" data-insc="${escapeHtml(c.inscripcion_id)}">Calcular</button>
+                                            ${c.cierre_id ? `<button type="button" class="admin-btn secondary sm btn-edit-cierre" data-id="${escapeHtml(c.cierre_id)}">Editar</button>` : ''}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-calc-cierre').forEach((btn) => {
@@ -4306,16 +4278,16 @@
                             return;
                         }
                         tbody.innerHTML = state.constancias.map((d) => `
-                        <tr>
-                            <td><strong>${escapeHtml(d.folio_documento)}</strong></td>
-                            <td><strong>${escapeHtml(d.matricula)}</strong> — ${escapeHtml(d.nombre)} ${escapeHtml(d.apellido_paterno || '')}</td>
-                            <td>${escapeHtml(d.tipo_documento)}</td>
-                            <td>Prom: ${escapeHtml(d.promedio_emitido ?? '—')} / Créd: ${escapeHtml(d.creditos_emitidos ?? '—')}</td>
-                            <td>${escapeHtml(String(d.fecha_emision || '').slice(0, 10))}</td>
-                            <td><span class="ce-badge ok">${escapeHtml(d.estatus)}</span></td>
-                            <td><button type="button" class="admin-btn sm btn-edit-constancia" data-id="${escapeHtml(d.constancia_id || d.documento_id || d.id || '')}">Editar</button></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(d.folio_documento)}</strong></td>
+                                <td><strong>${escapeHtml(d.matricula)}</strong> — ${escapeHtml(d.nombre)} ${escapeHtml(d.apellido_paterno || '')}</td>
+                                <td>${escapeHtml(d.tipo_documento)}</td>
+                                <td>Prom: ${escapeHtml(d.promedio_emitido ?? '—')} / Créd: ${escapeHtml(d.creditos_emitidos ?? '—')}</td>
+                                <td>${escapeHtml(String(d.fecha_emision || '').slice(0, 10))}</td>
+                                <td><span class="ce-badge ok">${escapeHtml(d.estatus)}</span></td>
+                                <td><button type="button" class="admin-btn sm btn-edit-constancia" data-id="${escapeHtml(d.constancia_id || d.documento_id || d.id || '')}">Editar</button></td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-edit-constancia').forEach((btn) => {
                             btn.addEventListener('click', () => {
                                 const id = btn.dataset.id;
@@ -4373,18 +4345,18 @@
                             return;
                         }
                         tbody.innerHTML = lista.map((c) => `
-                        <tr>
-                            <td><strong>${escapeHtml(c.matricula)}</strong><br>${escapeHtml(c.nombre)} ${escapeHtml(c.apellido_paterno || '')}</td>
-                            <td>${escapeHtml(c.descripcion_cargo)}<br><span class="text-muted">${escapeHtml(c.periodo_referencia || '')}</span></td>
-                            <td>$${escapeHtml(c.monto_bruto)} / -$${escapeHtml(c.descuento_beca)}</td>
-                            <td>$${escapeHtml(c.monto_neto)} / $${escapeHtml(c.monto_pagado)}</td>
-                            <td><strong>$${escapeHtml(c.saldo_pendiente)}</strong></td>
-                            <td><span class="ce-badge ${c.estatus === 'pagado' ? 'ok' : 'neutral'}">${escapeHtml(c.estatus)}</span></td>
-                            <td>
-                                ${Number(c.saldo_pendiente) > 0 ? `<button type="button" class="admin-btn sm btn-abonar" data-id="${escapeHtml(c.cargo_id)}" data-saldo="${escapeHtml(c.saldo_pendiente)}">Abonar</button>` : '—'}
-                            </td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(c.matricula)}</strong><br>${escapeHtml(c.nombre)} ${escapeHtml(c.apellido_paterno || '')}</td>
+                                <td>${escapeHtml(c.descripcion_cargo)}<br><span class="text-muted">${escapeHtml(c.periodo_referencia || '')}</span></td>
+                                <td>$${escapeHtml(c.monto_bruto)} / -$${escapeHtml(c.descuento_beca)}</td>
+                                <td>$${escapeHtml(c.monto_neto)} / $${escapeHtml(c.monto_pagado)}</td>
+                                <td><strong>$${escapeHtml(c.saldo_pendiente)}</strong></td>
+                                <td><span class="ce-badge ${c.estatus === 'pagado' ? 'ok' : 'neutral'}">${escapeHtml(c.estatus)}</span></td>
+                                <td>
+                                    ${Number(c.saldo_pendiente) > 0 ? `<button type="button" class="admin-btn sm btn-abonar" data-id="${escapeHtml(c.cargo_id)}" data-saldo="${escapeHtml(c.saldo_pendiente)}">Abonar</button>` : '—'}
+                                </td>
+                            </tr>
+                        `).join('');
 
                         tbody.querySelectorAll('.btn-abonar').forEach((btn) => {
                             btn.addEventListener('click', async () => {
@@ -4421,15 +4393,15 @@
                             return;
                         }
                         tbody.innerHTML = state.comisiones.map((cm) => `
-                        <tr>
-                            <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
-                            <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
-                            <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
-                            <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
-                            <td>Disp: ${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}<br><span class="text-muted">Liq: ${escapeHtml(cm.referencia_liquidacion || '—')}</span></td>
-                            <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
+                                <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
+                                <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
+                                <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
+                                <td>Disp: ${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}<br><span class="text-muted">Liq: ${escapeHtml(cm.referencia_liquidacion || '—')}</span></td>
+                                <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
+                            </tr>
+                        `).join('');
                     }
 
                     function renderConvenios() {
@@ -4440,15 +4412,15 @@
                             return;
                         }
                         tbody.innerHTML = state.convenios.map((cv) => `
-                        <tr>
-                            <td><strong>${escapeHtml(cv.folio_convenio)}</strong></td>
-                            <td><strong>${escapeHtml(cv.matricula)}</strong> — ${escapeHtml(cv.nombre)} ${escapeHtml(cv.apellido_paterno || '')}</td>
-                            <td>${escapeHtml(cv.numero_parcialidades)}</td>
-                            <td>$${escapeHtml(cv.monto_total_convenio)}</td>
-                            <td><span class="ce-badge ok">${escapeHtml(cv.estatus)}</span></td>
-                            <td><button type="button" class="admin-btn sm btn-edit-convenio" data-id="${escapeHtml(cv.convenio_id)}">Editar</button></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(cv.folio_convenio)}</strong></td>
+                                <td><strong>${escapeHtml(cv.matricula)}</strong> — ${escapeHtml(cv.nombre)} ${escapeHtml(cv.apellido_paterno || '')}</td>
+                                <td>${escapeHtml(cv.numero_parcialidades)}</td>
+                                <td>$${escapeHtml(cv.monto_total_convenio)}</td>
+                                <td><span class="ce-badge ok">${escapeHtml(cv.estatus)}</span></td>
+                                <td><button type="button" class="admin-btn sm btn-edit-convenio" data-id="${escapeHtml(cv.convenio_id)}">Editar</button></td>
+                            </tr>
+                        `).join('');
                         tbody.querySelectorAll('.btn-edit-convenio').forEach((btn) => {
                             btn.addEventListener('click', () => {
                                 const cv = state.convenios.find((x) => String(x.convenio_id) === String(btn.dataset.id));
@@ -4539,20 +4511,20 @@
                             const aid = al.aliado_id;
                             const comTxt = al.tipo_comision === 'monto_fijo' ? `$${escapeHtml(al.valor_comision)} fijo` : `${escapeHtml(al.valor_comision)}%`;
                             return `
-                            <tr>
-                                <td><strong>${escapeHtml(al.nombre_aliado)}</strong><br><span class="ce-badge neutral">${escapeHtml(al.codigo_referido)}</span></td>
-                                <td>${escapeHtml(al.email_contacto || '—')}</td>
-                                <td><strong>${comTxt}</strong><br><span class="text-muted">Base: ${escapeHtml(al.base_calculo || 'monto_neto')}</span></td>
-                                <td>${escapeHtml(al.dias_garantia ?? 15)} días</td>
-                                <td><span class="ce-badge ${al.webhook_activo ? 'ok' : 'off'}">${al.webhook_activo ? 'Activo' : 'Inactivo'}</span><br><span class="text-muted">${escapeHtml(al.webhook_url || 'Sin URL')}</span></td>
-                                <td>
-                                    <div class="row-actions">
-                                        <button type="button" class="admin-btn sm btn-ver-refs" data-id="${escapeHtml(aid)}">Referidos</button>
-                                        <button type="button" class="admin-btn secondary sm btn-edit-webhook" data-id="${escapeHtml(aid)}">Webhook</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td><strong>${escapeHtml(al.nombre_aliado)}</strong><br><span class="ce-badge neutral">${escapeHtml(al.codigo_referido)}</span></td>
+                                    <td>${escapeHtml(al.email_contacto || '—')}</td>
+                                    <td><strong>${comTxt}</strong><br><span class="text-muted">Base: ${escapeHtml(al.base_calculo || 'monto_neto')}</span></td>
+                                    <td>${escapeHtml(al.dias_garantia ?? 15)} días</td>
+                                    <td><span class="ce-badge ${al.webhook_activo ? 'ok' : 'off'}">${al.webhook_activo ? 'Activo' : 'Inactivo'}</span><br><span class="text-muted">${escapeHtml(al.webhook_url || 'Sin URL')}</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button type="button" class="admin-btn sm btn-ver-refs" data-id="${escapeHtml(aid)}">Referidos</button>
+                                            <button type="button" class="admin-btn secondary sm btn-edit-webhook" data-id="${escapeHtml(aid)}">Webhook</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-ver-refs').forEach((btn) => {
@@ -4607,17 +4579,17 @@
                                 ? `<strong>$${escapeHtml(r.monto_comision)}</strong> <span class="ce-badge neutral">${escapeHtml(r.estatus_comision)}</span>`
                                 : '<span class="text-muted">Sin comisión generada</span>';
                             return `
-                            <tr>
-                                <td>${alumTxt}</td>
-                                <td>${inscTxt}</td>
-                                <td><strong>${escapeHtml(r.codigo_capturado || r.codigo_referido)}</strong>${r.es_ultima_atribucion ? '<br><span class="text-muted">Última atribución</span>' : ''}</td>
-                                <td><strong>$${escapeHtml(r.total_pagado_confirmado ?? 0)}</strong> (${escapeHtml(r.pagos_confirmados ?? 0)} pagos)</td>
-                                <td>${comTxt}</td>
-                                <td>
-                                    ${r.inscripcion_id ? `<button type="button" class="admin-btn sm btn-ref-exp" data-insc="${escapeHtml(r.inscripcion_id)}">Expediente</button>` : '—'}
-                                </td>
-                            </tr>
-                        `;
+                                <tr>
+                                    <td>${alumTxt}</td>
+                                    <td>${inscTxt}</td>
+                                    <td><strong>${escapeHtml(r.codigo_capturado || r.codigo_referido)}</strong>${r.es_ultima_atribucion ? '<br><span class="text-muted">Última atribución</span>' : ''}</td>
+                                    <td><strong>$${escapeHtml(r.total_pagado_confirmado ?? 0)}</strong> (${escapeHtml(r.pagos_confirmados ?? 0)} pagos)</td>
+                                    <td>${comTxt}</td>
+                                    <td>
+                                        ${r.inscripcion_id ? `<button type="button" class="admin-btn sm btn-ref-exp" data-insc="${escapeHtml(r.inscripcion_id)}">Expediente</button>` : '—'}
+                                    </td>
+                                </tr>
+                            `;
                         }).join('');
 
                         tbody.querySelectorAll('.btn-ref-exp').forEach((btn) => {
@@ -4650,16 +4622,16 @@
                             return;
                         }
                         tbody.innerHTML = state.comisiones.map((cm) => `
-                        <tr>
-                            <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
-                            <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
-                            <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
-                            <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
-                            <td>${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}</td>
-                            <td>${cm.referencia_liquidacion ? `${escapeHtml(cm.referencia_liquidacion)} (${escapeHtml(String(cm.fecha_liquidacion || '').slice(0, 10))})` : '—'}</td>
-                            <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(cm.nombre_aliado)}</strong><br><span class="text-muted">${escapeHtml(cm.codigo_referido)}</span></td>
+                                <td><strong>${escapeHtml(cm.matricula)}</strong> — ${escapeHtml(cm.nombre)} ${escapeHtml(cm.apellido_paterno || '')}</td>
+                                <td>Base: $${escapeHtml(cm.monto_base_comision)} / Tarifa: ${escapeHtml(cm.tarifa_aplicada)}</td>
+                                <td><strong>$${escapeHtml(cm.monto_comision)}</strong></td>
+                                <td>${escapeHtml(String(cm.fecha_disponible_cobro || '').slice(0, 10) || '—')}</td>
+                                <td>${cm.referencia_liquidacion ? `${escapeHtml(cm.referencia_liquidacion)} (${escapeHtml(String(cm.fecha_liquidacion || '').slice(0, 10))})` : '—'}</td>
+                                <td><span class="ce-badge ${cm.estatus === 'liquidada' || cm.estatus === 'aprobada' ? 'ok' : (cm.estatus === 'cancelada' ? 'off' : 'neutral')}">${escapeHtml(cm.estatus)}</span></td>
+                            </tr>
+                        `).join('');
                     }
 
                     async function aprobarComisionesDisponibles() {
@@ -4741,16 +4713,16 @@
                             return;
                         }
                         tbody.innerHTML = rows.map((l) => `
-                        <tr>
-                            <td><strong>${escapeHtml(l.folio_liquidacion)}</strong></td>
-                            <td><strong>${escapeHtml(l.nombre_aliado || '')}</strong><br><span class="text-muted">${escapeHtml(l.codigo_referido || '')}</span></td>
-                            <td>${escapeHtml(l.total_comisiones ?? 0)}</td>
-                            <td><strong>$${escapeHtml(l.monto_total)}</strong> ${escapeHtml(l.moneda || 'MXN')}</td>
-                            <td>${escapeHtml(l.metodo_pago || 'transferencia')}${l.referencia_pago ? `<br><span class="text-muted">${escapeHtml(l.referencia_pago)}</span>` : ''}</td>
-                            <td>${escapeHtml(String(l.fecha_pago || l.fecha_corte || '').slice(0, 10) || '—')}</td>
-                            <td><span class="ce-badge ${l.estatus === 'pagada' ? 'ok' : 'neutral'}">${escapeHtml(l.estatus || '')}</span></td>
-                        </tr>
-                    `).join('');
+                            <tr>
+                                <td><strong>${escapeHtml(l.folio_liquidacion)}</strong></td>
+                                <td><strong>${escapeHtml(l.nombre_aliado || '')}</strong><br><span class="text-muted">${escapeHtml(l.codigo_referido || '')}</span></td>
+                                <td>${escapeHtml(l.total_comisiones ?? 0)}</td>
+                                <td><strong>$${escapeHtml(l.monto_total)}</strong> ${escapeHtml(l.moneda || 'MXN')}</td>
+                                <td>${escapeHtml(l.metodo_pago || 'transferencia')}${l.referencia_pago ? `<br><span class="text-muted">${escapeHtml(l.referencia_pago)}</span>` : ''}</td>
+                                <td>${escapeHtml(String(l.fecha_pago || l.fecha_corte || '').slice(0, 10) || '—')}</td>
+                                <td><span class="ce-badge ${l.estatus === 'pagada' ? 'ok' : 'neutral'}">${escapeHtml(l.estatus || '')}</span></td>
+                            </tr>
+                        `).join('');
                     }
 
                     document.getElementById('btn-reconciliar-hs-alianzas')?.addEventListener('click', async () => {
@@ -4794,14 +4766,14 @@
                         const tbSp = document.getElementById('tbody-sp');
                         if (tbSp) {
                             tbSp.innerHTML = state.servicioPracticas.length ? state.servicioPracticas.map((sp) => `
-                            <tr>
-                                <td><strong>${escapeHtml(sp.matricula)}</strong> — ${escapeHtml(sp.nombre)} ${escapeHtml(sp.apellido_paterno || '')}</td>
-                                <td>${escapeHtml(sp.tipo_actividad)} — ${escapeHtml(sp.institucion_receptora)}</td>
-                                <td>${escapeHtml(sp.horas_acreditadas)} / ${escapeHtml(sp.horas_requeridas)}</td>
-                                <td><span class="ce-badge ${sp.estatus === 'liberado' ? 'ok' : 'neutral'}">${escapeHtml(sp.estatus)}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-sp" data-id="${escapeHtml(sp.registro_sp_id)}">Editar</button></td>
-                            </tr>
-                        `).join('') : '<tr><td colspan="5" class="text-muted">Sin registros.</td></tr>';
+                                <tr>
+                                    <td><strong>${escapeHtml(sp.matricula)}</strong> — ${escapeHtml(sp.nombre)} ${escapeHtml(sp.apellido_paterno || '')}</td>
+                                    <td>${escapeHtml(sp.tipo_actividad)} — ${escapeHtml(sp.institucion_receptora)}</td>
+                                    <td>${escapeHtml(sp.horas_acreditadas)} / ${escapeHtml(sp.horas_requeridas)}</td>
+                                    <td><span class="ce-badge ${sp.estatus === 'liberado' ? 'ok' : 'neutral'}">${escapeHtml(sp.estatus)}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-sp" data-id="${escapeHtml(sp.registro_sp_id)}">Editar</button></td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="5" class="text-muted">Sin registros.</td></tr>';
 
                             tbSp.querySelectorAll('.btn-edit-sp').forEach((btn) => {
                                 btn.addEventListener('click', () => {
@@ -4819,14 +4791,14 @@
                         const tbTit = document.getElementById('tbody-titulacion');
                         if (tbTit) {
                             tbTit.innerHTML = state.procesosTitulacion.length ? state.procesosTitulacion.map((pt) => `
-                            <tr>
-                                <td><strong>${escapeHtml(pt.matricula)}</strong> — ${escapeHtml(pt.nombre)} ${escapeHtml(pt.apellido_paterno || '')}</td>
-                                <td>${escapeHtml(pt.nombre_programa)} (${escapeHtml(pt.modalidad_titulacion)})</td>
-                                <td>Acta: ${escapeHtml(pt.folio_acta_examen || '—')} / Título: ${escapeHtml(pt.folio_titulo_sep || '—')}</td>
-                                <td><span class="ce-badge ${pt.estatus === 'titulado' ? 'ok' : 'neutral'}">${escapeHtml(pt.estatus)}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-tit" data-id="${escapeHtml(pt.titulacion_id)}">Editar</button></td>
-                            </tr>
-                        `).join('') : '<tr><td colspan="5" class="text-muted">Sin procesos registrados.</td></tr>';
+                                <tr>
+                                    <td><strong>${escapeHtml(pt.matricula)}</strong> — ${escapeHtml(pt.nombre)} ${escapeHtml(pt.apellido_paterno || '')}</td>
+                                    <td>${escapeHtml(pt.nombre_programa)} (${escapeHtml(pt.modalidad_titulacion)})</td>
+                                    <td>Acta: ${escapeHtml(pt.folio_acta_examen || '—')} / Título: ${escapeHtml(pt.folio_titulo_sep || '—')}</td>
+                                    <td><span class="ce-badge ${pt.estatus === 'titulado' ? 'ok' : 'neutral'}">${escapeHtml(pt.estatus)}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-tit" data-id="${escapeHtml(pt.titulacion_id)}">Editar</button></td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="5" class="text-muted">Sin procesos registrados.</td></tr>';
 
                             tbTit.querySelectorAll('.btn-edit-tit').forEach((btn) => {
                                 btn.addEventListener('click', () => {
@@ -4871,13 +4843,13 @@
                         const tbody = document.getElementById('tbody-auditoria');
                         if (!tbody) return;
                         tbody.innerHTML = state.auditoria.length ? state.auditoria.map((a) => `
-                        <tr>
-                            <td>${escapeHtml(String(a.created_at || '').slice(0, 19).replace('T', ' '))}</td>
-                            <td><strong>${escapeHtml(a.modulo)}</strong> / ${escapeHtml(a.accion)}</td>
-                            <td>${escapeHtml(a.entidad)} (${escapeHtml(a.registro_id || '—')})</td>
-                            <td>${escapeHtml(a.usuario_actor || '—')}</td>
-                        </tr>
-                    `).join('') : '<tr><td colspan="4" class="text-muted">Sin eventos.</td></tr>';
+                            <tr>
+                                <td>${escapeHtml(String(a.created_at || '').slice(0, 19).replace('T', ' '))}</td>
+                                <td><strong>${escapeHtml(a.modulo)}</strong> / ${escapeHtml(a.accion)}</td>
+                                <td>${escapeHtml(a.entidad)} (${escapeHtml(a.registro_id || '—')})</td>
+                                <td>${escapeHtml(a.usuario_actor || '—')}</td>
+                            </tr>
+                        `).join('') : '<tr><td colspan="4" class="text-muted">Sin eventos.</td></tr>';
                     }
 
                     async function cargarSistema() {
@@ -4893,14 +4865,14 @@
                         const tbAvisos = document.getElementById('tbody-avisos');
                         if (tbAvisos) {
                             tbAvisos.innerHTML = state.avisos.length ? state.avisos.map((av) => `
-                            <tr>
-                                <td>${escapeHtml(String(av.fecha_publicacion || '').slice(0, 10))}</td>
-                                <td><strong>${escapeHtml(av.titulo)}</strong><br>${escapeHtml(av.contenido)}</td>
-                                <td>${escapeHtml(av.alcance)} / ${escapeHtml(av.prioridad)}</td>
-                                <td><span class="ce-badge ${av.activo ? 'ok' : 'off'}">${av.activo ? 'Activo' : 'Inactivo'}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-aviso" data-id="${escapeHtml(av.aviso_id)}">Editar</button></td>
-                            </tr>
-                        `).join('') : '<tr><td colspan="5" class="text-muted">Sin avisos.</td></tr>';
+                                <tr>
+                                    <td>${escapeHtml(String(av.fecha_publicacion || '').slice(0, 10))}</td>
+                                    <td><strong>${escapeHtml(av.titulo)}</strong><br>${escapeHtml(av.contenido)}</td>
+                                    <td>${escapeHtml(av.alcance)} / ${escapeHtml(av.prioridad)}</td>
+                                    <td><span class="ce-badge ${av.activo ? 'ok' : 'off'}">${av.activo ? 'Activo' : 'Inactivo'}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-aviso" data-id="${escapeHtml(av.aviso_id)}">Editar</button></td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="5" class="text-muted">Sin avisos.</td></tr>';
 
                             tbAvisos.querySelectorAll('.btn-edit-aviso').forEach((btn) => {
                                 btn.addEventListener('click', () => {
@@ -4920,14 +4892,14 @@
                         const tbUsuarios = document.getElementById('tbody-usuarios');
                         if (tbUsuarios) {
                             tbUsuarios.innerHTML = state.usuarios.length ? state.usuarios.map((u) => `
-                            <tr>
-                                <td><strong>${escapeHtml(u.nombre_usuario)}</strong> — ${escapeHtml(u.nombre_mostrar)}</td>
-                                <td>${escapeHtml(u.email_acceso)}</td>
-                                <td>${escapeHtml(u.nombre_rol)}</td>
-                                <td><span class="ce-badge ${u.estatus === 'activo' ? 'ok' : 'off'}">${escapeHtml(u.estatus)}</span></td>
-                                <td><button type="button" class="admin-btn sm btn-edit-usuario" data-id="${escapeHtml(u.usuario_id)}">Editar</button></td>
-                            </tr>
-                        `).join('') : '<tr><td colspan="5" class="text-muted">Sin usuarios.</td></tr>';
+                                <tr>
+                                    <td><strong>${escapeHtml(u.nombre_usuario)}</strong> — ${escapeHtml(u.nombre_mostrar)}</td>
+                                    <td>${escapeHtml(u.email_acceso)}</td>
+                                    <td>${escapeHtml(u.nombre_rol)}</td>
+                                    <td><span class="ce-badge ${u.estatus === 'activo' ? 'ok' : 'off'}">${escapeHtml(u.estatus)}</span></td>
+                                    <td><button type="button" class="admin-btn sm btn-edit-usuario" data-id="${escapeHtml(u.usuario_id)}">Editar</button></td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="5" class="text-muted">Sin usuarios.</td></tr>';
 
                             tbUsuarios.querySelectorAll('.btn-edit-usuario').forEach((btn) => {
                                 btn.addEventListener('click', () => {
@@ -4974,6 +4946,16 @@
                         } catch (err) { logSalida({ ok: false, error: err.message }); }
                     });
 
+                    async function cargarCatalogoRoles() {
+                        try {
+                            const res = await apiFetch('/api/catalogos/roles');
+                            state.catalogoRoles = Array.isArray(res?.data) ? res.data : [];
+                        } catch (err) {
+                            console.warn('[cargarCatalogoRoles] No se pudo cargar catálogo:', err);
+                            if (!Array.isArray(state.catalogoRoles)) state.catalogoRoles = [];
+                        }
+                    }
+
                     async function cargarTodoControlEscolar() {
                         const tareas = [
                             cargarCiclos(),
@@ -4994,7 +4976,8 @@
                             cargarLiquidaciones(),
                             cargarTitulacion(),
                             cargarSistema(),
-                            cargarAuditoria()
+                            cargarAuditoria(),
+                            cargarCatalogoRoles(),
                         ];
                         const resultados = await Promise.allSettled(tareas);
                         const errores = resultados.filter((r) => r.status === 'rejected').map((r) => r.reason?.message);
