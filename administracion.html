@@ -3232,7 +3232,10 @@
 
 
 
-                        const fuenteMatricula = personasElegibles.length ? personasElegibles : state.personas;
+                        const listaPersonas = Array.isArray(state?.personas) ? state.personas : [];
+                        const personasElegibles = listaPersonas.filter(esProspectoElegibleMatricula);
+
+                        const fuenteMatricula = personasElegibles.length ? personasElegibles : listaPersonas;
                         const perMatricularOpts = fuenteMatricula.map((p) => {
                             const nom = [p.nombre, p.apellido_paterno, p.apellido_materno].filter(Boolean).join(' ');
                             const tag = p.matricula
@@ -3240,10 +3243,12 @@
                                 : (p.numero_empleado ? ` · Doc: ${p.numero_empleado}` : ` · ${p.rol_principal || 'prospecto'}`);
                             return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nom)} (${escapeHtml(p.email_personal || 'sin correo')}${escapeHtml(tag)})</option>`;
                         }).join('');
+
                         setSelectOptions(
                             'select-persona-matricular',
                             `<option value="">${personasElegibles.length ? 'Selecciona un prospecto...' : 'Selecciona persona (ya vinculada)...'}</option>${perMatricularOpts}`
                         );
+
 
                         const docOpts = state.docentes.map((d) => {
                             const nom = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
