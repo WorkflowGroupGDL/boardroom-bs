@@ -846,32 +846,65 @@
                 }
 
                 function getConfig() {
+                    let parsed = {};
                     try {
-                        const raw = localStorage.getItem(STORAGE_CFG_KEY);
-                        const parsed = raw ? JSON.parse(raw) : {};
-                        return {
-                            apiBase: normalizarApiBase(parsed.apiBase || window.location.origin),
-                            apiKey: String(parsed.apiKey || "").trim(),
-                            token: String(parsed.token || "").trim()
-                        };
+                        parsed = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || "{}") || {};
                     } catch (_) {
-                        return {
-                            apiBase: normalizarApiBase(window.location.origin),
-                            apiKey: "",
-                            token: ""
-                        };
+                        parsed = {};
                     }
+                    const tokenFromStorage = typeof getTokenFromStorage === "function" ? getTokenFromStorage() : "";
+                    return {
+                        apiBase: resolverApiBase(parsed.apiBase),
+                        apiKey: String(parsed.apiKey || "").trim(),
+                        token: String(parsed.token || tokenFromStorage || "").trim(),
+                    };
                 }
 
-                function saveConfig(apiBase, apiKey, token) {
-                    const clean = {
-                        apiBase: normalizarApiBase(apiBase),
-                        apiKey: String(apiKey || "").trim(),
-                        token: String(token || "").trim()
+                function saveConfig(rawBase, rawApiKey, rawToken) {
+                    const next = {
+                        apiBase: resolverApiBase(rawBase),
+                        apiKey: String(rawApiKey || "").trim(),
+                        token: String(rawToken || "").trim(),
                     };
-                    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(clean));
-                    return clean;
+                    localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(next));
+                    return next;
                 }
+
+                document.addEventListener("DOMContentLoaded", () => {
+                    const cfg = getConfig();
+                    const baseInput = document.getElementById("cfg-base-url");
+                    const keyInput = document.getElementById("cfg-api-key");
+                    const tokInput = document.getElementById("cfg-token");
+
+                    if (baseInput) baseInput.value = cfg.apiBase;
+                    if (keyInput) keyInput.value = cfg.apiKey;
+                    if (tokInput) tokInput.value = cfg.token;
+
+                    document.getElementById("btn-guardar-cfg")?.addEventListener("click", () => {
+                        const saved = saveConfig(baseInput?.value, keyInput?.value, tokInput?.value);
+                        if (baseInput) baseInput.value = saved.apiBase;
+                        notify("Conexión guardada.");
+                        cargarCatalogo();
+                    });
+
+                    document.getElementById("btn-refrescar")?.addEventListener("click", cargarCatalogo);
+                    document.getElementById("buscar-cat")?.addEventListener("input", renderTabla);
+                    document.getElementById("chk-inactivos")?.addEventListener("change", renderTabla);
+                    document.getElementById("form-rol")?.addEventListener("submit", guardarRol);
+                    document.getElementById("form-edit-rol")?.addEventListener("submit", guardarEdicionRol);
+                    document.getElementById("btn-cerrar-modal")?.addEventListener("click", () => {
+                        document.getElementById("modal-rol")?.classList.remove("open");
+                    });
+                    document.getElementById("btn-copiar-json")?.addEventListener("click", async () => {
+                        const txt = document.getElementById("salida")?.textContent || "";
+                        try {
+                            await navigator.clipboard.writeText(txt);
+                            notify("JSON copiado.");
+                        } catch (_) { }
+                    });
+
+                    seleccionarCatalogo("roles");
+                });
 
                 function escapeHtml(str) {
                     return String(str ?? "")
@@ -1130,6 +1163,22 @@
                     } catch (err) {
                         notify(`Error al cambiar estado: ${err.message}`);
                     }
+                }
+
+                const ADMIN_CFG_KEY = "br_admin_cfg_v1";
+                const API_ORIGIN_FALLBACK = "https://boardroom-bs-api.onrender.com";
+
+                function resolverApiBase(cfgBase) {
+                    const limpia = String(cfgBase || "")
+                        .trim()
+                        .replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "")
+                        .replace(/\/+$/, "")
+                        .replace(/\/api$/i, "");
+
+                    if (!limpia || limpia === window.location.origin || /^file:\/\//i.test(limpia)) {
+                        return API_ORIGIN_FALLBACK;
+                    }
+                    return limpia;
                 }
 
                 document.addEventListener("DOMContentLoaded", () => {
