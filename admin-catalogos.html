@@ -835,20 +835,36 @@
                     return "";
                 }
 
-                const ADMIN_CFG_KEY = "br_admin_cfg_v1";
-                const API_ORIGIN_FALLBACK = "https://boardroom-bs-api.onrender.com";
+                const ADMIN_CFG_KEY = 'br_admin_cfg_v1';
+                const API_ORIGIN_FALLBACK = 'https://boardroom-bs-api.onrender.com';
 
-                function resolverApiBase(cfgBase) {
-                    const limpia = String(cfgBase || "")
+                function normalizarApiBase(rawBase) {
+                    const limpia = String(rawBase || '')
                         .trim()
-                        .replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "")
-                        .replace(/\/+$/, "")
-                        .replace(/\/api$/i, "");
+                        .replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, '')
+                        .replace(/\/+$/, '')
+                        .replace(/\/api$/i, '');
 
                     if (!limpia || limpia === window.location.origin || /^file:\/\//i.test(limpia)) {
                         return API_ORIGIN_FALLBACK;
                     }
                     return limpia;
+                }
+
+                function resolverApiBase(cfgBase) {
+                    return normalizarApiBase(cfgBase);
+                }
+
+                function rutaCatalogoEscritura(path) {
+                    return path.replace(/^\/api\/catalogos\b/, '/api/admin/catalogos');
+                }
+
+                function renderTabs() {
+                    document.querySelectorAll('#cat-tabs [data-cat]').forEach((btn) => {
+                        const activo = btn.dataset.cat === estado.catActual;
+                        btn.classList.toggle('active', activo);
+                        btn.setAttribute('aria-selected', activo ? 'true' : 'false');
+                    });
                 }
 
                 function getConfig() {
@@ -1118,7 +1134,10 @@
                         activo: fd.get("activo") === "on"
                     };
                     try {
-                        await apiFetch("/api/catalogos/roles", { method: "POST", body: JSON.stringify(payload) });
+                        await apiFetch(rutaCatalogoEscritura('/api/catalogos/roles'), {
+                            method: 'POST',
+                            body: JSON.stringify(payload),
+                        });
                         notify("Rol guardado.");
                         form.reset();
                         await cargarCatalogo();
@@ -1154,9 +1173,9 @@
                         activo: form.elements.activo.checked
                     };
                     try {
-                        await apiFetch(`/api/catalogos/roles/${encodeURIComponent(codigo)}`, {
-                            method: "PATCH",
-                            body: JSON.stringify(payload)
+                        await apiFetch(rutaCatalogoEscritura(`/api/catalogos/roles/${encodeURIComponent(codigo)}`), {
+                            method: 'PATCH',
+                            body: JSON.stringify(payload),
                         });
                         document.getElementById("modal-rol")?.classList.remove("open");
                         notify("Rol actualizado.");
@@ -1167,13 +1186,13 @@
                 }
 
                 async function toggleRegistro(codigo, estabaActivo) {
-                    const path = estado.catActual === "roles"
+                    const rawPath = estado.catActual === 'roles'
                         ? `/api/catalogos/roles/${encodeURIComponent(codigo)}`
                         : `/api/catalogos/${encodeURIComponent(estado.catActual)}/${encodeURIComponent(codigo)}`;
                     try {
-                        await apiFetch(path, {
-                            method: "PATCH",
-                            body: JSON.stringify({ activo: !estabaActivo })
+                        await apiFetch(rutaCatalogoEscritura(rawPath), {
+                            method: 'PATCH',
+                            body: JSON.stringify({ activo: !estabaActivo }),
                         });
                         notify(!estabaActivo ? "Registro activado." : "Registro desactivado.");
                         await cargarCatalogo();
