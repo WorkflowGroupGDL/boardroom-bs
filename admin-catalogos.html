@@ -789,7 +789,16 @@
         <script>
             (function () {
                 const STORAGE_CFG_KEY = "br_admin_cfg_v1";
-                const TOKEN_KEYS = ["br_token", "token", "access_token", "jwt", "authToken", "id_token", "sb-access-token"];
+                const TOKEN_KEYS = [
+                    "jwt_token",
+                    "br_token",
+                    "token",
+                    "access_token",
+                    "jwt",
+                    "authToken",
+                    "id_token",
+                    "sb-access-token"
+                ];
                 const SESSION_OBJ_KEYS = ["br_session", "br_auth", "auth", "session", "user"];
                 const DEFAULT_API_BASE = "https://boardroom-bs-api.onrender.com";
 
@@ -874,11 +883,12 @@
                     } catch (_) {
                         parsed = {};
                     }
-                    const tokenFromStorage = typeof getTokenFromStorage === "function" ? getTokenFromStorage() : "";
+                    const tokenFromCfg = String(parsed.token || "").trim();
+                    const tokenFromStorage = getTokenFromStorage();
                     return {
                         apiBase: resolverApiBase(parsed.apiBase),
                         apiKey: String(parsed.apiKey || "").trim(),
-                        token: String(parsed.token || tokenFromStorage || "").trim(),
+                        token: tokenFromCfg || tokenFromStorage || "",
                     };
                 }
 
@@ -899,6 +909,21 @@
                         btn.setAttribute("aria-selected", activo ? "true" : "false");
                     });
                 }
+
+                document.addEventListener('click', (event) => {
+                    const btn = event.target.closest('#cat-tabs [data-cat]');
+                    if (!btn) return;
+
+                    const cat = btn.dataset.cat;
+                    if (!cat) return;
+
+                    estado.catActual = cat;
+                    renderTabs();
+
+                    if (typeof cargarCatalogo === 'function') {
+                        cargarCatalogo();
+                    }
+                });
 
                 document.addEventListener("DOMContentLoaded", () => {
                     const cfg = getConfig();

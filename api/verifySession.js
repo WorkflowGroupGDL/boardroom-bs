@@ -1,4 +1,8 @@
 // --- MIDDLEWARE DE AUTENTICACIÓN DE SESIÓN ---
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'boardroom_secret_key_2026';
+
 function verifySession(req, res, next) {
   const authHeader = req.headers.authorization;
 
@@ -22,7 +26,6 @@ function verifySession(req, res, next) {
       });
     }
 
-    // Evita que alguien use un token de recuperación de correo para navegar como sesión
     if (decoded.purpose === 'password_reset') {
       return res.status(403).json({
         success: false,
@@ -33,6 +36,12 @@ function verifySession(req, res, next) {
     req.user = {
       contactId: String(decoded.contactId).trim(),
       email: decoded.email ? String(decoded.email).trim().toLowerCase() : null,
+      user_role: decoded.user_role || decoded.rol || decoded.role || null,
+      is_staff: Boolean(decoded.is_staff),
+      es_alcance_global: Boolean(decoded.es_alcance_global),
+      franquicia_id: decoded.franquicia_id || null,
+      rol_id: decoded.rol_id ?? null,
+      usuario_id: decoded.usuario_id || null,
     };
 
     return next();
@@ -44,6 +53,7 @@ function verifySession(req, res, next) {
     });
   }
 }
+
 
 // --- API CAMBIO DE CONTRASEÑA PROTEGIDA CON MIDDLEWARE ---
 app.post('/api/change-password', verifySession, async (req, res) => {
