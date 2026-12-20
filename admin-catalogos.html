@@ -12,22 +12,22 @@
         <!-- End Google Tag Manager -->
 
         <meta charset="utf-8">
-        <link rel="canonical" href="https://boardroom-business.school/admin-catalogos.html">
+        <link rel="canonical" href="https://boardroom-business.school/administracion.html">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="description" content="Administrador de Catálogos del Sistema — Boardroom Business School">
+        <meta name="description" content="Administrador y Editor de Noticias - Boardroom Business School">
         <meta name="author" content="Boardroom Business School">
         <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900"
             rel="stylesheet">
 
-        <title>Editor de Catálogos — Boardroom Business School</title>
+        <title>Editor de Catalogos — Boardroom Business School</title>
 
         <!-- OPEN GRAPH / SEO -->
         <meta property="og:locale" content="es_MX">
         <meta property="og:type" content="website">
-        <meta property="og:title" content="Editor de Catálogos — Boardroom Business School">
+        <meta property="og:title" content="Editor de Noticias — Boardroom Business School">
         <meta property="og:description"
-            content="Gestión centralizada de catálogos operativos y roles matriculables en Boardroom Business School.">
-        <meta property="og:url" content="https://boardroom-business.school/admin-catalogos.html">
+            content="Panel operativo de gestión y redacción de noticias en Boardroom Business School.">
+        <meta property="og:url" content="https://boardroom-business.school/administracion.html">
         <meta property="og:site_name" content="Boardroom Business School">
         <meta property="og:image"
             content="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg">
@@ -37,14 +37,17 @@
 
         <!-- TWITTER CARDS -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Editor de Catálogos | Boardroom Business School">
+        <meta name="twitter:title" content="Editor de Noticias | Boardroom Business School">
         <meta name="twitter:description"
-            content="Gestión centralizada de catálogos operativos y roles matriculables en Boardroom Business School.">
+            content="Panel operativo de gestión y redacción de noticias en Boardroom Business School.">
         <meta name="twitter:image"
             content="https://boardroom-business.school/assets/images/logo/boardroom-horizontal-50kb.jpeg">
 
         <!-- Bootstrap core CSS -->
         <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- Quill WYSIWYG CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 
         <!-- Favicons -->
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -197,15 +200,6 @@
                 font-weight: 700;
             }
 
-            .badge-src {
-                background: #e2e8f0;
-                color: #334155;
-                padding: 0.2rem 0.55rem;
-                border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 700;
-            }
-
             pre.cat-console {
                 background: #0f172a;
                 color: #f8fafc;
@@ -222,7 +216,7 @@
                 position: fixed;
                 inset: 0;
                 background: rgba(15, 23, 42, 0.6);
-                z-index: 9999;
+                z-index: 2000;
                 align-items: center;
                 justify-content: center;
                 padding: 1rem;
@@ -382,15 +376,15 @@
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
-                        <h6>ÁREA ADMINISTRATIVA</h6>
-                        <h1 class="text-white text-uppercase">Editor de Catálogos</h1>
+                        <h6>ÁREA EDITORIAL</h6>
+                        <h1 class="text-white text-uppercase">Editor de Noticias</h1>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- Contenido Principal -->
-        <section class="meetings-page" id="meetings" data-dash-context="catalogos">
+        <section class="meetings-page" id="meetings" data-dash-context="noticias">
             <div class="container bg-white rounded-top-4">
                 <div class="row bg-white rounded-top-4 pt-3">
                     <div class="col-12">
@@ -400,7 +394,7 @@
                                         href="index.html">Inicio</a></li>
                                 <li class="breadcrumb-item text-dark opacity-5"><a target="_self"
                                         href="dashboard.html">Dashboard</a></li>
-                                <li class="breadcrumb-item text-dark active" aria-current="page">Catálogos</li>
+                                <li class="breadcrumb-item text-dark active" aria-current="page">Editor de Noticias</li>
                             </ol>
                         </nav>
                     </div>
@@ -411,19 +405,14 @@
                         <div>
                             <h2 class="h4 mb-1">Gestión Centralizada de Catálogos</h2>
                             <div class="small text-muted">Roles matriculables (PostgreSQL) y catálogos operativos
-                                compartidos con Control Escolar.</div>
+                                compartidos con Control
+                                Escolar.</div>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span id="badge-source" class="badge-src">Fuente: —</span>
+                        <div class="d-flex gap-2">
                             <a href="administracion.html" class="cat-btn secondary text-decoration-none">Volver a
                                 Administración</a>
                             <button type="button" id="btn-refrescar" class="cat-btn">Refrescar</button>
                         </div>
-                    </div>
-
-                    <div id="aviso-readonly" class="alert alert-warning d-none small mb-3" role="alert">
-                        El backend actual no expone escrituras para este catálogo (404/405). Puedes consultar y
-                        filtrar, pero para guardar cambios debes desplegar el Paso 2 en Render.
                     </div>
 
                     <div class="cat-card">
@@ -454,9 +443,9 @@
                             <button type="button" class="cat-tab-btn" data-cat="estados-asistencia">Asistencia</button>
                         </div>
 
-                        <div id="panel-alta" class="mb-3 p-3 rounded border bg-light">
-                            <h3 class="h6 mb-2" id="titulo-alta">Alta / Upsert de Rol en Catálogo</h3>
-                            <form id="form-alta">
+                        <div id="panel-alta-rol" class="mb-3 p-3 rounded border bg-light">
+                            <h3 class="h6 mb-2">Alta / Upsert de Rol en Catálogo</h3>
+                            <form id="form-rol">
                                 <div class="cat-grid">
                                     <label class="cat-field">Código
                                         <input type="text" name="codigo" class="cat-input" placeholder="alumno_posgrado"
@@ -471,13 +460,12 @@
                                     </label>
                                 </div>
                                 <div class="d-flex flex-wrap gap-3 mb-2 small fw-semibold">
-                                    <label id="wrap-matriculable"><input type="checkbox" name="es_matriculable" checked>
-                                        Es matriculable</label>
-                                    <label id="wrap-alumno-base"><input type="checkbox" name="es_alumno_base"> Es alumno
-                                        base</label>
+                                    <label><input type="checkbox" name="es_matriculable" checked> Es
+                                        matriculable</label>
+                                    <label><input type="checkbox" name="es_alumno_base"> Es alumno base</label>
                                     <label><input type="checkbox" name="activo" checked> Activo</label>
                                 </div>
-                                <button type="submit" class="cat-btn sm">Guardar Elemento</button>
+                                <button type="submit" class="cat-btn sm">Guardar Rol</button>
                             </form>
                         </div>
 
@@ -506,10 +494,10 @@
                     </div>
                 </div>
 
-                <div id="modal-elemento" class="cat-modal">
+                <div id="modal-rol" class="cat-modal">
                     <div class="cat-modal-card">
-                        <h4 class="h6 mb-3" id="titulo-modal">Editar Elemento</h4>
-                        <form id="form-edit">
+                        <h4 class="h6 mb-3">Editar Rol</h4>
+                        <form id="form-edit-rol">
                             <input type="hidden" name="codigo">
                             <div class="cat-grid">
                                 <label class="cat-field">Nombre
@@ -520,10 +508,8 @@
                                 </label>
                             </div>
                             <div class="d-flex flex-wrap gap-3 mb-3 small fw-semibold">
-                                <label id="edit-wrap-matriculable"><input type="checkbox" name="es_matriculable"> Es
-                                    matriculable</label>
-                                <label id="edit-wrap-alumno-base"><input type="checkbox" name="es_alumno_base"> Es
-                                    alumno base</label>
+                                <label><input type="checkbox" name="es_matriculable"> Es matriculable</label>
+                                <label><input type="checkbox" name="es_alumno_base"> Es alumno base</label>
                                 <label><input type="checkbox" name="activo"> Activo</label>
                             </div>
                             <div class="d-flex gap-2">
@@ -536,7 +522,7 @@
                 </div>
 
                 <!-- Toast Bootstrap -->
-                <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 10000;">
+                <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
                     <div id="liveToast" class="toast align-items-center text-white bg-dark border-0" role="alert"
                         aria-live="assertive" aria-atomic="true">
                         <div class="d-flex">
@@ -554,15 +540,213 @@
             </div>
         </section>
 
-        <!-- Footer -->
+        <!-- ---- START FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
         <section class="contact-us" id="contact">
             <div class="container position-relative">
                 <div class="row pt-5">
+                    <div class="col-lg-2 col-md-2 col-4">
+                        <h6 class="text-white text-sm">Conócenos</h6>
+                        <ul class="flex-column ms-n3 nav">
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="nosotros.html">Nosotros</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="historia.html">Nuestra Historia</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="equipo.html">Equipo Directivo</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="#">Insights</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-2 col-md-2 col-4">
+                        <h6 class="text-white text-sm">Programas</h6>
+                        <ul class="flex-column ms-n3 nav">
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8"
+                                    href="strategic-leadership-program.html">Directivos</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8"
+                                    href="strategic-execution-people-leadership.html">Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8"
+                                    href="frontline-leadership-excellence.html">Supervisores</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="programas-in-house.html">In-House</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-2 col-md-2 col-4">
+                        <h6 class="text-white text-sm">Paginas</h6>
+                        <ul class="flex-column ms-n3 nav">
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="#">Podcast</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="#">Blog</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="bolsa-de-trabajo.html">Trabaja con
+                                    Nosotros</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="consulting.html">Consulting</a>
+                            </li>
+                            <li>
+                                <a class="nav-link text-white opacity-8" href="newsletters.html">Newsletters</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-2 col-md-2 col-4">
+                        <h6 class="text-white text-sm">Legal</h6>
+                        <ul class="flex-column ms-n3 nav">
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="cookies.html">Uso de Cookies</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="politica.html">Politica de Privacidad</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="terminos.html">Terminos y Condiciones</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white opacity-8" href="noticias.html">Press/ Noticias</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-8 ms-md-auto">
+                        <h6 class="text-white text-md-end text-sm mb-0">Idiomas & Monedas</h6>
+                        <ul class="nav flex-column">
+                            <li class="nav-item mt-3">
+                                <div class="input-group input-group-outline mb-4">
+                                    <select class="form-control text-white" name="language-button" id="language-button"
+                                        placeholder="Language" disabled>
+                                        <option value="Choice 1" selected>Español</option>
+                                        <option value="Choice 2">Ingles</option>
+                                        <option value="Choice 3">Aleman</option>
+                                        <option value="Choice 4">Frances</option>
+                                    </select>
+                                </div>
+                            </li>
+                            <li class="nav-item mt-3">
+                                <div class="input-group input-group-outline mb-4">
+                                    <select class="form-control text-white" name="currency-button" id="currency-button"
+                                        placeholder="Currency" disabled>
+                                        <option value="Choice 1" selected>MXN</option>
+                                        <option value="Choice 2">USD</option>
+                                        <option value="Choice 3">EUR</option>
+                                    </select>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <hr class="horizontal light mb-4 mt-lg-4">
+                <div class="row">
+                    <div class="col-lg-12 text-start">
+                        <h6 class="text-white">Suscríbete a nuestros boletines informativos.</h6>
+                        <p class="text-white opacity-8 mb-lg-0 mb-3">Recibe en tu correo electrónico las últimas
+                            noticias, artículos y recursos.</p>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12 d-flex justify-content-center flex-column ms-auto">
+                            <form role="form" id="custom-form">
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="input-group input-group-outline mb-4">
+                                            <label class="form-label text-light">Nombres...</label>
+                                            <input class="form-control" type="text" id="firstname" name="firstname">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="input-group input-group-outline mb-4">
+                                            <label class="form-label text-light">Apellidos...</label>
+                                            <input class="form-control" type="text" id="lastname" name="lastname">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="input-group input-group-outline mb-4">
+                                            <label class="form-label text-light">Teléfono...</label>
+                                            <input class="form-control" type="text" id="mobilephone" name="mobilephone">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="input-group input-group-outline mb-4">
+                                            <label class="form-label text-light">Tu Email...</label>
+                                            <input class="form-control" type="email" id="email" name="email">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 ps-0">
+                                        <button type="submit" class="btn bg-light w-100"
+                                            value="Enviar">Inscribir</button>
+                                    </div>
+                                    <div id="thankyou"></div>
+                                </div>
+                            </form>
+                            <script>
+                                document.getElementById('custom-form').addEventListener('submit', function (event) {
+                                    event.preventDefault();
+
+                                    const baseSubmitURL = 'https://api.hsforms.com/submissions/v3/integration/submit';
+                                    const portalId = '44884955';
+                                    const formGuid = 'e0cb0ee0-8837-48f6-9ef9-efdff4202720';
+                                    const submitURL = `${baseSubmitURL}/${portalId}/${formGuid}`;
+
+                                    const formData = new FormData(this);
+                                    const data = Array.from(formData).map(([key, value]) => ({ name: key, value })).filter(field => field.value);
+
+                                    const jsonPayload = {
+                                        fields: data,
+                                        context: {
+                                            pageUri: window.location.href,
+                                            pageName: document.title,
+                                            hutk: getCookie('hubspotutk')
+                                        }
+                                    };
+
+                                    fetch(submitURL, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify(jsonPayload)
+                                    })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.inlineMessage) {
+                                                document.getElementById('thankyou').innerHTML = data.inlineMessage;
+                                            }
+                                        })
+                                        .catch(error => console.error('Error:', error));
+                                });
+
+                                function getCookie(name) {
+                                    let cookieArr = document.cookie.split(";");
+                                    for (let i = 0; i < cookieArr.length; i++) {
+                                        let cookiePair = cookieArr[i].split("=");
+                                        if (name === cookiePair[0].trim()) {
+                                            return decodeURIComponent(cookiePair[1]);
+                                        }
+                                    }
+                                    return null;
+                                }
+                            </script>
+                        </div>
+                    </div>
+                </div>
+                <hr class="horizontal light my-4">
+                <div class="row">
                     <div class="col-lg-6 col-md-6 my-auto">
                         <p class="text-white mb-0 opacity-8">
                             <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
                                 <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
-                            </a>Todos los derechos reservados. Boardroom Leadership Group ©.
+                            </a>Todos los derechos
+                            reservados. Boardroom Leadership Group ©.
                         </p>
                     </div>
                     <div class="col-lg-4 col-md-6 ms-auto text-end">
@@ -582,11 +766,16 @@
                 </div>
             </div>
         </section>
+        <!-- ---- END FOOTER 2 dark w/ bg image 5 cols & subscribe area & social---- -->
 
         <!-- Scripts base -->
         <script src="vendor/jquery/jquery.min.js"></script>
         <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
         <script src="assets/js/custom.js"></script>
+
+        <!-- Quill WYSIWYG JS -->
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
@@ -599,257 +788,363 @@
         </script>
         <script>
             (function () {
-                const STORAGE_KEY = 'bbs_ce_config_v1';
-                let catalogoActual = 'roles';
-                let registros = [];
+                const STORAGE_CFG_KEY = "br_admin_cfg_v1";
+                const TOKEN_KEYS = ["br_token", "token", "access_token", "jwt", "authToken", "id_token", "sb-access-token"];
+                const SESSION_OBJ_KEYS = ["br_session", "br_auth", "auth", "session", "user"];
 
-                const salidaEl = document.getElementById('salida');
-                const avisoReadonlyEl = document.getElementById('aviso-readonly');
-                const badgeSourceEl = document.getElementById('badge-source');
-                const tbodyEl = document.getElementById('tbody-cat');
-                const modalEl = document.getElementById('modal-elemento');
+                const CATALOGOS = [
+                    { key: "roles", label: "Roles (BD)", desc: "Perfiles de acceso y roles matriculables." },
+                    { key: "modalidades", label: "Modalidades", desc: "Escolarizada, no escolarizada, mixta." },
+                    { key: "estatus-inscripcion", label: "Estatus Inscripción", desc: "Ciclo de vida del alumno." },
+                    { key: "estatus-rvoe", label: "Estatus RVOE", desc: "Vigencia y trámites de programas." },
+                    { key: "tipos-persona", label: "Tipos Persona", desc: "Persona física o moral." },
+                    { key: "estados-asistencia", label: "Asistencia", desc: "Estados de pase de lista." }
+                ];
 
-                const esc = (v) => String(v ?? '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-
-                const log = (payload) => {
-                    salidaEl.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+                const estado = {
+                    catActual: "roles",
+                    registros: [],
+                    editandoCodigo: ""
                 };
 
-                function showToast(msg) {
-                    const msgEl = document.getElementById('toastMessage');
-                    const toastEl = document.getElementById('liveToast');
-                    if (!msgEl || !toastEl || !window.bootstrap?.Toast) return;
-                    msgEl.textContent = msg;
-                    window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3200 }).show();
+                function extraerTokenDeObjeto(raw) {
+                    if (!raw) return "";
+                    try {
+                        const obj = JSON.parse(raw);
+                        if (typeof obj === "string") return obj.trim();
+                        const candidate =
+                            obj?.token || obj?.access_token || obj?.accessToken ||
+                            obj?.jwt || obj?.idToken || obj?.data?.token || obj?.data?.access_token || "";
+                        return String(candidate || "").trim();
+                    } catch (_) {
+                        return "";
+                    }
                 }
 
-                function getCfg() {
-                    let saved = {};
-                    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { }
-                    return {
-                        baseUrl: (document.getElementById('cfg-base-url').value || saved.baseUrl || window.API_BASE_URL || '').trim().replace(/\/+$/, ''),
-                        apiKey: (document.getElementById('cfg-api-key').value || saved.apiKey || '').trim(),
-                        token: (document.getElementById('cfg-token').value || saved.token || '').trim()
+                function getTokenFromStorage() {
+                    for (const k of TOKEN_KEYS) {
+                        const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+                        if (v && v.trim()) return v.trim().replace(/^Bearer\s+/i, "");
+                    }
+                    for (const k of SESSION_OBJ_KEYS) {
+                        const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
+                        const tok = extraerTokenDeObjeto(raw);
+                        if (tok) return tok.replace(/^Bearer\s+/i, "");
+                    }
+                    return "";
+                }
+
+                function normalizarApiBase(rawBase) {
+                    let base = String(rawBase || "").trim();
+                    if (!base || base === "null" || base === "undefined" || /^file:\/\//i.test(base)) {
+                        return window.location.origin.replace(/\/+$/, "");
+                    }
+                    base = base.replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "");
+                    return base.replace(/\/+$/, "");
+                }
+
+                function getConfig() {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_CFG_KEY);
+                        const parsed = raw ? JSON.parse(raw) : {};
+                        return {
+                            apiBase: normalizarApiBase(parsed.apiBase || window.location.origin),
+                            apiKey: String(parsed.apiKey || "").trim(),
+                            token: String(parsed.token || "").trim()
+                        };
+                    } catch (_) {
+                        return {
+                            apiBase: normalizarApiBase(window.location.origin),
+                            apiKey: "",
+                            token: ""
+                        };
+                    }
+                }
+
+                function saveConfig(apiBase, apiKey, token) {
+                    const clean = {
+                        apiBase: normalizarApiBase(apiBase),
+                        apiKey: String(apiKey || "").trim(),
+                        token: String(token || "").trim()
                     };
+                    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(clean));
+                    return clean;
+                }
+
+                function escapeHtml(str) {
+                    return String(str ?? "")
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#39;");
+                }
+
+                function notify(msg) {
+                    const salida = document.getElementById("salida");
+                    const toastEl = document.getElementById("liveToast");
+                    const toastBody = document.getElementById("toastMessage");
+                    if (toastEl && toastBody && window.bootstrap?.Toast) {
+                        toastBody.textContent = msg;
+                        bootstrap.Toast.getOrCreateInstance(toastEl).show();
+                    } else if (salida) {
+                        salida.textContent = msg;
+                    }
+                }
+
+                function setSalidaJson(payload) {
+                    const salida = document.getElementById("salida");
+                    if (salida) {
+                        salida.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+                    }
                 }
 
                 async function apiFetch(path, options = {}) {
-                    const { baseUrl, apiKey, token } = getCfg();
-                    if (!baseUrl) throw new Error('Configura Base URL API primero.');
-                    const res = await fetch(`${baseUrl}${path}`, {
-                        ...options,
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(apiKey ? { 'x-api-key': apiKey } : {}),
-                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                            ...(options.headers || {})
-                        }
-                    });
-                    const json = await res.json().catch(() => ({}));
-                    if (!res.ok || json.ok === false) {
-                        const err = new Error(json.error || `HTTP ${res.status}`);
-                        err.status = res.status;
-                        throw err;
+                    const cfg = getConfig();
+                    const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+                    const token = cfg.token || getTokenFromStorage();
+                    if (token) headers["Authorization"] = `Bearer ${token}`;
+                    if (cfg.apiKey) headers["x-api-key"] = cfg.apiKey;
+
+                    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+                    const url = `${cfg.apiBase}${cleanPath}`;
+                    const res = await fetch(url, Object.assign({}, options, { headers, credentials: "include" }));
+
+                    const text = await res.text();
+                    let data = null;
+                    if (text) {
+                        try { data = JSON.parse(text); } catch (_) { data = { message: text }; }
                     }
-                    return json;
+                    setSalidaJson(data ?? { status: res.status });
+
+                    if (!res.ok) {
+                        throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+                    }
+                    return data;
                 }
 
-                function syncFormFlags() {
-                    const esRoles = catalogoActual === 'roles';
-                    document.getElementById('titulo-alta').textContent = esRoles
-                        ? 'Alta / Upsert de Rol en Catálogo'
-                        : `Alta / Upsert en ${catalogoActual}`;
-                    document.getElementById('wrap-matriculable').style.display = esRoles ? 'inline-flex' : 'none';
-                    document.getElementById('wrap-alumno-base').style.display = esRoles ? 'inline-flex' : 'none';
-                    document.getElementById('edit-wrap-matriculable').style.display = esRoles ? 'inline-flex' : 'none';
-                    document.getElementById('edit-wrap-alumno-base').style.display = esRoles ? 'inline-flex' : 'none';
+                function renderTabs() {
+                    const tabs = document.getElementById("cat-tabs");
+                    if (!tabs) return;
+                    tabs.innerHTML = CATALOGOS.map((c) => {
+                        const active = c.key === estado.catActual ? "active" : "";
+                        return `<button type="button" class="cat-tab-btn ${active}" data-cat="${escapeHtml(c.key)}">${escapeHtml(c.label)}</button>`;
+                    }).join("");
+
+                    tabs.querySelectorAll("[data-cat]").forEach((btn) => {
+                        btn.addEventListener("click", () => seleccionarCatalogo(btn.dataset.cat));
+                    });
                 }
 
                 function renderTabla() {
-                    const q = (document.getElementById('buscar-cat').value || '').trim().toLowerCase();
-                    const rows = registros.filter((r) => !q || `${r.codigo} ${r.nombre}`.toLowerCase().includes(q));
-                    const thead = document.getElementById('thead-cat');
+                    const thead = document.getElementById("thead-cat");
+                    const tbody = document.getElementById("tbody-cat");
+                    if (!thead || !tbody) return;
 
-                    if (catalogoActual === 'roles') {
-                        thead.innerHTML = '<tr><th>Código</th><th>Nombre</th><th>Matriculable</th><th>Alumno Base</th><th>Orden</th><th>Estado</th><th>Acción</th></tr>';
-                        tbodyEl.innerHTML = rows.length ? rows.map((r) => {
-                            const estaActivo = r.activo === undefined ? true : Boolean(r.activo);
-                            return `
-                                <tr>
-                                    <td><strong>${esc(r.codigo)}</strong></td>
-                                    <td>${esc(r.nombre)}</td>
-                                    <td>${r.es_matriculable ? 'Sí' : 'No'}</td>
-                                    <td>${r.es_alumno_base ? 'Sí' : 'No'}</td>
-                                    <td>${esc(r.orden)}</td>
-                                    <td><span class="${estaActivo ? 'badge-ok' : 'badge-off'}">${estaActivo ? 'Activo' : 'Inactivo'}</span></td>
-                                    <td><button type="button" class="cat-btn sm btn-edit" data-codigo="${esc(r.codigo)}">Editar</button></td>
-                                </tr>
-                            `;
-                        }).join('') : '<tr><td colspan="7" class="text-muted">Sin registros.</td></tr>';
-                    } else {
-                        thead.innerHTML = '<tr><th>Código</th><th>Nombre</th><th>Orden</th><th>Estado</th><th>Acción</th></tr>';
-                        tbodyEl.innerHTML = rows.length ? rows.map((r) => {
-                            const estaActivo = r.activo === undefined ? true : Boolean(r.activo);
-                            return `
-                                <tr>
-                                    <td><strong>${esc(r.codigo)}</strong></td>
-                                    <td>${esc(r.nombre)}</td>
-                                    <td>${esc(r.orden ?? '—')}</td>
-                                    <td><span class="${estaActivo ? 'badge-ok' : 'badge-off'}">${estaActivo ? 'Activo' : 'Inactivo'}</span></td>
-                                    <td><button type="button" class="cat-btn sm btn-edit" data-codigo="${esc(r.codigo)}">Editar</button></td>
-                                </tr>
-                            `;
-                        }).join('') : '<tr><td colspan="5" class="text-muted">Sin registros.</td></tr>';
+                    const incluirInactivos = Boolean(document.getElementById("chk-inactivos")?.checked);
+                    const term = String(document.getElementById("buscar-cat")?.value || "").trim().toLowerCase();
+                    const esRoles = estado.catActual === "roles";
+
+                    thead.innerHTML = esRoles
+                        ? "<tr><th>Código</th><th>Nombre</th><th>Orden</th><th>Matriculable</th><th>Alumno Base</th><th>Estado</th><th>Acciones</th></tr>"
+                        : "<tr><th>Código</th><th>Nombre</th><th>Orden</th><th>Estado</th><th>Acciones</th></tr>";
+
+                    const filtrados = estado.registros.filter((row) => {
+                        const activo = row.activo !== false && row.activo !== 0;
+                        if (!incluirInactivos && !activo) return false;
+                        if (!term) return true;
+                        return (
+                            String(row.codigo || "").toLowerCase().includes(term) ||
+                            String(row.nombre || "").toLowerCase().includes(term)
+                        );
+                    });
+
+                    if (!filtrados.length) {
+                        const cols = esRoles ? 7 : 5;
+                        tbody.innerHTML = `<tr><td colspan="${cols}" class="text-center text-muted py-3">Sin registros para mostrar.</td></tr>`;
+                        return;
                     }
+
+                    tbody.innerHTML = filtrados.map((row) => {
+                        const activo = row.activo !== false && row.activo !== 0;
+                        const badge = activo
+                            ? `<span class="badge-ok">Activo</span>`
+                            : `<span class="badge-off">Inactivo</span>`;
+                        const extraCols = esRoles
+                            ? `<td>${row.es_matriculable ? "Sí" : "No"}</td><td>${row.es_alumno_base ? "Sí" : "No"}</td>`
+                            : "";
+                        const editBtn = esRoles
+                            ? `<button type="button" class="cat-btn sm secondary me-1 btn-edit-rol" data-codigo="${escapeHtml(row.codigo)}">Editar</button>`
+                            : "";
+
+                        return `
+            <tr>
+              <td><code>${escapeHtml(row.codigo)}</code></td>
+              <td>${escapeHtml(row.nombre)}</td>
+              <td>${escapeHtml(row.orden ?? 0)}</td>
+              ${extraCols}
+              <td>${badge}</td>
+              <td>
+                ${editBtn}
+                <button type="button" class="cat-btn sm btn-toggle-cat" data-codigo="${escapeHtml(row.codigo)}" data-activo="${activo ? "1" : "0"}">
+                  ${activo ? "Desactivar" : "Activar"}
+                </button>
+              </td>
+            </tr>
+          `;
+                    }).join("");
+
+                    tbody.querySelectorAll(".btn-edit-rol").forEach((btn) => {
+                        btn.addEventListener("click", () => abrirModalRol(btn.dataset.codigo));
+                    });
+                    tbody.querySelectorAll(".btn-toggle-cat").forEach((btn) => {
+                        btn.addEventListener("click", () => toggleRegistro(btn.dataset.codigo, btn.dataset.activo === "1"));
+                    });
                 }
 
                 async function cargarCatalogo() {
-                    syncFormFlags();
-                    const query = '?incluir_inactivos=1';
-                    const res = await apiFetch(`/api/catalogos/${catalogoActual}${query}`);
-                    registros = Array.isArray(res.data) ? res.data : [];
-                    badgeSourceEl.textContent = `Fuente: ${res.source || 'db'}`;
-                    avisoReadonlyEl.classList.add('d-none');
-                    renderTabla();
-                    log(res);
+                    const tbody = document.getElementById("tbody-cat");
+                    const esRoles = estado.catActual === "roles";
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="${esRoles ? 7 : 5}" class="text-center py-3">Cargando...</td></tr>`;
+                    }
+                    try {
+                        const data = await apiFetch(`/api/catalogos/${encodeURIComponent(estado.catActual)}?incluir_inactivos=1`);
+                        const list = Array.isArray(data)
+                            ? data
+                            : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.items) ? data.items : []));
+                        estado.registros = list;
+                        renderTabla();
+                    } catch (err) {
+                        if (tbody) {
+                            tbody.innerHTML = `<tr><td colspan="${esRoles ? 7 : 5}" class="text-danger py-3">Error: ${escapeHtml(err.message)}</td></tr>`;
+                        }
+                        notify(`Error al cargar ${estado.catActual}: ${err.message}`);
+                    }
                 }
 
-                tbodyEl.addEventListener('click', (e) => {
-                    const btn = e.target.closest('.btn-edit');
-                    if (!btn) return;
-                    const codigoBuscado = String(btn.dataset.codigo || '').trim().toLowerCase();
-                    const r = registros.find((x) => String(x?.codigo || '').trim().toLowerCase() === codigoBuscado);
-                    if (!r) return;
+                function seleccionarCatalogo(key) {
+                    estado.catActual = key;
+                    const panelRol = document.getElementById("panel-alta-rol");
+                    if (panelRol) {
+                        panelRol.classList.toggle("d-none", key !== "roles");
+                    }
+                    renderTabs();
+                    cargarCatalogo();
+                }
 
-                    const f = document.getElementById('form-edit');
-                    document.getElementById('titulo-modal').textContent = `Editar ${catalogoActual}: ${r.codigo}`;
-                    f.codigo.value = r.codigo;
-                    f.nombre.value = r.nombre || '';
-                    f.orden.value = r.orden ?? 100;
-                    f.es_matriculable.checked = Boolean(r.es_matriculable);
-                    f.es_alumno_base.checked = Boolean(r.es_alumno_base);
-                    f.activo.checked = r.activo === undefined ? true : Boolean(r.activo);
-                    modalEl.classList.add('open');
-                });
-
-                document.getElementById('btn-guardar-cfg').addEventListener('click', () => {
-                    const cfg = getCfg();
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-                    log({ ok: true, mensaje: 'Conexión guardada', baseUrl: cfg.baseUrl });
-                    showToast('Conexión API guardada');
-                    cargarCatalogo().catch((e) => {
-                        log({ ok: false, error: e.message });
-                        showToast(e.message);
-                    });
-                });
-
-                document.querySelectorAll('.cat-tab-btn').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        document.querySelectorAll('.cat-tab-btn').forEach((b) => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        catalogoActual = btn.dataset.cat;
-                        cargarCatalogo().catch((e) => {
-                            log({ ok: false, error: e.message });
-                            showToast(e.message);
-                        });
-                    });
-                });
-
-                document.getElementById('form-alta').addEventListener('submit', async (e) => {
+                async function guardarRol(e) {
                     e.preventDefault();
-                    const f = e.target;
-                    const esRoles = catalogoActual === 'roles';
+                    const form = e.currentTarget;
+                    const fd = new FormData(form);
                     const payload = {
-                        codigo: f.codigo.value.trim(),
-                        nombre: f.nombre.value.trim(),
-                        orden: Number(f.orden.value || 100),
-                        activo: f.activo.checked,
-                        ...(esRoles ? {
-                            es_matriculable: f.es_matriculable.checked,
-                            es_alumno_base: f.es_alumno_base.checked
-                        } : {})
+                        codigo: String(fd.get("codigo") || "").trim(),
+                        nombre: String(fd.get("nombre") || "").trim(),
+                        orden: Number(fd.get("orden") || 10),
+                        es_matriculable: fd.get("es_matriculable") === "on",
+                        es_alumno_base: fd.get("es_alumno_base") === "on",
+                        activo: fd.get("activo") === "on"
                     };
-
                     try {
-                        const res = await apiFetch(`/api/catalogos/${catalogoActual}`, {
-                            method: 'POST',
+                        await apiFetch("/api/catalogos/roles", { method: "POST", body: JSON.stringify(payload) });
+                        notify("Rol guardado.");
+                        form.reset();
+                        await cargarCatalogo();
+                    } catch (err) {
+                        notify(`No se pudo guardar el rol: ${err.message}`);
+                    }
+                }
+
+                function abrirModalRol(codigo) {
+                    const row = estado.registros.find((r) => String(r.codigo) === String(codigo));
+                    const form = document.getElementById("form-edit-rol");
+                    const modal = document.getElementById("modal-rol");
+                    if (!row || !form || !modal) return;
+                    estado.editandoCodigo = row.codigo;
+                    form.elements.codigo.value = row.codigo;
+                    form.elements.nombre.value = row.nombre || "";
+                    form.elements.orden.value = row.orden ?? 10;
+                    form.elements.es_matriculable.checked = Boolean(row.es_matriculable);
+                    form.elements.es_alumno_base.checked = Boolean(row.es_alumno_base);
+                    form.elements.activo.checked = row.activo !== false && row.activo !== 0;
+                    modal.classList.add("open");
+                }
+
+                async function guardarEdicionRol(e) {
+                    e.preventDefault();
+                    const form = e.currentTarget;
+                    const codigo = estado.editandoCodigo || form.elements.codigo.value;
+                    const payload = {
+                        nombre: String(form.elements.nombre.value || "").trim(),
+                        orden: Number(form.elements.orden.value || 10),
+                        es_matriculable: form.elements.es_matriculable.checked,
+                        es_alumno_base: form.elements.es_alumno_base.checked,
+                        activo: form.elements.activo.checked
+                    };
+                    try {
+                        await apiFetch(`/api/catalogos/roles/${encodeURIComponent(codigo)}`, {
+                            method: "PATCH",
                             body: JSON.stringify(payload)
                         });
-                        f.reset();
-                        f.orden.value = 10;
-                        f.es_matriculable.checked = true;
-                        f.activo.checked = true;
+                        document.getElementById("modal-rol")?.classList.remove("open");
+                        notify("Rol actualizado.");
                         await cargarCatalogo();
-                        log(res);
-                        showToast('Elemento guardado en catálogo');
                     } catch (err) {
-                        if (err.status === 404 || err.status === 405) avisoReadonlyEl.classList.remove('d-none');
-                        log({ ok: false, error: err.message, payload });
-                        showToast(err.message);
+                        notify(`Error al actualizar: ${err.message}`);
                     }
-                });
+                }
 
-                document.getElementById('form-edit').addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const f = e.target;
-                    const codigo = String(f.codigo.value || '').trim().toLowerCase();
-                    if (!codigo) return;
-
-                    const esRoles = catalogoActual === 'roles';
-                    const payload = {
-                        nombre: String(f.nombre.value || '').trim(),
-                        orden: Number(f.orden.value ?? 100),
-                        activo: Boolean(f.activo.checked),
-                        ...(esRoles ? {
-                            es_matriculable: Boolean(f.es_matriculable.checked),
-                            es_alumno_base: Boolean(f.es_alumno_base.checked)
-                        } : {})
-                    };
-
+                async function toggleRegistro(codigo, estabaActivo) {
+                    const path = estado.catActual === "roles"
+                        ? `/api/catalogos/roles/${encodeURIComponent(codigo)}`
+                        : `/api/catalogos/${encodeURIComponent(estado.catActual)}/${encodeURIComponent(codigo)}`;
                     try {
-                        const res = await apiFetch(`/api/catalogos/${catalogoActual}/${encodeURIComponent(codigo)}`, {
-                            method: 'PATCH',
-                            body: JSON.stringify(payload)
+                        await apiFetch(path, {
+                            method: "PATCH",
+                            body: JSON.stringify({ activo: !estabaActivo })
                         });
-                        modalEl.classList.remove('open');
+                        notify(!estabaActivo ? "Registro activado." : "Registro desactivado.");
                         await cargarCatalogo();
-                        log(res);
-                        showToast('Cambios guardados');
                     } catch (err) {
-                        if (err.status === 404 || err.status === 405) avisoReadonlyEl.classList.remove('d-none');
-                        log({ ok: false, error: err.message, codigo, payload });
-                        showToast(err.message);
+                        notify(`Error al cambiar estado: ${err.message}`);
                     }
-                });
+                }
 
-                document.getElementById('btn-cerrar-modal').addEventListener('click', () => modalEl.classList.remove('open'));
-                document.getElementById('buscar-cat').addEventListener('input', renderTabla);
-                document.getElementById('chk-inactivos').addEventListener('change', renderTabla);
-                document.getElementById('btn-refrescar').addEventListener('click', () => cargarCatalogo().catch((e) => {
-                    log({ ok: false, error: e.message });
-                    showToast(e.message);
-                }));
-                document.getElementById('btn-copiar-json').addEventListener('click', () => {
-                    navigator.clipboard?.writeText(salidaEl.textContent);
-                    showToast('JSON copiado');
-                });
+                document.addEventListener("DOMContentLoaded", () => {
+                    const cfg = getConfig();
+                    const baseInput = document.getElementById("cfg-base-url");
+                    const keyInput = document.getElementById("cfg-api-key");
+                    const tokInput = document.getElementById("cfg-token");
+                    if (baseInput) baseInput.value = cfg.apiBase;
+                    if (keyInput) keyInput.value = cfg.apiKey;
+                    if (tokInput) tokInput.value = cfg.token || getTokenFromStorage();
 
-                document.addEventListener('DOMContentLoaded', () => {
-                    let saved = {};
-                    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { }
-                    document.getElementById('cfg-base-url').value = saved.baseUrl || window.API_BASE_URL || '';
-                    document.getElementById('cfg-api-key').value = saved.apiKey || '';
-                    document.getElementById('cfg-token').value = saved.token || '';
-                    if (getCfg().baseUrl) {
-                        cargarCatalogo().catch((e) => log({ ok: false, error: e.message }));
-                    }
+                    document.getElementById("btn-guardar-cfg")?.addEventListener("click", () => {
+                        const saved = saveConfig(baseInput?.value, keyInput?.value, tokInput?.value);
+                        if (baseInput) baseInput.value = saved.apiBase;
+                        notify("Conexión guardada.");
+                        cargarCatalogo();
+                    });
+
+                    document.getElementById("btn-refrescar")?.addEventListener("click", cargarCatalogo);
+                    document.getElementById("buscar-cat")?.addEventListener("input", renderTabla);
+                    document.getElementById("chk-inactivos")?.addEventListener("change", renderTabla);
+                    document.getElementById("form-rol")?.addEventListener("submit", guardarRol);
+                    document.getElementById("form-edit-rol")?.addEventListener("submit", guardarEdicionRol);
+                    document.getElementById("btn-cerrar-modal")?.addEventListener("click", () => {
+                        document.getElementById("modal-rol")?.classList.remove("open");
+                    });
+                    document.getElementById("btn-copiar-json")?.addEventListener("click", async () => {
+                        const txt = document.getElementById("salida")?.textContent || "";
+                        try { await navigator.clipboard.writeText(txt); notify("JSON copiado."); } catch (_) { }
+                    });
+
+                    seleccionarCatalogo("roles");
                 });
             })();
         </script>
+
+
     </body>
 
 </html>
