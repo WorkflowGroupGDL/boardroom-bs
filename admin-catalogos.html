@@ -959,13 +959,15 @@
                     }
 
                     const isSameOrigin = urlObj.origin === window.location.origin;
-                    const credentials = options.credentials || (isSameOrigin ? "include" : "omit");
+                    const credentials = isSameOrigin ? (options.credentials || "include") : "omit";
+                    const mode = isSameOrigin ? (options.mode || "same-origin") : "cors";
 
                     let res;
                     try {
                         res = await fetch(urlObj.toString(), Object.assign({}, options, {
                             headers,
                             credentials,
+                            mode,
                         }));
                     } catch (err) {
                         const msg = err && err.message ? err.message : "Failed to fetch";
@@ -990,6 +992,7 @@
                     }
                     return data;
                 }
+
 
                 function renderTabla() {
                     const thead = document.getElementById("thead-cat");
