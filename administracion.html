@@ -1104,6 +1104,8 @@
                                             <option value="prospecto">prospecto</option>
                                             <option value="alumno">alumno</option>
                                             <option value="docente">docente</option>
+                                            <option value="director">director</option>
+                                            <option value="director general">director general</option>
                                             <option value="administrativo">administrativo</option>
                                             <option value="aliado">aliado</option>
                                             <option value="franquiciatario">franquiciatario</option>
@@ -1113,7 +1115,7 @@
                                             <option value="prefecto">prefecto</option>
                                             <option value="consejal">consejal</option>
                                             <option value="trabajador">trabajador</option>
-                                            <option value="asistente">trabajador</option>
+                                            <option value="asistente">asistente</option>
                                         </select>
                                     </label>
                                     <label class="admin-field" style="grid-column: 1 / -1;">Notas
@@ -2881,8 +2883,6 @@
                     }
 
                     const ROLES_NO_MATRICULABLES = new Set([
-                        'alumno',
-                        'alumno_docente',
                         'docente',
                         'administrativo',
                         'aliado',
@@ -2893,16 +2893,40 @@
                         'prefecto',
                         'consejal',
                         'trabajador',
-                        'asistente'
+                        'asistente',
+                        'director general'
                     ]);
+
+                    const ROLES_MATRICULABLES = new Set([
+                        'prospecto',
+                        'aspirante',
+                        'alumno'
+                    ]);
+
+                    function limpiarValor(v) {
+                        const s = String(v ?? '').trim();
+                        if (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') {
+                            return '';
+                        }
+                        return s;
+                    }
 
                     function esProspectoElegibleMatricula(p) {
                         if (!p) return false;
-                        const rol = String(p.rol_principal || 'prospecto').trim().toLowerCase();
-                        if (ROLES_NO_MATRICULABLES.has(rol)) return false;
-                        if (p.alumno_id || p.docente_id || p.matricula || p.numero_empleado) return false;
-                        return true;
+
+                        const esRolPermitido = ROLES_MATRICULABLES.has(rol) || rol.startsWith('alumno_');
+                        if (!esRolPermitido) return false;
+
+                        // Quita alumno_id / matricula de este bloque si permites reingreso de alumnos ya matriculados
+                        const bloqueado =
+                            limpiarValor(p.alumno_id) ||
+                            limpiarValor(p.docente_id) ||
+                            limpiarValor(p.matricula) ||
+                            limpiarValor(p.numero_empleado);
+
+                        return !bloqueado;
                     }
+
 
                     function attachInfiniteTableScroll({ scrollContainer, sentinelEl, onLoadMore }) {
                         if (!scrollContainer || !sentinelEl || typeof onLoadMore !== 'function') return;
@@ -3150,11 +3174,76 @@
                         ).join('');
                         setSelectOptions('select-materia-grupo', `<option value="">Selecciona materia...</option>${matOpts}`);
 
-                        const perOpts = state.personas.map((p) => {
+                        // Un solo origen para #select-persona-matricular: prioriza elegibles, pero no deja vacío si todos ya tienen vínculo
+                        // const elegibles = state.personas.filter(esProspectoElegibleMatricula);
+                        // const opciones = elegibles.length
+                        //     ? elegibles
+                        //         .map((p) => {
+                        //             const nombre = [p.nombre, p.apellido_paterno, p.apellido_materno]
+                        //                 .filter(Boolean)
+                        //                 .join(' ');
+                        //             const correo = limpiarValor(p.email_personal) || 'sin correo';
+                        //             return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nombre)} (${escapeHtml(correo)})</option>`;
+                        //         })
+                        //         .join('')
+                        //     : '<option value="" disabled>No hay personas elegibles para matrícula</option>';
+
+                        // setSelectOptions(
+                        //     'select-persona-matricular',
+                        //     `<option value="">Selecciona persona...</option>${opciones}`
+                        // );
+                        const ROLES_MATRICULABLES_UI = new Set(['prospecto', 'aspirante', 'alumno']);
+                        const limpiarUI = (v) => {
+                            const s = String(v ?? '').trim();
+                            return (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') ? '' : s;
+                        };
+
+                        const personasLista = Array.isArray(state?.personas) ? state.personas : [];
+                        const elegibles = personasLista.filter((p) => {
+                            if (!p) return false;
+                            const rol = (limpiarUI(p.rol_principal) || 'prospecto').toLowerCase();
+                            const rolOk = ROLES_MATRICULABLES_UI.has(rol) || rol.startsWith('alumno_');
+                            const yaVinculado =
+                                limpiarUI(p.alumno_id) ||
+                                //limpiarUI(p.docente_id) ||
+                                limpiarUI(p.matricula);
+                            //limpiarUI(p.numero_empleado);
+                            return rolOk && !yaVinculado;
+                        });
+
+                        console.log('[matricular] total:', personasLista.length, 'elegibles:', elegibles.length, elegibles.map(p => p.nombre));
+
+                        const opciones = elegibles.length
+                            ? elegibles
+                                .map((p) => {
+                                    const nombre = [p.nombre, p.apellido_paterno, p.apellido_materno]
+                                        .filter(Boolean)
+                                        .join(' ');
+                                    const correo = limpiarUI(p.email_personal) || 'sin correo';
+                                    return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nombre)} (${escapeHtml(correo)})</option>`;
+                                })
+                                .join('')
+                            : '<option value="" disabled>No hay personas elegibles para matrícula</option>';
+
+                        setSelectOptions(
+                            'select-persona-matricular',
+                            `<option value="">Selecciona persona...</option>${opciones}`
+                        );
+
+
+
+                        const fuenteMatricula = personasElegibles.length ? personasElegibles : state.personas;
+                        const perMatricularOpts = fuenteMatricula.map((p) => {
                             const nom = [p.nombre, p.apellido_paterno, p.apellido_materno].filter(Boolean).join(' ');
-                            return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nom)} (${escapeHtml(p.email_personal)})</option>`;
+                            const tag = p.matricula
+                                ? ` · Mat: ${p.matricula}`
+                                : (p.numero_empleado ? ` · Doc: ${p.numero_empleado}` : ` · ${p.rol_principal || 'prospecto'}`);
+                            return `<option value="${escapeHtml(p.persona_id)}">${escapeHtml(nom)} (${escapeHtml(p.email_personal || 'sin correo')}${escapeHtml(tag)})</option>`;
                         }).join('');
-                        setSelectOptions('select-persona-matricular', `<option value="">Selecciona persona...</option>${perOpts}`);
+                        setSelectOptions(
+                            'select-persona-matricular',
+                            `<option value="">${personasElegibles.length ? 'Selecciona un prospecto...' : 'Selecciona persona (ya vinculada)...'}</option>${perMatricularOpts}`
+                        );
 
                         const docOpts = state.docentes.map((d) => {
                             const nom = [d.nombre, d.apellido_paterno, d.apellido_materno].filter(Boolean).join(' ');
