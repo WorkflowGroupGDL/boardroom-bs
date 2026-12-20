@@ -835,14 +835,20 @@
                     return "";
                 }
 
-                function normalizarApiBase(rawBase) {
-                    let base = String(rawBase || "").trim();
-                    if (!base || base === "null" || base === "undefined" || /^file:\/\//i.test(base)) {
-                        base = DEFAULT_API_BASE;
+                const ADMIN_CFG_KEY = "br_admin_cfg_v1";
+                const API_ORIGIN_FALLBACK = "https://boardroom-bs-api.onrender.com";
+
+                function resolverApiBase(cfgBase) {
+                    const limpia = String(cfgBase || "")
+                        .trim()
+                        .replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "")
+                        .replace(/\/+$/, "")
+                        .replace(/\/api$/i, "");
+
+                    if (!limpia || limpia === window.location.origin || /^file:\/\//i.test(limpia)) {
+                        return API_ORIGIN_FALLBACK;
                     }
-                    base = base.replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "");
-                    base = base.replace(/\/+$/, "").replace(/\/api$/i, "");
-                    return base || DEFAULT_API_BASE;
+                    return limpia;
                 }
 
                 function getConfig() {
@@ -868,6 +874,14 @@
                     };
                     localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(next));
                     return next;
+                }
+
+                function renderTabs() {
+                    document.querySelectorAll("#cat-tabs [data-cat]").forEach((btn) => {
+                        const activo = btn.dataset.cat === estado.catActual;
+                        btn.classList.toggle("active", activo);
+                        btn.setAttribute("aria-selected", activo ? "true" : "false");
+                    });
                 }
 
                 document.addEventListener("DOMContentLoaded", () => {
@@ -1166,22 +1180,6 @@
                     } catch (err) {
                         notify(`Error al cambiar estado: ${err.message}`);
                     }
-                }
-
-                const ADMIN_CFG_KEY = "br_admin_cfg_v1";
-                const API_ORIGIN_FALLBACK = "https://boardroom-bs-api.onrender.com";
-
-                function resolverApiBase(cfgBase) {
-                    const limpia = String(cfgBase || "")
-                        .trim()
-                        .replace(/\/[^/?#]+\.html(?:[?#].*)?$/i, "")
-                        .replace(/\/+$/, "")
-                        .replace(/\/api$/i, "");
-
-                    if (!limpia || limpia === window.location.origin || /^file:\/\//i.test(limpia)) {
-                        return API_ORIGIN_FALLBACK;
-                    }
-                    return limpia;
                 }
 
                 document.addEventListener("DOMContentLoaded", () => {
