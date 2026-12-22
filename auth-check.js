@@ -707,6 +707,37 @@ function wakeUpBackend() {
   }).catch(() => { });
 }
 
+// Ejemplo dentro de auth-check.js
+async function loadCurrentSession() {
+  const token = typeof getSessionToken === 'function'
+    ? getSessionToken()
+    : (sessionStorage.getItem('bbs_admin_jwt') || localStorage.getItem('jwt_token') || '');
+
+  if (!token) {
+    window.location.replace('/login.html');
+    return null;
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/profile`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    removeToken();
+    clearAdminSession();
+    window.location.replace('/login.html');
+    return null;
+  }
+
+  const data = await res.json();
+  window.__BBS_USER__ = data.user;
+  return data.user;
+}
+
+
+
 window.API_BASE_URL = API_BASE_URL;
 window.getToken = getToken;
 window.setToken = setToken;

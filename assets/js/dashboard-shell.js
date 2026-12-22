@@ -4,6 +4,24 @@
 (function () {
     const COLLAPSE_STORAGE_KEY = 'bbs_dashboard_sidebar_collapsed_v1';
 
+    const PAGE_TO_MODULE = {
+        'administracion.html': 'admin_usuarios',
+        'admin-catalogos.html': 'admin_catalogos',
+        'admin-cursos.html': 'admin_cursos',
+        'admin-franquicias.html': 'admin_franquicias',
+        'admin-noticias.html': 'noticias',
+        'admin-newsletters.html': 'noticias'
+    };
+
+    const CONTEXT_TO_MODULE = {
+        'control-escolar': 'admin_usuarios',
+        'catalogos': 'admin_catalogos',
+        'cursos': 'admin_cursos',
+        'franquicias': 'admin_franquicias',
+        'noticias': 'noticias',
+        'newsletters': 'noticias'
+    };
+
     const NAV_BY_CONTEXT = {
         cursos: {
             title: 'Cursos & Diplomados',
@@ -178,13 +196,6 @@
         }
     };
 
-    const CONTEXT_REQUIRED_PAGE = {
-        cursos: 'admin-cursos.html',
-        'control-escolar': 'administracion.html',
-        noticias: 'admin-noticias.html',
-        newsletters: 'admin-newsletters.html'
-    };
-
     function normalizarPagina(href = '') {
         try {
             const limpia = String(href).split('?')[0].split('#')[0].trim();
@@ -194,22 +205,63 @@
         }
     }
 
-    function filtrarItemsPorAutorizacion(items, menuState) {
+    function obtenerUsuarioDeMenu(menuState) {
+        const base = menuState?.user || window.__BBS_USER__ || null;
+        if (!base && !menuState) return null;
+        return {
+            ...(base || {}),
+            rol: base?.rol || menuState?.rol || '',
+            es_alcance_global: Boolean(base?.es_alcance_global ?? menuState?.es_alcance_global),
+            is_staff: Boolean(base?.is_staff ?? menuState?.is_staff),
+            franquicia_id: base?.franquicia_id ?? menuState?.franquicia_id ?? null,
+            modules: base?.modules || menuState?.modules || null
+        };
+    }
+
+    function tienePermisoModulo(menuState, moduleKey) {
+        if (!moduleKey) return true;
+
+        const guard = window.BoardroomModuleGuard;
+        const user = obtenerUsuarioDeMenu(menuState);
+
+        // Si el backend ya entregó el mapa modules, usamos el guard por módulo
+        if (guard && user && user.modules && typeof user.modules === 'object') {
+            return guard.canAccessModule(user, moduleKey);
+        }
+
+        // Fallback compatible con el estado actual de menú
         const esAdminPrivilegiado = ['admin', 'superadmin', 'super_admin', 'administrador'].includes(
             String(menuState?.rol || '').trim().toLowerCase()
         );
+        if (esAdminPrivilegiado) return true;
 
+        const pagina = Object.keys(PAGE_TO_MODULE).find((k) => PAGE_TO_MODULE[k] === moduleKey);
+        if (pagina && typeof menuState?.isAuthorizedHref === 'function') {
+            return menuState.isAuthorizedHref(pagina);
+        }
+
+        return Boolean(menuState?.authorized);
+    }
+
+    function filtrarItemsPorAutorizacion(items, menuState) {
         const itemPermitido = (item) => {
             if (item.type === 'section' || item.type === 'divider') return true;
             if (item.type === 'anchor') return true;
+
             if (item.type === 'link') {
                 const pagina = normalizarPagina(item.href);
-                if (pagina === 'change-password.html' || pagina === 'noticias.html') return true;
-                if (esAdminPrivilegiado) return true;
+                if (pagina === 'dashboard.html' || pagina === 'change-password.html' || pagina === 'noticias.html') {
+                    return true;
+                }
+                const moduleKey = PAGE_TO_MODULE[pagina];
+                if (moduleKey) {
+                    return tienePermisoModulo(menuState, moduleKey);
+                }
                 return typeof menuState?.isAuthorizedHref === 'function'
                     ? menuState.isAuthorizedHref(item.href)
                     : false;
             }
+
             if (item.type === 'tab' || item.type === 'action') {
                 return Boolean(menuState?.authorized);
             }
@@ -268,8 +320,10 @@
           `;
                 }
                 const targetAttr = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+                const pagina = normalizarPagina(item.href);
+                const moduleAttr = PAGE_TO_MODULE[pagina] ? ` data-module="${PAGE_TO_MODULE[pagina]}"` : '';
                 return `
-          <a href="${item.href}" class="bbs-side-link" title="${item.label}"${targetAttr}>
+          <a href="${item.href}" class="bbs-side-link" title="${item.label}"${moduleAttr}${targetAttr}>
             <i class="${item.icon}"></i>
             <span class="bbs-sidebar-label">${item.label}</span>
           </a>
@@ -351,20 +405,11 @@
             if (inicializado) return;
             inicializado = true;
 
-            const paginaRequerida = CONTEXT_REQUIRED_PAGE[contextKey];
-            const esAdminPrivilegiado = ['admin', 'superadmin', 'super_admin', 'administrador'].includes(
-                String(menuState?.rol || '').trim().toLowerCase()
-            );
-
-            if (
-                paginaRequerida &&
-                !esAdminPrivilegiado &&
-                typeof menuState?.isAuthorizedHref === 'function' &&
-                !menuState.isAuthorizedHref(paginaRequerida)
-            ) {
+            const moduloRequerido = CONTEXT_TO_MODULE[contextKey];
+            if (moduloRequerido && !tienePermisoModulo(menuState, moduloRequerido)) {
                 mainArea.innerHTML = `
                   <div class="alert alert-danger m-4">
-                    Tu perfil (<strong>${menuState.rol || 'sin rol'}</strong>) no tiene acceso a este módulo.
+                    Tu perfil (<strong>${menuState?.rol || 'sin rol'}</strong>) no tiene acceso a este módulo.
                   </div>
                 `;
                 return;
@@ -413,7 +458,7 @@
                 });
             }
 
-            // Acciones específicas para Editor de Noticias
+            // Acciones unificadas para Editor de Noticias y Newsletters
             wrapper.querySelectorAll('.bbs-side-link[data-bbs-action]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const action = btn.getAttribute('data-bbs-action');
@@ -422,21 +467,10 @@
                         document.getElementById('noticia_titulo')?.focus();
                     } else if (action === 'focus-list') {
                         document.getElementById('noticiasTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                    if (window.innerWidth < 768) {
-                        wrapper.classList.add('is-collapsed');
-                    }
-                });
-            });
-
-            // Acciones específicas para Editor de Nesletters
-            wrapper.querySelectorAll('.bbs-side-link[data-bbs-action]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const action = btn.getAttribute('data-bbs-action');
-                    if (action === 'new-newsletter') {
+                    } else if (action === 'new-newsletter') {
                         document.getElementById('bbtnLimpiarNl')?.click();
                         document.getElementById('nl_titulo')?.focus();
-                    } else if (action === 'focus-list') {
+                    } else if (action === 'focus-list-nl') {
                         document.getElementById('nlTbody')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                     if (window.innerWidth < 768) {
