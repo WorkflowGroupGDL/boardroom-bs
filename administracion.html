@@ -5559,138 +5559,186 @@
             cargarFranquiciasCatalogo().catch(() => { });
 
             (() => {
-                const ACCIONES_VALIDAS = ['ver', 'crear', 'editar', 'aprobar', 'liquidar', 'exportar', 'eliminar'];
+                const ACCIONES = ['ver', 'crear', 'editar', 'aprobar', 'liquidar', 'exportar', 'eliminar'];
 
-                function normalizarPermisos(raw) {
-                    let parsed = raw;
-                    if (typeof parsed === 'string') {
-                        try {
-                            parsed = JSON.parse(parsed);
-                        } catch (_) {
-                            parsed = {};
-                        }
+                function leerAcl(sesion) {
+                    let raw = sesion?.permisos_json ?? sesion?.permisos ?? {};
+                    if (typeof raw === 'string') {
+                        try { raw = JSON.parse(raw); } catch { raw = {}; }
                     }
-                    if (!parsed || typeof parsed !== 'object') {
-                        return { modulos: [], tabs: [], botones: {} };
-                    }
-
-                    const modulos = Array.isArray(parsed.modulos) ? parsed.modulos : [];
-                    const tabs = Array.isArray(parsed.tabs) ? parsed.tabs : [];
-                    const botones = parsed.botones && typeof parsed.botones === 'object' ? parsed.botones : {};
-
-                    return { modulos, tabs, botones };
+                    return {
+                        modulos: Array.isArray(raw.modulos) ? raw.modulos : [],
+                        tabs: Array.isArray(raw.tabs) ? raw.tabs : [],
+                        botones: raw.botones && typeof raw.botones === 'object' ? raw.botones : {},
+                        acciones: Array.isArray(raw.acciones) ? raw.acciones : []
+                    };
                 }
 
-                function obtenerSesionActual() {
-                    if (window.SESION_USUARIO && typeof window.SESION_USUARIO === 'object') {
-                        return window.SESION_USUARIO;
+                function evaluarElemento(el, sesion) {
+                    if (!sesion) return;
+                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
+                    const acl = leerAcl(sesion);
+                    const permiso = el.getAttribute('data-permiso');
+                    const modulo = el.getAttribute('data-modulo') || el.closest('[data-modulo]')?.getAttribute('data-modulo') || '';
+                    const tab = el.getAttribute('data-tab');
+
+                    let permitido = true;
+
+                    if (!esGlobal) {
+                        if (modulo && acl.modulos.length && !acl.modulos.includes(modulo)) permitido = false;
+                        if (tab && acl.tabs.length && !acl.tabs.includes(tab)) permitido = false;
+
+                        if (permiso) {
+                            const [modAttr, accAttr] = permiso.includes(':') ? permiso.split(':') : [modulo, permiso];
+                            const modKey = modAttr || modulo;
+                            const mapaMod = acl.botones[modKey];
+
+                            if (Array.isArray(mapaMod)) {
+                                permitido = permitido && mapaMod.includes(accAttr);
+                            } else if (mapaMod && typeof mapaMod === 'object') {
+                                permitido = permitido && Boolean(mapaMod[accAttr]);
+                            } else if (ACCIONES.includes(accAttr)) {
+                                permitido = permitido && (Boolean(acl.botones[accAttr]) || acl.acciones.includes(accAttr));
+                            }
+                        }
                     }
+
+                    el.classList.toggle('acl-disabled', !permitido);
+                    el.setAttribute('data-acl-locked', String(!permitido));
+                    el.setAttribute('aria-disabled', String(!permitido));
+                    if ('disabled' in el) el.disabled = !permitido;
+                }
+
+                const origAplicar = window.aplicarFacultadesUI;
+                window.aplicarFacultadesUI = function (sesionOverride) {
+                    if (typeof origAplicar === 'function') origAplicar(sesionOverride);
+                    const sesion = sesionOverride || window.SESION_USUARIO;
+                    if (!sesion) return;
+                    document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => evaluarElemento(el, sesion));
+                };
+
+                // Bloquea clics incluso si el listener está en un contenedor padre
+                document.addEventListener('click', (e) => {
+                    const target = e.target.closest('[data-acl-locked="true"], .acl-disabled');
+                    if (!target) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                }, true);
+
+                // Reaplica si el modal o la tabla se inyectan después
+                const observer = new MutationObserver(() => {
+                    if (window.SESION_USUARIO) {
+                        document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => {
+                            if (!el.hasAttribute('data-acl-locked')) evaluarElemento(el, window.SESION_USUARIO);
+                        });
+                    }
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            })();
+
+            (() => {
+                function decodificarJwtPayload(token) {
                     try {
-                        const cached = sessionStorage.getItem('bbs_sesion_usuario') || localStorage.getItem('bbs_sesion_usuario');
-                        return cached ? JSON.parse(cached) : null;
+                        const parte = token.split('.')[1];
+                        if (!parte) return null;
+                        const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+                        const json = decodeURIComponent(
+                            atob(base64)
+                                .split('')
+                                .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                                .join('')
+                        );
+                        return JSON.parse(json);
                     } catch (_) {
                         return null;
                     }
                 }
 
-                function tienePermisoAccion(sesion, modulo, permisoAttr) {
-                    if (!sesion) return false;
-                    if (Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin') return true;
+                function hidratarSesionDesdeToken() {
+                    const token = localStorage.getItem('jwt_token');
+                    if (!token) return null;
+                    const payload = decodificarJwtPayload(token);
+                    if (!payload) return null;
 
-                    const acl = normalizarPermisos(sesion.permisos_json ?? sesion.permisos);
-                    const [modFromAttr, accionFromAttr] = String(permisoAttr || '').includes(':')
-                        ? String(permisoAttr).split(':')
-                        : [modulo, permisoAttr];
-
-                    const moduloObjetivo = modFromAttr || modulo;
-                    const accionObjetivo = accionFromAttr;
-
-                    if (moduloObjetivo && acl.modulos.length > 0 && !acl.modulos.includes(moduloObjetivo)) {
-                        return false;
+                    const sesion = payload.usuario || payload.user || payload;
+                    window.SESION_USUARIO = sesion;
+                    if (typeof window.aplicarFacultadesUI === 'function') {
+                        window.aplicarFacultadesUI(sesion);
                     }
-
-                    if (!accionObjetivo) return true;
-                    if (!ACCIONES_VALIDAS.includes(accionObjetivo)) return false;
-
-                    const mapaModulo = acl.botones[moduloObjetivo];
-                    if (Array.isArray(mapaModulo)) {
-                        return mapaModulo.includes(accionObjetivo);
-                    }
-                    if (mapaModulo && typeof mapaModulo === 'object') {
-                        return Boolean(mapaModulo[accionObjetivo]);
-                    }
-                    return Boolean(acl.botones[accionObjetivo]);
+                    return sesion;
                 }
 
-                window.aplicarFacultadesUI = function aplicarFacultadesUI(sesionOverride = null) {
-                    const sesion = sesionOverride || obtenerSesionActual();
+                // Revisa qué trae tu token en consola si quieres confirmarlo
+                window.hidratarSesionDesdeToken = hidratarSesionDesdeToken;
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', hidratarSesionDesdeToken);
+                } else {
+                    hidratarSesionDesdeToken();
+                }
+            })();
+
+            (() => {
+                const MAPA_CONTROLES = [
+                    { texto: /^usuarios$/i, modulo: 'sistema', accion: 'ver' },
+                    { texto: /crear usuario/i, modulo: 'sistema', accion: 'crear' },
+                    { texto: /^exportar$/i, modulo: 'finanzas', accion: 'exportar' },
+                    { texto: /^aprobar$/i, modulo: 'finanzas', accion: 'aprobar' },
+                    { texto: /^liquidar$/i, modulo: 'finanzas', accion: 'liquidar' },
+                ];
+
+                function leerPermisos(sesion) {
+                    let raw = sesion?.permisos_json ?? sesion?.permisos ?? {};
+                    if (typeof raw === 'string') {
+                        try { raw = JSON.parse(raw); } catch { raw = {}; }
+                    }
+                    return {
+                        esGlobal: Boolean(sesion?.es_alcance_global) || sesion?.rol === 'superadmin',
+                        modulos: Array.isArray(raw.modulos) ? raw.modulos : [],
+                        botones: raw.botones && typeof raw.botones === 'object' ? raw.botones : {},
+                    };
+                }
+
+                function aplicarRespaldoTexto() {
+                    const sesion = window.SESION_USUARIO;
                     if (!sesion) return;
+                    const { esGlobal, modulos, botones } = leerPermisos(sesion);
 
-                    window.SESION_USUARIO = sesion;
-                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
-                    const acl = normalizarPermisos(sesion.permisos_json ?? sesion.permisos);
+                    document.querySelectorAll('button, a, [role="tab"]').forEach((el) => {
+                        const label = (el.textContent || '').trim();
+                        const regla = MAPA_CONTROLES.find((r) => r.texto.test(label));
+                        if (!regla) return;
 
-                    // 1. Control de pestañas / módulos
-                    document.querySelectorAll('[data-tab], [data-modulo]').forEach((el) => {
-                        if (el.hasAttribute('data-permiso')) return; // Se evalúa abajo como acción
-                        const modulo = el.getAttribute('data-modulo');
-                        const tab = el.getAttribute('data-tab');
-
-                        const permitidoModulo = esGlobal || !modulo || acl.modulos.length === 0 || acl.modulos.includes(modulo);
-                        const permitidoTab = esGlobal || !tab || acl.tabs.length === 0 || acl.tabs.includes(tab);
-                        const visible = permitidoModulo && permitidoTab;
-
-                        el.classList.toggle('acl-disabled', !visible);
-                        el.setAttribute('data-acl-locked', String(!visible));
-                        if ('disabled' in el) el.disabled = !visible;
-                    });
-
-                    // 2. Control de botones y acciones granulares
-                    document.querySelectorAll('[data-permiso]').forEach((el) => {
-                        const modulo = el.getAttribute('data-modulo') || el.closest('[data-modulo]')?.getAttribute('data-modulo') || '';
-                        const permisoAttr = el.getAttribute('data-permiso');
-                        const permitido = tienePermisoAccion(sesion, modulo, permisoAttr);
+                        let permitido = true;
+                        if (!esGlobal) {
+                            const modOk = modulos.length === 0 || modulos.includes(regla.modulo);
+                            const mapaMod = botones[regla.modulo];
+                            const accOk = Array.isArray(mapaMod)
+                                ? mapaMod.includes(regla.accion)
+                                : mapaMod && typeof mapaMod === 'object'
+                                    ? Boolean(mapaMod[regla.accion])
+                                    : false;
+                            permitido = modOk && accOk;
+                        }
 
                         el.classList.toggle('acl-disabled', !permitido);
                         el.setAttribute('data-acl-locked', String(!permitido));
-                        if ('disabled' in el) el.disabled = !permitido;
                         el.setAttribute('aria-disabled', String(!permitido));
+                        if ('disabled' in el) el.disabled = !permitido;
                     });
+                }
 
-                    // 3. Indicador de sede / alcance en cabecera si existe
-                    const badgeAlcance = document.getElementById('badge-alcance-sesion');
-                    if (badgeAlcance) {
-                        badgeAlcance.textContent = esGlobal
-                            ? 'Alcance: Matriz (Global)'
-                            : `Sede ID: ${sesion.franquicia_id ?? 'Sin asignar'}`;
-                    }
+                const prev = window.aplicarFacultadesUI;
+                window.aplicarFacultadesUI = function (sesion) {
+                    if (typeof prev === 'function') prev(sesion);
+                    aplicarRespaldoTexto();
                 };
 
-                // Hook automático al resolver /api/auth/me o /api/sesion si usas fetch
-                const fetchOriginal = window.fetch.bind(window);
-                window.fetch = async (...args) => {
-                    const response = await fetchOriginal(...args);
-                    const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
-                    if (url.includes('/api/auth/me') || url.includes('/api/sesion')) {
-                        try {
-                            const clone = response.clone();
-                            const data = await clone.json();
-                            const usuario = data?.usuario || data?.user || data;
-                            if (usuario && (usuario.permisos_json || usuario.permisos || usuario.id)) {
-                                sessionStorage.setItem('bbs_sesion_usuario', JSON.stringify(usuario));
-                                window.aplicarFacultadesUI(usuario);
-                            }
-                        } catch (_) {
-                            // Ignorar respuestas no JSON
-                        }
-                    }
-                    return response;
-                };
-
-                document.addEventListener('DOMContentLoaded', () => {
-                    const sesion = obtenerSesionActual();
-                    if (sesion) window.aplicarFacultadesUI(sesion);
+                const obs = new MutationObserver(() => {
+                    if (window.SESION_USUARIO) aplicarRespaldoTexto();
                 });
+                obs.observe(document.body, { childList: true, subtree: true });
             })();
 
         </script>
