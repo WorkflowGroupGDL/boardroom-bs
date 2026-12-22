@@ -1,9 +1,26 @@
 // --- MIDDLEWARE DE AUTENTICACIÓN DE SESIÓN ---
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'boardroom_secret_key_2026';
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || typeof secret !== 'string' || secret.trim().length < 16) {
+    throw new Error('JWT_SECRET no está configurado o es inseguro en el entorno.');
+  }
+  return secret.trim();
+}
 
 function verifySession(req, res, next) {
+  let jwtSecret;
+  try {
+    jwtSecret = getJwtSecret();
+  } catch (err) {
+    console.error('Error de configuración de sesión:', err.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Error de configuración de autenticación en el servidor.',
+    });
+  }
+
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -17,7 +34,7 @@ function verifySession(req, res, next) {
   const token = authHeader.slice(7).trim();
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, jwtSecret);
 
     if (!decoded || typeof decoded !== 'object' || !decoded.contactId) {
       return res.status(403).json({
@@ -53,7 +70,6 @@ function verifySession(req, res, next) {
     });
   }
 }
-
 
 // --- API CAMBIO DE CONTRASEÑA PROTEGIDA CON MIDDLEWARE ---
 app.post('/api/change-password', verifySession, async (req, res) => {
