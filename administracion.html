@@ -602,6 +602,33 @@
                 opacity: 0.45 !important;
                 pointer-events: none !important;
             }
+
+            :root {
+                --border: #d8dee9;
+                --navy: #0f2537;
+                --surface-muted: #f4f6f9;
+                --accent-soft: #e8eef5;
+            }
+
+            .acl-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.2rem 0.55rem;
+                border-radius: 999px;
+                border: 1px solid var(--border);
+                background: var(--surface-muted);
+                color: var(--navy);
+                font-size: 0.78rem;
+                font-weight: 600;
+            }
+
+            .acl-disabled,
+            [data-acl-locked="true"] {
+                opacity: 0.45 !important;
+                pointer-events: none !important;
+                cursor: not-allowed !important;
+            }
         </style>
     </head>
 
@@ -2625,16 +2652,32 @@
                                                 y acciones/botones permitidos.</div>
                                         </div>
                                         <div class="acl-presets" data-acl-target="crear">
-                                            <button type="button" class="admin-btn secondary sm"
-                                                data-preset="full">Matriz Total</button>
-                                            <button type="button" class="admin-btn secondary sm"
-                                                data-preset="director_sede">Director Sede</button>
-                                            <button type="button" class="admin-btn secondary sm"
-                                                data-preset="control_escolar">Control Escolar</button>
-                                            <button type="button" class="admin-btn secondary sm"
-                                                data-preset="lectura">Solo Lectura</button>
-                                            <button type="button" class="admin-btn secondary sm"
-                                                data-preset="limpiar">Limpiar</button>
+                                            <!-- Ejemplo de pestañas y botones clave -->
+                                            <button type="button" class="nav-tab" data-modulo="sistema"
+                                                data-tab="usuarios" data-permiso="sistema:ver">
+                                                Usuarios
+                                            </button>
+
+                                            <button type="button" id="btn-crear-usuario" data-modulo="sistema"
+                                                data-permiso="sistema:crear">
+                                                Crear usuario
+                                            </button>
+
+                                            <button type="button" id="btn-exportar-reporte" data-modulo="finanzas"
+                                                data-permiso="finanzas:exportar">
+                                                Exportar
+                                            </button>
+
+                                            <button type="button" id="btn-aprobar-movimiento" data-modulo="finanzas"
+                                                data-permiso="finanzas:aprobar">
+                                                Aprobar
+                                            </button>
+
+                                            <button type="button" id="btn-liquidar-periodo" data-modulo="finanzas"
+                                                data-permiso="finanzas:liquidar">
+                                                Liquidar
+                                            </button>
+
                                         </div>
                                     </div>
                                     <div id="acl-matrix-crear"></div>
@@ -5514,6 +5557,142 @@
 
             renderAclMatrix('acl-matrix-crear', 'acl-c', presetPermisos('lectura'));
             cargarFranquiciasCatalogo().catch(() => { });
+
+            (() => {
+                const ACCIONES_VALIDAS = ['ver', 'crear', 'editar', 'aprobar', 'liquidar', 'exportar', 'eliminar'];
+
+                function normalizarPermisos(raw) {
+                    let parsed = raw;
+                    if (typeof parsed === 'string') {
+                        try {
+                            parsed = JSON.parse(parsed);
+                        } catch (_) {
+                            parsed = {};
+                        }
+                    }
+                    if (!parsed || typeof parsed !== 'object') {
+                        return { modulos: [], tabs: [], botones: {} };
+                    }
+
+                    const modulos = Array.isArray(parsed.modulos) ? parsed.modulos : [];
+                    const tabs = Array.isArray(parsed.tabs) ? parsed.tabs : [];
+                    const botones = parsed.botones && typeof parsed.botones === 'object' ? parsed.botones : {};
+
+                    return { modulos, tabs, botones };
+                }
+
+                function obtenerSesionActual() {
+                    if (window.SESION_USUARIO && typeof window.SESION_USUARIO === 'object') {
+                        return window.SESION_USUARIO;
+                    }
+                    try {
+                        const cached = sessionStorage.getItem('bbs_sesion_usuario') || localStorage.getItem('bbs_sesion_usuario');
+                        return cached ? JSON.parse(cached) : null;
+                    } catch (_) {
+                        return null;
+                    }
+                }
+
+                function tienePermisoAccion(sesion, modulo, permisoAttr) {
+                    if (!sesion) return false;
+                    if (Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin') return true;
+
+                    const acl = normalizarPermisos(sesion.permisos_json ?? sesion.permisos);
+                    const [modFromAttr, accionFromAttr] = String(permisoAttr || '').includes(':')
+                        ? String(permisoAttr).split(':')
+                        : [modulo, permisoAttr];
+
+                    const moduloObjetivo = modFromAttr || modulo;
+                    const accionObjetivo = accionFromAttr;
+
+                    if (moduloObjetivo && acl.modulos.length > 0 && !acl.modulos.includes(moduloObjetivo)) {
+                        return false;
+                    }
+
+                    if (!accionObjetivo) return true;
+                    if (!ACCIONES_VALIDAS.includes(accionObjetivo)) return false;
+
+                    const mapaModulo = acl.botones[moduloObjetivo];
+                    if (Array.isArray(mapaModulo)) {
+                        return mapaModulo.includes(accionObjetivo);
+                    }
+                    if (mapaModulo && typeof mapaModulo === 'object') {
+                        return Boolean(mapaModulo[accionObjetivo]);
+                    }
+                    return Boolean(acl.botones[accionObjetivo]);
+                }
+
+                window.aplicarFacultadesUI = function aplicarFacultadesUI(sesionOverride = null) {
+                    const sesion = sesionOverride || obtenerSesionActual();
+                    if (!sesion) return;
+
+                    window.SESION_USUARIO = sesion;
+                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
+                    const acl = normalizarPermisos(sesion.permisos_json ?? sesion.permisos);
+
+                    // 1. Control de pestañas / módulos
+                    document.querySelectorAll('[data-tab], [data-modulo]').forEach((el) => {
+                        if (el.hasAttribute('data-permiso')) return; // Se evalúa abajo como acción
+                        const modulo = el.getAttribute('data-modulo');
+                        const tab = el.getAttribute('data-tab');
+
+                        const permitidoModulo = esGlobal || !modulo || acl.modulos.length === 0 || acl.modulos.includes(modulo);
+                        const permitidoTab = esGlobal || !tab || acl.tabs.length === 0 || acl.tabs.includes(tab);
+                        const visible = permitidoModulo && permitidoTab;
+
+                        el.classList.toggle('acl-disabled', !visible);
+                        el.setAttribute('data-acl-locked', String(!visible));
+                        if ('disabled' in el) el.disabled = !visible;
+                    });
+
+                    // 2. Control de botones y acciones granulares
+                    document.querySelectorAll('[data-permiso]').forEach((el) => {
+                        const modulo = el.getAttribute('data-modulo') || el.closest('[data-modulo]')?.getAttribute('data-modulo') || '';
+                        const permisoAttr = el.getAttribute('data-permiso');
+                        const permitido = tienePermisoAccion(sesion, modulo, permisoAttr);
+
+                        el.classList.toggle('acl-disabled', !permitido);
+                        el.setAttribute('data-acl-locked', String(!permitido));
+                        if ('disabled' in el) el.disabled = !permitido;
+                        el.setAttribute('aria-disabled', String(!permitido));
+                    });
+
+                    // 3. Indicador de sede / alcance en cabecera si existe
+                    const badgeAlcance = document.getElementById('badge-alcance-sesion');
+                    if (badgeAlcance) {
+                        badgeAlcance.textContent = esGlobal
+                            ? 'Alcance: Matriz (Global)'
+                            : `Sede ID: ${sesion.franquicia_id ?? 'Sin asignar'}`;
+                    }
+                };
+
+                // Hook automático al resolver /api/auth/me o /api/sesion si usas fetch
+                const fetchOriginal = window.fetch.bind(window);
+                window.fetch = async (...args) => {
+                    const response = await fetchOriginal(...args);
+                    const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
+                    if (url.includes('/api/auth/me') || url.includes('/api/sesion')) {
+                        try {
+                            const clone = response.clone();
+                            const data = await clone.json();
+                            const usuario = data?.usuario || data?.user || data;
+                            if (usuario && (usuario.permisos_json || usuario.permisos || usuario.id)) {
+                                sessionStorage.setItem('bbs_sesion_usuario', JSON.stringify(usuario));
+                                window.aplicarFacultadesUI(usuario);
+                            }
+                        } catch (_) {
+                            // Ignorar respuestas no JSON
+                        }
+                    }
+                    return response;
+                };
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    const sesion = obtenerSesionActual();
+                    if (sesion) window.aplicarFacultadesUI(sesion);
+                });
+            })();
+
         </script>
 
         <div class="acl-modal-backdrop" id="acl-modal-backdrop" role="dialog" aria-modal="true"
