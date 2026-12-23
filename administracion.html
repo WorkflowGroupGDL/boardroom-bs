@@ -5273,9 +5273,12 @@
                 ];
 
                 function normalizarPermisosUsuario(raw) {
-                    const srcPerm = (raw && typeof raw === 'object')
-                        ? (raw.permisos && typeof raw.permisos === 'object' ? raw.permisos : raw)
+                    const srcBase = (raw && typeof raw === 'object')
+                        ? (raw.permisos_json || raw.reglas_json?.permisos || raw.permisos || raw)
                         : {};
+                    const srcPerm = (srcBase && typeof srcBase === 'object' && srcBase.permisos && typeof srcBase.permisos === 'object')
+                        ? srcBase.permisos
+                        : srcBase;
                     const toList = (val, allowedKeys) => {
                         if (!Array.isArray(val)) return [];
                         const allowed = new Set(allowedKeys);
@@ -5683,7 +5686,7 @@
                 const observer = new MutationObserver(() => {
                     if (window.SESION_USUARIO) {
                         document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => {
-                            if (!el.hasAttribute('data-acl-locked')) evaluarElementoAcl(el, window.SESION_USUARIO);
+                            evaluarElementoAcl(el, window.SESION_USUARIO);
                         });
                     }
                 });
