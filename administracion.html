@@ -146,6 +146,13 @@
                 }
             }
 
+            :root {
+                --border: #d8dee9;
+                --navy: #0f2537;
+                --surface-muted: #f4f6f9;
+                --accent-soft: #e8eef5;
+            }
+
             /* Workspace de Control Escolar */
             .admin-workspace {
                 color: #0f172a;
@@ -603,12 +610,6 @@
                 pointer-events: none !important;
             }
 
-            :root {
-                --border: #d8dee9;
-                --navy: #0f2537;
-                --surface-muted: #f4f6f9;
-                --accent-soft: #e8eef5;
-            }
 
             .acl-pill {
                 display: inline-flex;
@@ -2652,32 +2653,16 @@
                                                 y acciones/botones permitidos.</div>
                                         </div>
                                         <div class="acl-presets" data-acl-target="crear">
-                                            <!-- Ejemplo de pestañas y botones clave -->
-                                            <button type="button" class="nav-tab" data-modulo="sistema"
-                                                data-tab="usuarios" data-permiso="sistema:ver">
-                                                Usuarios
-                                            </button>
-
-                                            <button type="button" id="btn-crear-usuario" data-modulo="sistema"
-                                                data-permiso="sistema:crear">
-                                                Crear usuario
-                                            </button>
-
-                                            <button type="button" id="btn-exportar-reporte" data-modulo="finanzas"
-                                                data-permiso="finanzas:exportar">
-                                                Exportar
-                                            </button>
-
-                                            <button type="button" id="btn-aprobar-movimiento" data-modulo="finanzas"
-                                                data-permiso="finanzas:aprobar">
-                                                Aprobar
-                                            </button>
-
-                                            <button type="button" id="btn-liquidar-periodo" data-modulo="finanzas"
-                                                data-permiso="finanzas:liquidar">
-                                                Liquidar
-                                            </button>
-
+                                            <button type="button" class="admin-btn secondary sm"
+                                                data-preset="full">Matriz Total</button>
+                                            <button type="button" class="admin-btn secondary sm"
+                                                data-preset="director_sede">Director Sede</button>
+                                            <button type="button" class="admin-btn secondary sm"
+                                                data-preset="control_escolar">Control Escolar</button>
+                                            <button type="button" class="admin-btn secondary sm"
+                                                data-preset="lectura">Solo Lectura</button>
+                                            <button type="button" class="admin-btn secondary sm"
+                                                data-preset="limpiar">Limpiar</button>
                                         </div>
                                     </div>
                                     <div id="acl-matrix-crear"></div>
@@ -2964,7 +2949,7 @@
                     <div class="col-lg-6 col-md-6 my-auto">
                         <p class="text-white mb-0 opacity-8">
                             <a href="https://boardroom-business.school" target="_self" class="link-light">Copyright ©
-                                <script>document.write(new Date().getFullYear())</script> Boardroom Business School ©.
+                                <span id="footer-year">2026</span> Boardroom Business School ©.
                             </a>Todos los derechos
                             reservados. Boardroom Leadership Group ©.
                         </p>
@@ -2998,14 +2983,14 @@
         <script src="auth-check.js"></script>
         <script src="/assets/js/module-guard.js"></script>
         <script>
-                (async () => {
-                    const user = await loadCurrentSession();
-                    if (!user) return;
+            (async () => {
+                const user = await loadCurrentSession();
+                if (!user) return;
 
-                    // Clave para esta página: 'admin_franquicias'
-                    // (otras páginas: 'admin_usuarios', 'admin_catalogos', 'admin_cursos', 'noticias')
-                    window.BoardroomModuleGuard.enforceModuleRoute(user, 'admin_usuarios', '/dashboard.html');
-                })();
+                // Clave para esta página: 'admin_franquicias'
+                // (otras páginas: 'admin_usuarios', 'admin_catalogos', 'admin_cursos', 'noticias')
+                window.BoardroomModuleGuard.enforceModuleRoute(user, 'admin_franquicias', '/dashboard.html');
+            })();
         </script>
         <script src="assets/js/menu-dinamico.js"></script>
         <script src="assets/js/dashboard-shell.js"></script>
@@ -5188,6 +5173,19 @@
                 document.getElementById('btn-cargar-rvoe')?.addEventListener('click', () => cargarProgramasRvoe().catch((e) => logSalida({ ok: false, error: e.message })));
                 document.getElementById('btn-refrescar-todo')?.addEventListener('click', () => cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message })));
 
+                window._bbsCe = {
+                    state,
+                    apiFetch,
+                    normalizarPayload,
+                    logSalida,
+                    escapeHtml,
+                    sincronizarSelectores,
+                    openEditModal,
+                    cargarSistema,
+                    cargarTodoControlEscolar
+                };
+
+
                 document.addEventListener('DOMContentLoaded', async () => {
                     if (typeof requireAuth === 'function') {
                         const user = await requireAuth();
@@ -5219,300 +5217,375 @@
             // =========================================================
             // INTEGRACIÓN /api/franquicias + ACL (MÓDULOS, TABS, BOTONES)
             // =========================================================
-            const ACL_CATALOGO = {
-                modulos: [
-                    { key: 'admin_usuarios', label: 'Usuarios' },
-                    { key: 'admin_franquicias', label: 'Franquicias' },
-                    { key: 'admin_catalogos', label: 'Catálogos' },
-                    { key: 'admin_cursos', label: 'Cursos' },
-                    { key: 'noticias', label: 'Noticias/Avisos' },
-                    { key: 'control_escolar', label: 'Control Escolar' }
-                ],
-                tabs: [
-                    { key: 'academico', label: 'Académico' },
-                    { key: 'materias', label: 'Materias' },
-                    { key: 'personas', label: 'Personas' },
-                    { key: 'alumnos', label: 'Alumnos' },
-                    { key: 'expediente', label: 'Expediente' },
-                    { key: 'docentes', label: 'Docentes' },
-                    { key: 'grupos', label: 'Grupos' },
-                    { key: 'asistencia', label: 'Asistencia' },
-                    { key: 'kardex', label: 'Kárdex' },
-                    { key: 'evaluacion', label: 'Evaluación' },
-                    { key: 'cierre', label: 'Cierre' },
-                    { key: 'finanzas', label: 'Finanzas' },
-                    { key: 'alianzas', label: 'Alianzas' },
-                    { key: 'titulacion', label: 'Titulación' },
-                    { key: 'sistema', label: 'Sistema' }
-                ],
-                botones: [
-                    { key: 'ver', label: 'Ver' },
-                    { key: 'crear', label: 'Crear' },
-                    { key: 'editar', label: 'Editar' },
-                    { key: 'aprobar', label: 'Aprobar' },
-                    { key: 'liquidar', label: 'Liquidar' },
-                    { key: 'exportar', label: 'Exportar' },
-                    { key: 'eliminar', label: 'Eliminar' }
-                ]
-            };
+            (() => {
+                const ce = window._bbsCe || {};
+                const state = ce.state || {};
+                const apiFetch = ce.apiFetch;
+                const normalizarPayload = ce.normalizarPayload;
+                const logSalida = ce.logSalida || ((p) => console.log(p));
+                const escapeHtml = ce.escapeHtml || ((s) => String(s ?? ''));
+                const openEditModal = ce.openEditModal;
 
-            function normalizarPermisosUsuario(raw) {
-                const srcPerm = (raw && typeof raw === 'object')
-                    ? (raw.permisos && typeof raw.permisos === 'object' ? raw.permisos : raw)
-                    : {};
-                const toList = (val, allowedKeys) => {
-                    if (!Array.isArray(val)) return [];
-                    const allowed = new Set(allowedKeys);
-                    return [...new Set(val.map((x) => String(x).trim()).filter((k) => allowed.has(k)))];
+                const ACL_CATALOGO = {
+                    modulos: [
+                        { key: 'admin_usuarios', label: 'Usuarios' },
+                        { key: 'admin_franquicias', label: 'Franquicias' },
+                        { key: 'admin_catalogos', label: 'Catálogos' },
+                        { key: 'admin_cursos', label: 'Cursos' },
+                        { key: 'noticias', label: 'Noticias/Avisos' },
+                        { key: 'control_escolar', label: 'Control Escolar' }
+                    ],
+                    tabs: [
+                        { key: 'academico', label: 'Académico' },
+                        { key: 'materias', label: 'Materias' },
+                        { key: 'personas', label: 'Personas' },
+                        { key: 'alumnos', label: 'Alumnos' },
+                        { key: 'expediente', label: 'Expediente' },
+                        { key: 'docentes', label: 'Docentes' },
+                        { key: 'grupos', label: 'Grupos' },
+                        { key: 'asistencia', label: 'Asistencia' },
+                        { key: 'kardex', label: 'Kárdex' },
+                        { key: 'evaluacion', label: 'Evaluación' },
+                        { key: 'cierre', label: 'Cierre' },
+                        { key: 'finanzas', label: 'Finanzas' },
+                        { key: 'alianzas', label: 'Alianzas' },
+                        { key: 'titulacion', label: 'Titulación' },
+                        { key: 'sistema', label: 'Sistema' }
+                    ],
+                    botones: [
+                        { key: 'ver', label: 'Ver' },
+                        { key: 'crear', label: 'Crear' },
+                        { key: 'editar', label: 'Editar' },
+                        { key: 'aprobar', label: 'Aprobar' },
+                        { key: 'liquidar', label: 'Liquidar' },
+                        { key: 'exportar', label: 'Exportar' },
+                        { key: 'eliminar', label: 'Eliminar' }
+                    ]
                 };
-                return {
-                    modulos: toList(srcPerm.modulos, ACL_CATALOGO.modulos.map((m) => m.key)),
-                    tabs: toList(srcPerm.tabs, ACL_CATALOGO.tabs.map((t) => t.key)),
-                    botones: toList(srcPerm.botones, ACL_CATALOGO.botones.map((b) => b.key))
-                };
-            }
 
-            function presetPermisos(presetKey) {
-                if (presetKey === 'full') {
-                    return {
-                        modulos: ACL_CATALOGO.modulos.map((x) => x.key),
-                        tabs: ACL_CATALOGO.tabs.map((x) => x.key),
-                        botones: ACL_CATALOGO.botones.map((x) => x.key)
-                    };
-                }
-                if (presetKey === 'director_sede') {
-                    return {
-                        modulos: ['control_escolar', 'noticias', 'admin_cursos'],
-                        tabs: ['academico', 'materias', 'personas', 'alumnos', 'expediente', 'docentes', 'grupos', 'asistencia', 'kardex', 'evaluacion', 'finanzas', 'alianzas'],
-                        botones: ['ver', 'crear', 'editar', 'exportar']
-                    };
-                }
-                if (presetKey === 'control_escolar') {
-                    return {
-                        modulos: ['control_escolar', 'noticias'],
-                        tabs: ['academico', 'materias', 'personas', 'alumnos', 'expediente', 'docentes', 'grupos', 'asistencia', 'kardex', 'evaluacion'],
-                        botones: ['ver', 'crear', 'editar', 'exportar']
-                    };
-                }
-                if (presetKey === 'lectura') {
-                    return {
-                        modulos: ['control_escolar'],
-                        tabs: ['academico', 'alumnos', 'grupos', 'kardex'],
-                        botones: ['ver', 'exportar']
-                    };
-                }
-                return { modulos: [], tabs: [], botones: [] };
-            }
+                const ACCIONES = ['ver', 'crear', 'editar', 'aprobar', 'liquidar', 'exportar', 'eliminar'];
+                const MAPA_CONTROLES = [
+                    { texto: /^usuarios$/i, modulo: 'sistema', accion: 'ver' },
+                    { texto: /crear usuario/i, modulo: 'sistema', accion: 'crear' },
+                    { texto: /^exportar$/i, modulo: 'finanzas', accion: 'exportar' },
+                    { texto: /^aprobar$/i, modulo: 'finanzas', accion: 'aprobar' },
+                    { texto: /^liquidar$/i, modulo: 'finanzas', accion: 'liquidar' }
+                ];
 
-            function renderAclMatrix(containerId, prefix, permisos) {
-                const el = document.getElementById(containerId);
-                if (!el) return;
-                const p = normalizarPermisosUsuario(permisos);
-                const renderBox = (title, group, items, activeKeys) => `
+                function normalizarPermisosUsuario(raw) {
+                    const srcPerm = (raw && typeof raw === 'object')
+                        ? (raw.permisos && typeof raw.permisos === 'object' ? raw.permisos : raw)
+                        : {};
+                    const toList = (val, allowedKeys) => {
+                        if (!Array.isArray(val)) return [];
+                        const allowed = new Set(allowedKeys);
+                        return [...new Set(val.map((x) => String(x).trim()).filter((k) => allowed.has(k)))];
+                    };
+                    return {
+                        modulos: toList(srcPerm.modulos, ACL_CATALOGO.modulos.map((m) => m.key)),
+                        tabs: toList(srcPerm.tabs, ACL_CATALOGO.tabs.map((t) => t.key)),
+                        botones: toList(srcPerm.botones, ACL_CATALOGO.botones.map((b) => b.key))
+                    };
+                }
+
+                function leerAclCompleta(sesion) {
+                    let raw = sesion?.permisos_json ?? sesion?.permisos ?? {};
+                    if (typeof raw === 'string') {
+                        try { raw = JSON.parse(raw); } catch { raw = {}; }
+                    }
+                    return {
+                        modulos: Array.isArray(raw.modulos) ? raw.modulos : [],
+                        tabs: Array.isArray(raw.tabs) ? raw.tabs : [],
+                        botonesList: Array.isArray(raw.botones) ? raw.botones : [],
+                        botonesMap: raw.botones && typeof raw.botones === 'object' && !Array.isArray(raw.botones) ? raw.botones : {},
+                        acciones: Array.isArray(raw.acciones) ? raw.acciones : []
+                    };
+                }
+
+                function presetPermisos(presetKey) {
+                    if (presetKey === 'full') {
+                        return {
+                            modulos: ACL_CATALOGO.modulos.map((x) => x.key),
+                            tabs: ACL_CATALOGO.tabs.map((x) => x.key),
+                            botones: ACL_CATALOGO.botones.map((x) => x.key)
+                        };
+                    }
+                    if (presetKey === 'director_sede') {
+                        return {
+                            modulos: ['control_escolar', 'noticias', 'admin_cursos'],
+                            tabs: ['academico', 'materias', 'personas', 'alumnos', 'expediente', 'docentes', 'grupos', 'asistencia', 'kardex', 'evaluacion', 'finanzas', 'alianzas'],
+                            botones: ['ver', 'crear', 'editar', 'exportar']
+                        };
+                    }
+                    if (presetKey === 'control_escolar') {
+                        return {
+                            modulos: ['control_escolar', 'noticias'],
+                            tabs: ['academico', 'materias', 'personas', 'alumnos', 'expediente', 'docentes', 'grupos', 'asistencia', 'kardex', 'evaluacion'],
+                            botones: ['ver', 'crear', 'editar', 'exportar']
+                        };
+                    }
+                    if (presetKey === 'lectura') {
+                        return {
+                            modulos: ['control_escolar'],
+                            tabs: ['academico', 'alumnos', 'grupos', 'kardex'],
+                            botones: ['ver', 'exportar']
+                        };
+                    }
+                    return { modulos: [], tabs: [], botones: [] };
+                }
+
+                function renderAclMatrix(containerId, prefix, permisos) {
+                    const el = document.getElementById(containerId);
+                    if (!el) return;
+                    const p = normalizarPermisosUsuario(permisos);
+                    const renderBox = (title, group, items, activeKeys) => `
                         <div class="acl-box">
                             <h4>${escapeHtml(title)}</h4>
                             <div class="acl-items">
                                 ${items.map((item) => {
-                    const checked = activeKeys.includes(item.key) ? 'checked' : '';
-                    return `<label class="acl-check">
+                        const checked = activeKeys.includes(item.key) ? 'checked' : '';
+                        return `<label class="acl-check">
                                         <input type="checkbox" data-acl-group="${group}" data-acl-key="${item.key}" id="${prefix}-${group}-${item.key}" ${checked} />
                                         <span>${escapeHtml(item.label)}</span>
                                     </label>`;
-                }).join('')}
+                    }).join('')}
                             </div>
                         </div>
                     `;
-                el.innerHTML = `<div class="acl-grid">
+                    el.innerHTML = `<div class="acl-grid">
                         ${renderBox('Módulos', 'modulos', ACL_CATALOGO.modulos, p.modulos)}
                         ${renderBox('Tabs / Secciones', 'tabs', ACL_CATALOGO.tabs, p.tabs)}
                         ${renderBox('Botones / Acciones', 'botones', ACL_CATALOGO.botones, p.botones)}
                     </div>`;
-            }
-
-            function leerAclMatrix(containerId) {
-                const el = document.getElementById(containerId);
-                if (!el) return { modulos: [], tabs: [], botones: [] };
-                const pick = (group) => [...el.querySelectorAll(`input[data-acl-group="${group}"]:checked`)].map((i) => i.dataset.aclKey);
-                return {
-                    modulos: pick('modulos'),
-                    tabs: pick('tabs'),
-                    botones: pick('botones')
-                };
-            }
-
-            async function cargarFranquiciasCatalogo() {
-                const headers = {};
-                const perfil = state.perfil || state.usuarioActual || null;
-                if (perfil && !perfil.es_alcance_global && perfil.franquicia_id) {
-                    headers['x-franquicia-id'] = String(perfil.franquicia_id);
                 }
-                try {
-                    const res = await apiFetch('/api/franquicias', { headers });
-                    const raw = res?.data;
-                    state.franquicias = Array.isArray(raw) ? raw : (raw ? [raw] : []);
-                } catch (err) {
-                    console.warn('[cargarFranquiciasCatalogo] No se pudo cargar /api/franquicias:', err);
-                    if (!Array.isArray(state.franquicias)) state.franquicias = [];
+
+                function leerAclMatrix(containerId) {
+                    const el = document.getElementById(containerId);
+                    if (!el) return { modulos: [], tabs: [], botones: [] };
+                    const pick = (group) => [...el.querySelectorAll(`input[data-acl-group="${group}"]:checked`)].map((i) => i.dataset.aclKey);
+                    return {
+                        modulos: pick('modulos'),
+                        tabs: pick('tabs'),
+                        botones: pick('botones')
+                    };
                 }
-                poblarSelectoresFranquicia();
-            }
 
-            function poblarSelectoresFranquicia() {
-                const franquicias = Array.isArray(state.franquicias) ? state.franquicias : [];
-                const perfil = state.perfil || state.usuarioActual || null;
-                const esGlobal = Boolean(perfil?.es_alcance_global ?? true);
-                const opts = franquicias.map((f) => {
-                    const id = f.franquicia_id || f.id;
-                    const tag = f.codigo_referido ? ` (${f.codigo_referido})` : '';
-                    const est = f.estatus && f.estatus !== 'activa' ? ` [${f.estatus}]` : '';
-                    return `<option value="${escapeHtml(String(id))}">${escapeHtml(String(f.nombre || id) + tag + est)}</option>`;
-                }).join('');
-
-                ['select-franquicia-usuario', 'acl-modal-franquicia'].forEach((id) => {
-                    const sel = document.getElementById(id);
-                    if (!sel) return;
-                    const prev = sel.value;
-                    sel.innerHTML = `<option value="">Corporativo / Sin franquicia</option>${opts}`;
-                    if (!esGlobal && perfil?.franquicia_id) {
-                        sel.value = String(perfil.franquicia_id);
-                        sel.disabled = true;
-                    } else {
-                        sel.disabled = false;
-                        if (prev) sel.value = prev;
+                async function cargarFranquiciasCatalogo() {
+                    if (!apiFetch) return;
+                    const headers = {};
+                    const perfil = state.perfil || state.usuarioActual || window.SESION_USUARIO || null;
+                    if (perfil && !perfil.es_alcance_global && perfil.franquicia_id) {
+                        headers['x-franquicia-id'] = String(perfil.franquicia_id);
                     }
-                });
-            }
-
-            function nombreFranquiciaPorId(franquiciaId) {
-                if (!franquiciaId) return 'Corporativo';
-                const f = (state.franquicias || []).find((x) => String(x.franquicia_id || x.id) === String(franquiciaId));
-                if (!f) return String(franquiciaId).slice(0, 8);
-                return f.codigo_referido ? `${f.nombre} (${f.codigo_referido})` : f.nombre;
-            }
-
-            function aplicarFacultadesUI(usuario) {
-                if (!usuario || usuario.es_alcance_global) return;
-                const permisos = normalizarPermisosUsuario(usuario.permisos_json || usuario.permisos);
-                if (permisos.tabs.length) {
-                    const allowedTabs = new Set(permisos.tabs);
-                    document.querySelectorAll('.tab-btn[data-tab]').forEach((btn) => {
-                        const tab = btn.dataset.tab;
-                        if (!allowedTabs.has(tab)) {
-                            btn.classList.add('acl-disabled');
-                            btn.setAttribute('aria-disabled', 'true');
-                        }
-                    });
-                }
-                if (permisos.botones.length) {
-                    const allowedBtns = new Set(permisos.botones);
-                    document.querySelectorAll('[data-permiso]').forEach((el) => {
-                        const reqPerm = el.dataset.permiso;
-                        if (reqPerm && !allowedBtns.has(reqPerm)) {
-                            el.classList.add('acl-disabled');
-                            el.setAttribute('disabled', 'disabled');
-                        }
-                    });
-                }
-            }
-
-            // Modal ACL por usuario
-            let aclEditingUserId = null;
-            function abrirModalAclUsuario(u) {
-                aclEditingUserId = u.usuario_id;
-                document.getElementById('acl-modal-title').textContent = `Permisos y Franquicia — ${u.nombre_usuario}`;
-                document.getElementById('acl-modal-subtitle').textContent = `${u.nombre_mostrar || ''} (${u.email_acceso || ''})`;
-                poblarSelectoresFranquicia();
-                const selFr = document.getElementById('acl-modal-franquicia');
-                const chkGl = document.getElementById('acl-modal-global');
-                if (selFr) selFr.value = u.franquicia_id ? String(u.franquicia_id) : '';
-                if (chkGl) chkGl.checked = Boolean(u.es_alcance_global);
-                renderAclMatrix('acl-matrix-modal', 'acl-m', u.permisos_json || u.permisos);
-                document.getElementById('acl-modal-backdrop')?.classList.add('open');
-            }
-
-            function cerrarModalAclUsuario() {
-                aclEditingUserId = null;
-                document.getElementById('acl-modal-backdrop')?.classList.remove('open');
-            }
-
-            document.getElementById('acl-modal-close')?.addEventListener('click', cerrarModalAclUsuario);
-            document.getElementById('acl-modal-cancel')?.addEventListener('click', cerrarModalAclUsuario);
-            document.getElementById('acl-modal-backdrop')?.addEventListener('click', (e) => {
-                if (e.target.id === 'acl-modal-backdrop') cerrarModalAclUsuario();
-            });
-
-            document.querySelectorAll('.acl-presets [data-preset]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const preset = presetPermisos(btn.dataset.preset);
-                    const wrap = btn.closest('.acl-presets');
-                    if (wrap?.dataset.aclTarget === 'modal') {
-                        renderAclMatrix('acl-matrix-modal', 'acl-m', preset);
-                    } else {
-                        renderAclMatrix('acl-matrix-crear', 'acl-c', preset);
-                    }
-                });
-            });
-
-            document.getElementById('acl-modal-save')?.addEventListener('click', async () => {
-                if (!aclEditingUserId) return;
-                const franquiciaId = document.getElementById('acl-modal-franquicia')?.value || null;
-                const esGlobal = Boolean(document.getElementById('acl-modal-global')?.checked);
-                const permisos = leerAclMatrix('acl-matrix-modal');
-                try {
-                    const res = await apiFetch(`/api/usuarios/${aclEditingUserId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                            franquicia_id: esGlobal ? null : franquiciaId,
-                            es_alcance_global: esGlobal,
-                            permisos_json: permisos,
-                            permisos
-                        })
-                    });
-                    logSalida(res);
-                    cerrarModalAclUsuario();
-                    await cargarSistema();
-                } catch (err) {
-                    logSalida({ ok: false, error: err.message });
-                }
-            });
-
-            // Enlazar envío de creación con franquicia + ACL
-            const formCrearUsuarioEl = document.getElementById('form-crear-usuario');
-            if (formCrearUsuarioEl) {
-                formCrearUsuarioEl.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    const payload = normalizarPayload(e.target, { rol_id: { type: 'number' } });
-                    const esGlobal = Boolean(e.target.querySelector('[name="es_alcance_global"]')?.checked);
-                    const franquiciaVal = e.target.querySelector('[name="franquicia_id"]')?.value || null;
-                    const permisos = leerAclMatrix('acl-matrix-crear');
-                    payload.es_alcance_global = esGlobal;
-                    payload.franquicia_id = esGlobal ? null : franquiciaVal;
-                    payload.permisos_json = permisos;
-                    payload.permisos = permisos;
                     try {
-                        const res = await apiFetch('/api/usuarios', { method: 'POST', body: JSON.stringify(payload) });
+                        const res = await apiFetch('/api/franquicias', { headers });
+                        const raw = res?.data;
+                        state.franquicias = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+                    } catch (err) {
+                        console.warn('[cargarFranquiciasCatalogo] No se pudo cargar /api/franquicias:', err);
+                        if (!Array.isArray(state.franquicias)) state.franquicias = [];
+                    }
+                    poblarSelectoresFranquicia();
+                }
+
+                function poblarSelectoresFranquicia() {
+                    const franquicias = Array.isArray(state.franquicias) ? state.franquicias : [];
+                    const perfil = state.perfil || state.usuarioActual || window.SESION_USUARIO || null;
+                    const esGlobal = Boolean(perfil?.es_alcance_global ?? true);
+                    const opts = franquicias.map((f) => {
+                        const id = f.franquicia_id || f.id;
+                        const tag = f.codigo_referido ? ` (${f.codigo_referido})` : '';
+                        const est = f.estatus && f.estatus !== 'activa' ? ` [${f.estatus}]` : '';
+                        return `<option value="${escapeHtml(String(id))}">${escapeHtml(String(f.nombre || id) + tag + est)}</option>`;
+                    }).join('');
+
+                    ['select-franquicia-usuario', 'acl-modal-franquicia'].forEach((id) => {
+                        const sel = document.getElementById(id);
+                        if (!sel) return;
+                        const prev = sel.value;
+                        sel.innerHTML = `<option value="">Corporativo / Sin franquicia</option>${opts}`;
+                        if (!esGlobal && perfil?.franquicia_id) {
+                            sel.value = String(perfil.franquicia_id);
+                            sel.disabled = true;
+                        } else {
+                            sel.disabled = false;
+                            if (prev) sel.value = prev;
+                        }
+                    });
+                }
+
+                function nombreFranquiciaPorId(franquiciaId) {
+                    if (!franquiciaId) return 'Corporativo';
+                    const f = (state.franquicias || []).find((x) => String(x.franquicia_id || x.id) === String(franquiciaId));
+                    if (!f) return String(franquiciaId).slice(0, 8);
+                    return f.codigo_referido ? `${f.nombre} (${f.codigo_referido})` : f.nombre;
+                }
+
+                function aplicarRespaldoTexto(sesion) {
+                    if (!sesion) return;
+                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
+                    if (esGlobal) return;
+                    const acl = leerAclCompleta(sesion);
+
+                    document.querySelectorAll('button, a, [role="tab"]').forEach((el) => {
+                        const label = (el.textContent || '').trim();
+                        const regla = MAPA_CONTROLES.find((r) => r.texto.test(label));
+                        if (!regla) return;
+
+                        const modOk = acl.modulos.length === 0 || acl.modulos.includes(regla.modulo);
+                        const mapaMod = acl.botonesMap[regla.modulo];
+                        const accOk = Array.isArray(mapaMod)
+                            ? mapaMod.includes(regla.accion)
+                            : mapaMod && typeof mapaMod === 'object'
+                                ? Boolean(mapaMod[regla.accion])
+                                : acl.botonesList.includes(regla.accion) || acl.acciones.includes(regla.accion);
+                        const permitido = modOk && accOk;
+
+                        el.classList.toggle('acl-disabled', !permitido);
+                        el.setAttribute('data-acl-locked', String(!permitido));
+                        el.setAttribute('aria-disabled', String(!permitido));
+                        if ('disabled' in el) el.disabled = !permitido;
+                    });
+                }
+
+                function evaluarElementoAcl(el, sesion) {
+                    if (!sesion) return;
+                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
+                    const acl = leerAclCompleta(sesion);
+                    const permiso = el.getAttribute('data-permiso');
+                    const modulo = el.getAttribute('data-modulo') || el.closest('[data-modulo]')?.getAttribute('data-modulo') || '';
+                    const tab = el.getAttribute('data-tab');
+
+                    let permitido = true;
+                    if (!esGlobal) {
+                        if (modulo && acl.modulos.length && !acl.modulos.includes(modulo)) permitido = false;
+                        if (tab && acl.tabs.length && !acl.tabs.includes(tab)) permitido = false;
+
+                        if (permiso) {
+                            const [modAttr, accAttr] = permiso.includes(':') ? permiso.split(':') : [modulo, permiso];
+                            const modKey = modAttr || modulo;
+                            const mapaMod = acl.botonesMap[modKey];
+
+                            if (Array.isArray(mapaMod)) {
+                                permitido = permitido && mapaMod.includes(accAttr);
+                            } else if (mapaMod && typeof mapaMod === 'object') {
+                                permitido = permitido && Boolean(mapaMod[accAttr]);
+                            } else if (ACCIONES.includes(accAttr)) {
+                                permitido = permitido && (acl.botonesList.includes(accAttr) || acl.acciones.includes(accAttr));
+                            }
+                        }
+                    }
+
+                    el.classList.toggle('acl-disabled', !permitido);
+                    el.setAttribute('data-acl-locked', String(!permitido));
+                    el.setAttribute('aria-disabled', String(!permitido));
+                    if ('disabled' in el) el.disabled = !permitido;
+                }
+
+                window.aplicarFacultadesUI = function (sesionOverride) {
+                    const sesion = sesionOverride || window.SESION_USUARIO;
+                    if (!sesion) return;
+                    window.SESION_USUARIO = sesion;
+                    document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => evaluarElementoAcl(el, sesion));
+                    aplicarRespaldoTexto(sesion);
+                };
+
+                let aclEditingUserId = null;
+                function abrirModalAclUsuario(u) {
+                    aclEditingUserId = u.usuario_id;
+                    document.getElementById('acl-modal-title').textContent = `Permisos y Franquicia — ${u.nombre_usuario}`;
+                    document.getElementById('acl-modal-subtitle').textContent = `${u.nombre_mostrar || ''} (${u.email_acceso || ''})`;
+                    poblarSelectoresFranquicia();
+                    const selFr = document.getElementById('acl-modal-franquicia');
+                    const chkGl = document.getElementById('acl-modal-global');
+                    if (selFr) selFr.value = u.franquicia_id ? String(u.franquicia_id) : '';
+                    if (chkGl) chkGl.checked = Boolean(u.es_alcance_global);
+                    renderAclMatrix('acl-matrix-modal', 'acl-m', u.permisos_json || u.permisos);
+                    document.getElementById('acl-modal-backdrop')?.classList.add('open');
+                }
+
+                function cerrarModalAclUsuario() {
+                    aclEditingUserId = null;
+                    document.getElementById('acl-modal-backdrop')?.classList.remove('open');
+                }
+
+                document.getElementById('acl-modal-close')?.addEventListener('click', cerrarModalAclUsuario);
+                document.getElementById('acl-modal-cancel')?.addEventListener('click', cerrarModalAclUsuario);
+                document.getElementById('acl-modal-backdrop')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'acl-modal-backdrop') cerrarModalAclUsuario();
+                });
+
+                document.querySelectorAll('.acl-presets [data-preset]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const preset = presetPermisos(btn.dataset.preset);
+                        const wrap = btn.closest('.acl-presets');
+                        if (wrap?.dataset.aclTarget === 'modal') {
+                            renderAclMatrix('acl-matrix-modal', 'acl-m', preset);
+                        } else {
+                            renderAclMatrix('acl-matrix-crear', 'acl-c', preset);
+                        }
+                    });
+                });
+
+                document.getElementById('acl-modal-save')?.addEventListener('click', async () => {
+                    if (!aclEditingUserId || !apiFetch) return;
+                    const franquiciaId = document.getElementById('acl-modal-franquicia')?.value || null;
+                    const esGlobal = Boolean(document.getElementById('acl-modal-global')?.checked);
+                    const permisos = leerAclMatrix('acl-matrix-modal');
+                    try {
+                        const res = await apiFetch(`/api/usuarios/${aclEditingUserId}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({
+                                franquicia_id: esGlobal ? null : franquiciaId,
+                                es_alcance_global: esGlobal,
+                                permisos_json: permisos,
+                                permisos
+                            })
+                        });
                         logSalida(res);
-                        e.target.reset();
-                        renderAclMatrix('acl-matrix-crear', 'acl-c', presetPermisos('lectura'));
-                        await cargarSistema();
+                        cerrarModalAclUsuario();
+                        await cargarSistemaEnhanced();
                     } catch (err) {
                         logSalida({ ok: false, error: err.message });
                     }
-                }, true);
-            }
+                });
 
-            // Mejorar renderizado de usuarios con franquicia, píldoras ACL y botón Permisos
-            const _origCargarSistema = cargarSistema;
-            cargarSistema = async function () {
-                await cargarFranquiciasCatalogo();
-                await _origCargarSistema();
-                const tbUsuarios = document.getElementById('tbody-usuarios');
-                if (!tbUsuarios || !Array.isArray(state.usuarios)) return;
-                tbUsuarios.innerHTML = state.usuarios.length ? state.usuarios.map((u) => {
-                    const p = normalizarPermisosUsuario(u.permisos_json || u.permisos);
-                    const sedeLabel = u.es_alcance_global ? 'Matriz (Global)' : nombreFranquiciaPorId(u.franquicia_id);
-                    return `
+                const formCrearUsuarioEl = document.getElementById('form-crear-usuario');
+                if (formCrearUsuarioEl && apiFetch && normalizarPayload) {
+                    formCrearUsuarioEl.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        const payload = normalizarPayload(e.target, { rol_id: { type: 'number' } });
+                        const esGlobal = Boolean(e.target.querySelector('[name="es_alcance_global"]')?.checked);
+                        const franquiciaVal = e.target.querySelector('[name="franquicia_id"]')?.value || null;
+                        const permisos = leerAclMatrix('acl-matrix-crear');
+                        payload.es_alcance_global = esGlobal;
+                        payload.franquicia_id = esGlobal ? null : franquiciaVal;
+                        payload.permisos_json = permisos;
+                        payload.permisos = permisos;
+                        try {
+                            const res = await apiFetch('/api/usuarios', { method: 'POST', body: JSON.stringify(payload) });
+                            logSalida(res);
+                            e.target.reset();
+                            renderAclMatrix('acl-matrix-crear', 'acl-c', presetPermisos('lectura'));
+                            await cargarSistemaEnhanced();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        }
+                    }, true);
+                }
+
+                async function cargarSistemaEnhanced() {
+                    await cargarFranquiciasCatalogo();
+                    if (typeof ce.cargarSistema === 'function') {
+                        await ce.cargarSistema();
+                    }
+                    const tbUsuarios = document.getElementById('tbody-usuarios');
+                    if (!tbUsuarios || !Array.isArray(state.usuarios)) return;
+                    tbUsuarios.innerHTML = state.usuarios.length ? state.usuarios.map((u) => {
+                        const p = normalizarPermisosUsuario(u.permisos_json || u.permisos);
+                        const sedeLabel = u.es_alcance_global ? 'Matriz (Global)' : nombreFranquiciaPorId(u.franquicia_id);
+                        return `
                             <tr>
                                 <td>
                                     <strong>${escapeHtml(u.nombre_usuario)}</strong> — ${escapeHtml(u.nombre_mostrar)}
@@ -5532,92 +5605,31 @@
                                 </td>
                             </tr>
                         `;
-                }).join('') : '<tr><td colspan="5" class="text-muted">Sin usuarios.</td></tr>';
+                    }).join('') : '<tr><td colspan="5" class="text-muted">Sin usuarios.</td></tr>';
 
-                tbUsuarios.querySelectorAll('.btn-edit-usuario').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const u = state.usuarios.find((x) => String(x.usuario_id) === String(btn.dataset.id));
-                        if (!u) return;
-                        openEditModal(`Editar Usuario ${u.nombre_usuario}`, 'usuario', u.usuario_id, [
-                            { name: 'nombre_mostrar', label: 'Nombre a Mostrar', value: u.nombre_mostrar },
-                            { name: 'email_acceso', label: 'Correo', value: u.email_acceso },
-                            { name: 'departamento', label: 'Departamento', value: u.departamento },
-                            { name: 'estatus', label: 'Estatus', type: 'select', value: u.estatus, options: [{ value: 'activo', label: 'activo' }, { value: 'inactivo', label: 'inactivo' }] }
-                        ]);
+                    tbUsuarios.querySelectorAll('.btn-edit-usuario').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const u = state.usuarios.find((x) => String(x.usuario_id) === String(btn.dataset.id));
+                            if (!u || !openEditModal) return;
+                            openEditModal(`Editar Usuario ${u.nombre_usuario}`, 'usuario', u.usuario_id, [
+                                { name: 'nombre_mostrar', label: 'Nombre a Mostrar', value: u.nombre_mostrar },
+                                { name: 'email_acceso', label: 'Correo', value: u.email_acceso },
+                                { name: 'departamento', label: 'Departamento', value: u.departamento },
+                                { name: 'estatus', label: 'Estatus', type: 'select', value: u.estatus, options: [{ value: 'activo', label: 'activo' }, { value: 'inactivo', label: 'inactivo' }] }
+                            ]);
+                        });
                     });
-                });
 
-                tbUsuarios.querySelectorAll('.btn-acl-usuario').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const u = state.usuarios.find((x) => String(x.usuario_id) === String(btn.dataset.id));
-                        if (u) abrirModalAclUsuario(u);
+                    tbUsuarios.querySelectorAll('.btn-acl-usuario').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const u = state.usuarios.find((x) => String(x.usuario_id) === String(btn.dataset.id));
+                            if (u) abrirModalAclUsuario(u);
+                        });
                     });
-                });
-            };
-
-            renderAclMatrix('acl-matrix-crear', 'acl-c', presetPermisos('lectura'));
-            cargarFranquiciasCatalogo().catch(() => { });
-
-            (() => {
-                const ACCIONES = ['ver', 'crear', 'editar', 'aprobar', 'liquidar', 'exportar', 'eliminar'];
-
-                function leerAcl(sesion) {
-                    let raw = sesion?.permisos_json ?? sesion?.permisos ?? {};
-                    if (typeof raw === 'string') {
-                        try { raw = JSON.parse(raw); } catch { raw = {}; }
-                    }
-                    return {
-                        modulos: Array.isArray(raw.modulos) ? raw.modulos : [],
-                        tabs: Array.isArray(raw.tabs) ? raw.tabs : [],
-                        botones: raw.botones && typeof raw.botones === 'object' ? raw.botones : {},
-                        acciones: Array.isArray(raw.acciones) ? raw.acciones : []
-                    };
                 }
 
-                function evaluarElemento(el, sesion) {
-                    if (!sesion) return;
-                    const esGlobal = Boolean(sesion.es_alcance_global) || sesion.rol === 'superadmin';
-                    const acl = leerAcl(sesion);
-                    const permiso = el.getAttribute('data-permiso');
-                    const modulo = el.getAttribute('data-modulo') || el.closest('[data-modulo]')?.getAttribute('data-modulo') || '';
-                    const tab = el.getAttribute('data-tab');
+                window.cargarSistemaEnhanced = cargarSistemaEnhanced;
 
-                    let permitido = true;
-
-                    if (!esGlobal) {
-                        if (modulo && acl.modulos.length && !acl.modulos.includes(modulo)) permitido = false;
-                        if (tab && acl.tabs.length && !acl.tabs.includes(tab)) permitido = false;
-
-                        if (permiso) {
-                            const [modAttr, accAttr] = permiso.includes(':') ? permiso.split(':') : [modulo, permiso];
-                            const modKey = modAttr || modulo;
-                            const mapaMod = acl.botones[modKey];
-
-                            if (Array.isArray(mapaMod)) {
-                                permitido = permitido && mapaMod.includes(accAttr);
-                            } else if (mapaMod && typeof mapaMod === 'object') {
-                                permitido = permitido && Boolean(mapaMod[accAttr]);
-                            } else if (ACCIONES.includes(accAttr)) {
-                                permitido = permitido && (Boolean(acl.botones[accAttr]) || acl.acciones.includes(accAttr));
-                            }
-                        }
-                    }
-
-                    el.classList.toggle('acl-disabled', !permitido);
-                    el.setAttribute('data-acl-locked', String(!permitido));
-                    el.setAttribute('aria-disabled', String(!permitido));
-                    if ('disabled' in el) el.disabled = !permitido;
-                }
-
-                const origAplicar = window.aplicarFacultadesUI;
-                window.aplicarFacultadesUI = function (sesionOverride) {
-                    if (typeof origAplicar === 'function') origAplicar(sesionOverride);
-                    const sesion = sesionOverride || window.SESION_USUARIO;
-                    if (!sesion) return;
-                    document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => evaluarElemento(el, sesion));
-                };
-
-                // Bloquea clics incluso si el listener está en un contenedor padre
                 document.addEventListener('click', (e) => {
                     const target = e.target.closest('[data-acl-locked="true"], .acl-disabled');
                     if (!target) return;
@@ -5626,18 +5638,6 @@
                     e.stopImmediatePropagation();
                 }, true);
 
-                // Reaplica si el modal o la tabla se inyectan después
-                const observer = new MutationObserver(() => {
-                    if (window.SESION_USUARIO) {
-                        document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => {
-                            if (!el.hasAttribute('data-acl-locked')) evaluarElemento(el, window.SESION_USUARIO);
-                        });
-                    }
-                });
-                observer.observe(document.body, { childList: true, subtree: true });
-            })();
-
-            (() => {
                 function decodificarJwtPayload(token) {
                     try {
                         const parte = token.split('.')[1];
@@ -5660,87 +5660,35 @@
                     if (!token) return null;
                     const payload = decodificarJwtPayload(token);
                     if (!payload) return null;
-
                     const sesion = payload.usuario || payload.user || payload;
                     window.SESION_USUARIO = sesion;
-                    if (typeof window.aplicarFacultadesUI === 'function') {
-                        window.aplicarFacultadesUI(sesion);
-                    }
+                    window.aplicarFacultadesUI(sesion);
                     return sesion;
                 }
 
-                // Revisa qué trae tu token en consola si quieres confirmarlo
                 window.hidratarSesionDesdeToken = hidratarSesionDesdeToken;
+
+                renderAclMatrix('acl-matrix-crear', 'acl-c', presetPermisos('lectura'));
+                cargarFranquiciasCatalogo().catch(() => { });
+
+                const yrEl = document.getElementById('footer-year');
+                if (yrEl) yrEl.textContent = String(new Date().getFullYear());
 
                 if (document.readyState === 'loading') {
                     document.addEventListener('DOMContentLoaded', hidratarSesionDesdeToken);
                 } else {
                     hidratarSesionDesdeToken();
                 }
-            })();
 
-            (() => {
-                const MAPA_CONTROLES = [
-                    { texto: /^usuarios$/i, modulo: 'sistema', accion: 'ver' },
-                    { texto: /crear usuario/i, modulo: 'sistema', accion: 'crear' },
-                    { texto: /^exportar$/i, modulo: 'finanzas', accion: 'exportar' },
-                    { texto: /^aprobar$/i, modulo: 'finanzas', accion: 'aprobar' },
-                    { texto: /^liquidar$/i, modulo: 'finanzas', accion: 'liquidar' },
-                ];
-
-                function leerPermisos(sesion) {
-                    let raw = sesion?.permisos_json ?? sesion?.permisos ?? {};
-                    if (typeof raw === 'string') {
-                        try { raw = JSON.parse(raw); } catch { raw = {}; }
+                const observer = new MutationObserver(() => {
+                    if (window.SESION_USUARIO) {
+                        document.querySelectorAll('[data-permiso], [data-tab], [data-modulo]').forEach((el) => {
+                            if (!el.hasAttribute('data-acl-locked')) evaluarElementoAcl(el, window.SESION_USUARIO);
+                        });
                     }
-                    return {
-                        esGlobal: Boolean(sesion?.es_alcance_global) || sesion?.rol === 'superadmin',
-                        modulos: Array.isArray(raw.modulos) ? raw.modulos : [],
-                        botones: raw.botones && typeof raw.botones === 'object' ? raw.botones : {},
-                    };
-                }
-
-                function aplicarRespaldoTexto() {
-                    const sesion = window.SESION_USUARIO;
-                    if (!sesion) return;
-                    const { esGlobal, modulos, botones } = leerPermisos(sesion);
-
-                    document.querySelectorAll('button, a, [role="tab"]').forEach((el) => {
-                        const label = (el.textContent || '').trim();
-                        const regla = MAPA_CONTROLES.find((r) => r.texto.test(label));
-                        if (!regla) return;
-
-                        let permitido = true;
-                        if (!esGlobal) {
-                            const modOk = modulos.length === 0 || modulos.includes(regla.modulo);
-                            const mapaMod = botones[regla.modulo];
-                            const accOk = Array.isArray(mapaMod)
-                                ? mapaMod.includes(regla.accion)
-                                : mapaMod && typeof mapaMod === 'object'
-                                    ? Boolean(mapaMod[regla.accion])
-                                    : false;
-                            permitido = modOk && accOk;
-                        }
-
-                        el.classList.toggle('acl-disabled', !permitido);
-                        el.setAttribute('data-acl-locked', String(!permitido));
-                        el.setAttribute('aria-disabled', String(!permitido));
-                        if ('disabled' in el) el.disabled = !permitido;
-                    });
-                }
-
-                const prev = window.aplicarFacultadesUI;
-                window.aplicarFacultadesUI = function (sesion) {
-                    if (typeof prev === 'function') prev(sesion);
-                    aplicarRespaldoTexto();
-                };
-
-                const obs = new MutationObserver(() => {
-                    if (window.SESION_USUARIO) aplicarRespaldoTexto();
                 });
-                obs.observe(document.body, { childList: true, subtree: true });
+                observer.observe(document.body, { childList: true, subtree: true });
             })();
-
         </script>
 
         <div class="acl-modal-backdrop" id="acl-modal-backdrop" role="dialog" aria-modal="true"
