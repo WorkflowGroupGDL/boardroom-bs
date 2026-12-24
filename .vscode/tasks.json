@@ -14,6 +14,33 @@
                 "panel": "new"
             },
             "problemMatcher": []
-        }
+        },
+        {
+            "label": "DB: Validar y cargar curso.json",
+            "type": "shell",
+            "command": "node",
+            "args": [
+              "--env-file=.env",
+              "scripts/seed-curso.js",
+              "${input:archivoCurso}"
+            ],
+            "options": {
+              "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+              "reveal": "always",
+              "panel": "shared",
+              "focus": true
+            }
+          }
+        ],
+        "inputs": [
+          {
+            "id": "archivoCurso",
+            "type": "promptString",
+            "description": "Ruta del archivo JSON del curso",
+            "default": "curso.json"
+          }
     ]
 }
