@@ -2,11 +2,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   const contenedorMenu = document.getElementById('menu-dinamico');
   const userInfo = document.getElementById('user-info');
 
-  const token = typeof getToken === 'function' ? getToken() : localStorage.getItem('token');
+  const token =
+    (typeof getToken === 'function' ? getToken() : null) ||
+    localStorage.getItem('jwt_token') ||
+    sessionStorage.getItem('jwt_token') ||
+    localStorage.getItem('token');
 
   if (!token) {
     window.location.href = 'login.html';
     return;
+  }
+
+  function leerUsuarioLocal() {
+    if (window.__BBS_USER__ && typeof window.__BBS_USER__ === 'object') {
+      return window.__BBS_USER__;
+    }
+    try {
+      const raw = localStorage.getItem('user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 
   function normalizarRuta(url = '') {
@@ -20,16 +36,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function emitirMenuListo(state) {
+    const userObj = state.user || leerUsuarioLocal();
+    if (userObj) {
+      window.__BBS_USER__ = userObj;
+    }
+
+    const items = Array.isArray(state.items) ? state.items : [];
+    const allowedPages = new Set(
+      items.map((item) => normalizarRuta(item.url)).filter(Boolean)
+    );
+
     window.BBS_MENU_STATE = {
       loaded: true,
       authorized: Boolean(state.authorized),
-      rol: state.rol || '',
-      items: Array.isArray(state.items) ? state.items : [],
-      allowedPages: new Set(
-        (Array.isArray(state.items) ? state.items : [])
-          .map((item) => normalizarRuta(item.url))
-          .filter(Boolean)
-      ),
+      rol: state.rol || userObj?.user_role || userObj?.rol || '',
+      user: userObj,
+      items,
+      allowedPages,
       isAuthorizedHref(href) {
         if (!href) return false;
         if (String(href).startsWith('#')) return true;
@@ -45,12 +68,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/menus/mi-menu`, {
+    const baseUrl =
+      (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) ||
+      localStorage.getItem('bbs_api_base') ||
+      'https://boardroom-bs-api.onrender.com';
+
+    const response = await fetch(`${baseUrl}/api/menus/mi-menu`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
-      }
+      },
+      cache: 'no-store'
     });
 
     if (response.status === 401) {
@@ -65,14 +94,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       throw new Error(data.message || 'No se pudo cargar el menú');
     }
 
-    const rolNormalizado = String(data.rol || '').trim();
+    const userLocal = leerUsuarioLocal();
+    const userCombinado = {
+      ...(userLocal || {}),
+      ...(data.user && typeof data.user === 'object' ? data.user : {}),
+      modules:
+        (data.user && data.user.modules) ||
+        data.modules ||
+        userLocal?.modules ||
+        null
+    };
+
+    const rolNormalizado = String(
+      data.rol || userCombinado.user_role || userCombinado.rol || ''
+    ).trim();
     const opcionesMenu = Array.isArray(data.items) ? [...data.items] : [];
 
-    // Mostrar el perfil activo en #user-info
     if (userInfo) {
-      const userLocal = JSON.parse(localStorage.getItem('user') || '{}');
-      const nombre = userLocal.firstname
-        ? `${userLocal.firstname} ${userLocal.lastname || ''}`.trim()
+      const nombre = userCombinado.firstname
+        ? `${userCombinado.firstname} ${userCombinado.lastname || ''}`.trim()
         : '';
       userInfo.innerHTML = `
         ${nombre ? `<strong>${nombre}</strong><br>` : ''}
@@ -107,6 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     emitirMenuListo({
       authorized: true,
       rol: rolNormalizado,
+      user: userCombinado,
       items: opcionesMenu
     });
   } catch (error) {
@@ -121,6 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     emitirMenuListo({
       authorized: false,
       rol: '',
+      user: leerUsuarioLocal(),
       items: []
     });
   }

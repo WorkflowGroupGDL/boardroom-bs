@@ -1,46 +1,66 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Generar Sitemap Universal",
-            "type": "shell",
-            "command": "node",
-            "args": [
-                "${workspaceFolder}/generar-sitemap.js"
-            ],
-            "group": "none",
-            "presentation": {
-                "reveal": "always",
-                "panel": "new"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "DB: Validar y cargar curso.json",
-            "type": "shell",
-            "command": "node",
-            "args": [
+  "version": "2.0.0",
+  "tasks": [
+      {
+          "label": "Generar Sitemap Universal",
+          "type": "shell",
+          "command": "node",
+          "args": [
+              "${workspaceFolder}/generar-sitemap.js"
+          ],
+          "group": "none",
+          "presentation": {
+              "reveal": "always",
+              "panel": "new"
+          },
+          "problemMatcher": []
+      },
+      {
+          "label": "DB: Validar y cargar curso.json",
+          "type": "shell",
+          "command": "node",
+          "args": [
               "--env-file=.env",
               "scripts/seed-curso.js",
               "${input:archivoCurso}"
-            ],
-            "options": {
+          ],
+          "options": {
               "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [],
-            "presentation": {
+          },
+          "problemMatcher": [],
+          "presentation": {
               "reveal": "always",
               "panel": "shared",
               "focus": true
-            }
           }
+      },
+      {
+        "label": "Libro Digital: Registrar y Sellar desde JSON",
+        "type": "shell",
+        "command": "node",
+        "args": [
+            "--env-file=.env",
+            "${workspaceFolder}/libro-digital/registrar_y_sellar_json.js",
+            "libro-digital/asiento_rapido.json"
         ],
-        "inputs": [
-          {
-            "id": "archivoCurso",
-            "type": "promptString",
-            "description": "Ruta del archivo JSON del curso",
-            "default": "curso.json"
-          }
-    ]
+        "options": {
+            "cwd": "${workspaceFolder}"
+        },
+        "problemMatcher": [],
+        "presentation": {
+            "reveal": "always",
+            "panel": "shared",
+            "focus": true
+        }
+    }
+    
+  ],
+  "inputs": [
+      {
+          "id": "archivoCurso",
+          "type": "promptString",
+          "description": "Ruta del archivo JSON del curso",
+          "default": "curso.json"
+      }
+  ]
 }

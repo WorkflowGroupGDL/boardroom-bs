@@ -9,3 +9,5 @@ node_modules/
 # Ignorar toda la carpeta de dependencias y binarios de Node
 node_modules/
 node_modules/.bin/
+libro-digital/
+cortes_firma/

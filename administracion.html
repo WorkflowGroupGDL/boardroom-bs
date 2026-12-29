@@ -1394,6 +1394,14 @@
                                         <option value="prospecto">prospecto</option>
                                         <option value="alumno">alumno</option>
                                         <option value="docente">docente</option>
+                                        <option value="admin">admin</option>
+                                        <option value="admin_franquicia">admin_franquicia</option>
+                                        <option value="editor">editor</option>
+                                        <option value="admision">admision</option>
+                                        <option value="cliente">cliente</option>
+                                        <option value="alumni">alumni</option>
+                                        <option value="director">director</option>
+                                        <option value="coordinador">coordinador</option>
                                     </select>
                                     <button type="button" id="btn-buscar-personas"
                                         class="admin-btn secondary sm">Buscar</button>
@@ -2981,14 +2989,12 @@
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
-        <script src="/assets/js/module-guard.js"></script>
+        <script src="assets/js/module-guard.js"></script>
         <script>
             (async () => {
+                if (typeof loadCurrentSession !== 'function' || !window.BoardroomModuleGuard) return;
                 const user = await loadCurrentSession();
                 if (!user) return;
-
-                // Clave para esta página: 'admin_franquicias'
-                // (otras páginas: 'admin_usuarios', 'admin_catalogos', 'admin_cursos', 'noticias')
                 window.BoardroomModuleGuard.enforceModuleRoute(user, 'admin_franquicias', '/dashboard.html');
             })();
         </script>
@@ -3047,7 +3053,7 @@
                         .replace(/"/g, '&quot;');
                 }
 
-                const ROLES_MATRICULABLES = new Set(['prospecto', 'aspirante', 'alumno']);
+                const ROLES_MATRICULABLES = new Set(['prospecto', 'aspirante', 'alumno', 'docentes', 'editor', 'cliente']);
 
                 function limpiarValor(v) {
                     const s = String(v ?? '').trim();
@@ -3073,14 +3079,12 @@
                     const r = limpiarValor(rol).toLowerCase();
                     if (!r) return false;
                     if (r.startsWith('alumno_')) return true;
-
-                    const catalogo = Array.isArray(state?.catalogoRoles) ? state.catalogoRoles : [];
+                    const catalogo = Array.isArray(state.catalogoRoles) ? state.catalogoRoles : [];
                     const match = catalogo.find((item) => limpiarValor(item?.codigo).toLowerCase() === r);
                     if (match && typeof match.es_matriculable === 'boolean') {
                         return match.es_matriculable;
                     }
-
-                    return ['prospecto', 'aspirante', 'alumno', 'docente'].includes(r);
+                    return ['prospecto', 'aspirante', 'alumno', 'docente', 'cliente', 'editor'].includes(r);
                 }
 
 
@@ -3168,6 +3172,9 @@
                         throw new Error('Pausado por 401: actualiza x-api-key o sesión y guarda conexión.');
                     }
 
+                    const cleanBaseUrl = String(baseUrl).replace(/\/+$/, '');
+                    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+
                     const headers = {
                         'Content-Type': 'application/json',
                         ...(apiKey ? { 'x-api-key': apiKey } : {}),
@@ -3175,19 +3182,31 @@
                         ...(options.headers || {})
                     };
 
-                    const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
-                    const json = await res.json().catch(() => ({}));
+                    const { headers: _ignoredHeaders, ...restOptions } = options;
+                    const res = await fetch(`${cleanBaseUrl}${cleanPath}`, { ...restOptions, headers });
+
+                    const rawText = await res.text();
+                    let json = {};
+                    if (rawText) {
+                        try {
+                            json = JSON.parse(rawText);
+                        } catch {
+                            json = { ok: false, error: rawText.slice(0, 300) };
+                        }
+                    }
 
                     if (res.status === 401) {
                         authBlocked = true;
                         const detalle = apiKey
                             ? 'x-api-key rechazada por el servidor (verifica API_KEY en Render).'
                             : 'Falta x-api-key en Conexión y Seguridad.';
-                        throw new Error(`${json.error || `401 Unauthorized en ${path}`} — ${detalle}`);
+                        throw new Error(`${json.error || json.message || `401 Unauthorized en ${cleanPath}`} — ${detalle}`);
                     }
+
                     if (!res.ok || json.ok === false) {
-                        throw new Error(json.error || `Error HTTP ${res.status} en ${path}`);
+                        throw new Error(json.error || json.message || `Error HTTP ${res.status} en ${cleanPath}`);
                     }
+
                     return json;
                 }
 
@@ -3303,10 +3322,44 @@
                         const cfg = endpoints[type];
                         if (!cfg) throw new Error(`Tipo de edición no soportado: ${type}`);
 
+                        let payloadFinal = payload;
+                        if (type === 'persona') {
+                            const actual = state.personas.find((x) => String(x.persona_id) === String(id)) || {};
+                            payloadFinal = {};
+
+                            Object.entries(payload).forEach(([k, v]) => {
+                                if (v === null || v === undefined) return;
+                                const val = typeof v === 'string' ? v.trim() : v;
+                                if (val === '') return;
+
+                                const prev = actual[k];
+                                const prevNorm = typeof prev === 'string' ? prev.trim() : prev;
+
+                                if (k === 'rol_principal') {
+                                    const nextRol = String(val).toLowerCase();
+                                    const prevRol = String(prevNorm || '').toLowerCase();
+                                    if (nextRol === prevRol) return;
+                                    payloadFinal[k] = nextRol;
+                                    return;
+                                }
+
+                                if (String(val) !== String(prevNorm ?? '')) {
+                                    payloadFinal[k] = val;
+                                }
+                            });
+
+                            if (!Object.keys(payloadFinal).length) {
+                                logSalida({ ok: true, mensaje: 'Sin cambios detectados para guardar.' });
+                                closeModal();
+                                return;
+                            }
+                        }
+
                         const res = await apiFetch(cfg.url, {
                             method: cfg.method,
-                            body: JSON.stringify(payload)
+                            body: JSON.stringify(payloadFinal)
                         });
+
                         logSalida(res);
                         closeModal();
                         await cargarTodoControlEscolar();
@@ -3340,9 +3393,12 @@
                             .filter((r) => r && r.es_matriculable === true && r.codigo)
                             .map((r) => limpiarValor(r.codigo).toLowerCase())
                     );
+                    poblarSelectRolPrincipalForm();
+                    poblarSelectRolFiltro();
+
                     const rolesPermitidos = rolesMatriculablesBD.size
                         ? rolesMatriculablesBD
-                        : new Set(['prospecto', 'aspirante', 'alumno']);
+                        : new Set(['prospecto', 'aspirante', 'alumno', 'docente', 'cliente', 'editor']);
 
                     const personasElegibles = personasLista.filter((p) => {
                         if (!p) return false;
@@ -3726,6 +3782,8 @@
                         try {
                             const resRoles = await apiFetch('/api/catalogos/roles');
                             state.catalogoRoles = Array.isArray(resRoles?.data) ? resRoles.data : [];
+                            poblarSelectRolPrincipalForm();
+                            poblarSelectRolFiltro();
                         } catch (err) {
                             console.warn('[cargarPersonas] No se pudo cargar catalogoRoles:', err);
                             state.catalogoRoles = [];
@@ -3811,14 +3869,15 @@
                     });
                 }
 
-                document.getElementById('form-crear-persona')?.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const payload = normalizarPayload(e.target);
-                    try {
-                        const res = await apiFetch('/api/personas', { method: 'POST', body: JSON.stringify(payload) });
-                        logSalida(res); e.target.reset(); await cargarPersonas();
-                    } catch (err) { logSalida({ ok: false, error: err.message }); }
-                });
+                // document.getElementById('form-crear-persona')?.addEventListener('submit', async (e) => {
+                //     e.preventDefault();
+                //     const payload = normalizarPayload(e.target);
+                //     try {
+                //         const res = await apiFetch('/api/personas', { method: 'POST', body: JSON.stringify(payload) });
+                //         logSalida(res); e.target.reset(); await cargarPersonas();
+                //     } catch (err) { logSalida({ ok: false, error: err.message }); }
+                // });
+
                 document.getElementById('form-matricular-persona')?.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const payload = normalizarPayload(e.target, {
@@ -5125,14 +5184,146 @@
                     } catch (err) { logSalida({ ok: false, error: err.message }); }
                 });
 
+                function extraerListaRolesCatalogo(res) {
+                    if (Array.isArray(res)) return res;
+                    if (Array.isArray(res?.data)) return res.data;
+                    if (Array.isArray(res?.roles)) return res.roles;
+                    if (Array.isArray(res?.data?.roles)) return res.data.roles;
+                    return [];
+                }
+
+                function poblarFiltroRolPersona() {
+                    const sel = document.getElementById('filtro-rol-persona');
+                    if (!sel) return;
+                    const prev = limpiarValor(sel.value).toLowerCase();
+
+                    const fuentes = [
+                        ...(Array.isArray(state.catalogoRoles) ? state.catalogoRoles : []),
+                        ...(Array.isArray(state.roles) ? state.roles : [])
+                    ];
+
+                    const vistos = new Map();
+                    for (const r of fuentes) {
+                        if (r && r.activo === false) continue;
+                        const codigo = limpiarValor(r?.codigo || r?.clave_rol || r?.slug || r?.valor || r?.nombre_rol);
+                        if (!codigo) continue;
+                        const key = codigo.toLowerCase();
+                        if (!vistos.has(key)) {
+                            vistos.set(key, {
+                                value: codigo,
+                                label: limpiarValor(r?.nombre_rol || r?.nombre || r?.label || codigo)
+                            });
+                        }
+                    }
+
+                    // Conserva las opciones que ya traía el HTML si el catálogo aún no cargó
+                    if (!vistos.size) {
+                        Array.from(sel.options).forEach((opt) => {
+                            const val = limpiarValor(opt.value);
+                            if (!val) return;
+                            const key = val.toLowerCase();
+                            if (!vistos.has(key)) {
+                                vistos.set(key, { value: val, label: opt.textContent.trim() || val });
+                            }
+                        });
+                    }
+
+                    const opciones = Array.from(vistos.values());
+                    sel.innerHTML =
+                        '<option value="">Todos los roles</option>' +
+                        opciones.map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+
+                    if (prev) {
+                        const match = Array.from(sel.options).find((o) => o.value.toLowerCase() === prev);
+                        if (match) sel.value = match.value;
+                    }
+                }
+
+
+                function poblarSelectRolPrincipalForm() {
+                    const sel = document.getElementById('select-rol-principal-form');
+                    if (!sel) return;
+                    const prev = limpiarValor(sel.value);
+                    const fuentes = [
+                        ...(Array.isArray(state.catalogoRoles) ? state.catalogoRoles : []),
+                        ...(Array.isArray(state.roles) ? state.roles : [])
+                    ];
+                    const vistos = new Map();
+                    for (const r of fuentes) {
+                        if (r && r.activo === false) continue;
+                        const codigo = limpiarValor(r?.codigo || r?.clave_rol || r?.slug || r?.valor || r?.nombre_rol);
+                        if (!codigo) continue;
+                        const key = codigo.toLowerCase();
+                        if (!vistos.has(key)) {
+                            vistos.set(key, {
+                                value: codigo,
+                                label: limpiarValor(r?.nombre_rol || r?.nombre || r?.label || codigo)
+                            });
+                        }
+                    }
+                    const opciones = Array.from(vistos.values());
+                    if (!opciones.length) {
+                        sel.innerHTML = '<option value="prospecto">Prospecto</option>';
+                        return;
+                    }
+                    sel.innerHTML = opciones
+                        .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+                        .join('');
+                    if (prev && opciones.some((o) => o.value === prev)) {
+                        sel.value = prev;
+                    }
+                }
+
+                function poblarSelectRolFiltro(selectId = 'filtro-rol-persona') {
+                    const sel = document.getElementById(selectId);
+                    if (!sel) return;
+                    const prev = limpiarValor(sel.value).toLowerCase();
+
+                    const fuentes = [
+                        ...(Array.isArray(state.catalogoRoles) ? state.catalogoRoles : []),
+                        ...(Array.isArray(state.roles) ? state.roles : [])
+                    ];
+
+                    const vistos = new Map();
+                    for (const r of fuentes) {
+                        if (r && r.activo === false) continue;
+                        const codigo = limpiarValor(r?.codigo || r?.clave_rol || r?.slug || r?.valor || r?.nombre_rol);
+                        if (!codigo) continue;
+                        const key = codigo.toLowerCase();
+                        if (!vistos.has(key)) {
+                            vistos.set(key, {
+                                value: codigo,
+                                label: limpiarValor(r?.nombre_rol || r?.nombre || r?.label || codigo)
+                            });
+                        }
+                    }
+
+                    const opciones = Array.from(vistos.values());
+                    if (!opciones.length) return; // deja las opciones base del HTML si aún no hay catálogo
+
+                    sel.innerHTML =
+                        '<option value="">Todos los roles</option>' +
+                        opciones
+                            .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+                            .join('');
+
+                    if (prev) {
+                        const match = Array.from(sel.options).find((o) => limpiarValor(o.value).toLowerCase() === prev);
+                        if (match) sel.value = match.value;
+                    }
+                }
+
+
                 async function cargarCatalogoRoles() {
                     try {
                         const res = await apiFetch('/api/catalogos/roles');
-                        state.catalogoRoles = Array.isArray(res?.data) ? res.data : [];
+                        state.catalogoRoles = extraerListaRolesCatalogo(res);
                     } catch (err) {
                         console.warn('[cargarCatalogoRoles] No se pudo cargar catálogo:', err);
                         if (!Array.isArray(state.catalogoRoles)) state.catalogoRoles = [];
                     }
+                    poblarSelectRolPrincipalForm();
+                    poblarSelectRolFiltro();
                 }
 
                 async function cargarTodoControlEscolar() {
@@ -5173,6 +5364,118 @@
                 document.getElementById('btn-cargar-rvoe')?.addEventListener('click', () => cargarProgramasRvoe().catch((e) => logSalida({ ok: false, error: e.message })));
                 document.getElementById('btn-refrescar-todo')?.addEventListener('click', () => cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message })));
 
+                // ==========================================
+                // AJUSTES EN EL BLOQUE
+                // ==========================================
+                // async function crearPersonaAdmin(payload) {
+                //     const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+                //     const baseUrl = window.BBS_API_BASE_URL || window.API_BASE_URL || 'https://boardroom-bs-api.onrender.com';
+
+                //     const res = await fetch(`${baseUrl}/api/admin/personas`, {
+                //         method: 'POST',
+                //         headers: {
+                //             'Content-Type': 'application/json',
+                //             Authorization: `Bearer ${token}`,
+                //         },
+                //         body: JSON.stringify(payload),
+                //     });
+
+                //     const data = await res.json();
+                //     if (!res.ok || !data.ok) {
+                //         throw new Error(data.error || 'Error al registrar persona');
+                //     }
+                //     return data;
+                // }
+
+                // document.getElementById('form-crear-persona')?.addEventListener('submit', async (e) => {
+                //     e.preventDefault();
+                //     const raw = normalizarPayload(e.target);
+                //     const apellidos = [raw.apellido_paterno, raw.apellido_materno].filter(Boolean).join(' ').trim();
+
+                //     const payload = {
+                //         email: raw.email_personal,
+                //         firstname: raw.nombre,
+                //         lastname: apellidos,
+                //         phone: raw.telefono_movil,
+                //         jobtitle: raw.puesto_actual,
+                //         company: raw.empresa_actual,
+                //         user_role: raw.rol_principal || 'Cliente',
+                //         // Si quieres conservar los datos extra en BD, pásalos también:
+                //         persona_extra: raw
+                //     };
+
+                //     try {
+                //         const res = await crearPersonaAdmin(payload);
+                //         logSalida(res);
+                //         e.target.reset();
+                //         await cargarPersonas();
+                //     } catch (err) {
+                //         logSalida({ ok: false, error: err.message });
+                //     }
+                // });
+
+                async function crearPersonaAdmin(payload) {
+                    const cfg = getConfig();
+                    const baseUrl = (cfg.baseUrl || window.BBS_API_BASE_URL || window.API_BASE_URL || 'https://boardroom-bs-api.onrender.com').replace(/\/+$/, '');
+                    const token = cfg.token || localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+                    const apiKey = cfg.apiKey || '';
+                    const headers = {
+                        'Content-Type': 'application/json',
+                        ...(apiKey ? { 'x-api-key': apiKey } : {}),
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    };
+                    const res = await fetch(`${baseUrl}/api/admin/personas`, { method: 'POST', headers, body: JSON.stringify(payload) });
+                    const rawText = await res.text();
+                    let data = {};
+                    if (rawText) {
+                        try { data = JSON.parse(rawText); } catch { data = { ok: false, error: rawText.slice(0, 300) }; }
+                    }
+                    if (!res.ok || data.ok === false) throw new Error(data.error || data.message || `HTTP ${res.status} al registrar persona`);
+                    return data;
+                }
+
+                const formCrearPersona = document.getElementById('form-crear-persona');
+                if (formCrearPersona && !formCrearPersona.dataset.adminBound) {
+                    formCrearPersona.dataset.adminBound = '1';
+                    formCrearPersona.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const form = e.currentTarget;
+                        const submitBtn = form.querySelector('[type="submit"]');
+                        const raw = normalizarPayload(form);
+                        const apellidos = [raw.apellido_paterno, raw.apellido_materno].filter(Boolean).join(' ').trim();
+
+                        const payload = {
+                            email: raw.email_personal,
+                            firstname: raw.nombre,
+                            lastname: apellidos,
+                            phone: raw.telefono_movil,
+                            jobtitle: raw.puesto_actual,
+                            company: raw.empresa_actual,
+                            user_role: raw.rol_principal || 'Cliente',
+                            persona_extra: raw
+                        };
+
+                        if (!payload.email || !payload.firstname) {
+                            logSalida({ ok: false, error: 'Email y nombre son obligatorios.' });
+                            return;
+                        }
+
+                        if (submitBtn) submitBtn.disabled = true;
+                        try {
+                            const res = await crearPersonaAdmin(payload);
+                            logSalida(res);
+                            form.reset();
+                            await cargarPersonas();
+                        } catch (err) {
+                            logSalida({ ok: false, error: err.message });
+                        } finally {
+                            if (submitBtn) submitBtn.disabled = false;
+                        }
+                    });
+                }
+
+
+
                 window._bbsCe = {
                     state,
                     apiFetch,
@@ -5182,7 +5485,8 @@
                     sincronizarSelectores,
                     openEditModal,
                     cargarSistema,
-                    cargarTodoControlEscolar
+                    cargarTodoControlEscolar,
+                    crearPersonaAdmin
                 };
 
 
@@ -5201,6 +5505,9 @@
                     if (apiKeyInput) apiKeyInput.value = saved.apiKey || '';
                     if (tokenInput) tokenInput.value = saved.token || (typeof getToken === 'function' ? getToken() : '') || '';
 
+                    poblarSelectRolPrincipalForm();
+                    poblarSelectRolFiltro();
+
                     const cfgInicial = getConfig();
                     if (cfgInicial.baseUrl && cfgInicial.apiKey) {
                         cargarTodoControlEscolar().catch((e) => logSalida({ ok: false, error: e.message }));
@@ -5210,8 +5517,8 @@
                             error: 'Ingresa tu x-api-key en Conexión y Seguridad y pulsa "Guardar Conexión" antes de cargar los datos.'
                         });
                     }
-
                 });
+
             })();
 
             // =========================================================
