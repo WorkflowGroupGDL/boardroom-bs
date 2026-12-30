@@ -1,14 +1,14 @@
 // assets/js/alumno-layout.js
 const BBSAlumnoUI = (() => {
-  const NAV_ITEMS = [
-    { href: '/alumno/index.html', label: 'Resumen', icon: 'bi-speedometer2', soloAlumno: false },
-    { href: '/alumno/programas.html', label: 'Mis programas', icon: 'bi-mortarboard', soloAlumno: false },
-    { href: '/alumno/materias.html', label: 'Materias y horarios', icon: 'bi-calendar3', soloAlumno: true },
-    { href: '/alumno/kardex.html', label: 'Kárdex y avance', icon: 'bi-journal-check', soloAlumno: true },
-    { href: '/alumno/finanzas.html', label: 'Estado de cuenta', icon: 'bi-wallet2', soloAlumno: true },
-    { href: '/alumno/expediente.html', label: 'Expediente y trámites', icon: 'bi-folder2-open', soloAlumno: true },
-    { href: '/alumno/perfil.html', label: 'Perfil y referidos', icon: 'bi-person-badge', soloAlumno: false },
-  ];
+  // const NAV_ITEMS = [
+  //   { href: '/alumno/index.html', label: 'Resumen', icon: 'bi-speedometer2', soloAlumno: false },
+  //   { href: '/alumno/programas.html', label: 'Mis programas', icon: 'bi-mortarboard', soloAlumno: false },
+  //   { href: '/alumno/materias.html', label: 'Materias y horarios', icon: 'bi-calendar3', soloAlumno: true },
+  //   { href: '/alumno/kardex.html', label: 'Kárdex y avance', icon: 'bi-journal-check', soloAlumno: true },
+  //   { href: '/alumno/finanzas.html', label: 'Estado de cuenta', icon: 'bi-wallet2', soloAlumno: true },
+  //   { href: '/alumno/expediente.html', label: 'Expediente y trámites', icon: 'bi-folder2-open', soloAlumno: true },
+  //   { href: '/alumno/perfil.html', label: 'Perfil y referidos', icon: 'bi-person-badge', soloAlumno: false },
+  // ];
 
   function escapeHtml(value) {
     return String(value ?? '')
