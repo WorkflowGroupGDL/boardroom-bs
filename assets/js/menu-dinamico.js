@@ -95,40 +95,95 @@
     };
   }
 
+  const ROLES_GLOBALES = new Set(['superadmin', 'super_admin']);
+  const ROLES_PORTAL_ABIERTO = new Set(['alumno', 'alumni']);
+  const CONTEXTOS_AISLADOS = new Set([
+    'noticias',
+    'newsletters',
+    'control-escolar',
+    'cursos',
+    'catalogos',
+    'franquicias',
+  ]);
+  const CLAVES_FIJAS_GLOBALES = new Set([
+    'lnk_cambiar_password',
+    'anc_dashboard',
+  ]);
+
   function filtrarYLimpiarMenu(items, rol = '') {
     const rolLimpio = String(rol || '').trim().toLowerCase();
+    const tieneAlcanceGlobal = ROLES_GLOBALES.has(rolLimpio);
+    const esAlumno = ROLES_PORTAL_ABIERTO.has(rolLimpio);
     const contextoActual = obtenerContextoActual();
     const vistos = new Set();
 
-    // 1) Filtrar por contexto y deduplicar por menu_key o identidad semántica
     const filtrados = items.filter((item) => {
       if (!item) return false;
 
-      // Si el backend envía contexto_key, en alumno/alumni dejamos pasar todo lo asignado
-      // (a menos que sea tab/action de otro contexto), y en roles staff filtramos por contexto
-      const ctx = item.contexto_key;
-      const esStaffContexto = rolLimpio !== 'alumno' && rolLimpio !== 'alumni';
-      if (esStaffContexto && ctx && ctx !== 'shared' && ctx !== contextoActual) {
-        if (item.tipo === 'tab' || item.tipo === 'action') return false;
-        if (contextoActual === 'portal' && ctx !== 'portal') return false;
+      const menuKey = String(item.menu_key || '').trim();
+      const ctx = String(item.contexto_key || '').trim().toLowerCase();
+      const esAccesoSistema = Number(item.orden) >= 900;
+
+      // 0) Claves fijas globales (p. ej. Cambiar Contraseña y Dashboard) siempre presentes y sin duplicar
+      if (CLAVES_FIJAS_GLOBALES.has(menuKey)) {
+        const claveFija = `key|${menuKey}`;
+        if (vistos.has(claveFija)) return false;
+        vistos.add(claveFija);
+        return true;
       }
 
-      const clave = item.menu_key
-        ? `${item.tipo}|${item.menu_key}`
-        : `${item.tipo}|${normalizarRuta(item.destino || item.url)}|${item.titulo.toLowerCase()}`;
+      // 1) Portal (dashboard.html / al-resumen.html):
+      // - Staff/no-alumno: solo bloque base shared + accesos del sistema
+      // - Alumno/Alumni: shared + ítems del portal/alumno (excluyendo otros contextos aislados)
+      if (contextoActual === 'portal') {
+        const esBasePortal =
+          ctx === 'shared' &&
+          (esAccesoSistema ||
+            item.tipo === 'section' ||
+            item.tipo === 'divider' ||
+            item.tipo === 'anchor');
+
+        const esMenuAlumnoEnPortal =
+          esAlumno &&
+          !CONTEXTOS_AISLADOS.has(ctx) &&
+          (!ctx || ctx === 'shared' || ctx === 'portal' || ctx.includes('alumno'));
+
+        if (!esBasePortal && !esMenuAlumnoEnPortal) return false;
+      } else if (contextoActual.startsWith('alumno')) {
+        const permitidoEnAlumno =
+          !CONTEXTOS_AISLADOS.has(ctx) &&
+          (!ctx || ctx === 'shared' || ctx === 'portal' || ctx.includes('alumno'));
+        if (!permitidoEnAlumno) return false;
+      } else if (CONTEXTOS_AISLADOS.has(contextoActual)) {
+        // 2) Vistas operativas aisladas: contexto activo + shared de sistema/sección
+        const permitidoEnVista =
+          ctx === contextoActual ||
+          (ctx === 'shared' && (esAccesoSistema || item.tipo === 'section'));
+        if (!permitidoEnVista) return false;
+      } else if (!tieneAlcanceGlobal && !esAlumno && ctx && ctx !== 'shared' && ctx !== contextoActual) {
+        if (item.tipo === 'tab' || item.tipo === 'action') return false;
+      }
+
+      // 3) Deduplicación por menu_key o destino normalizado
+      const destinoRaw = String(item.destino || item.url || '').trim().toLowerCase();
+      const destinoNorm = destinoRaw.startsWith('#') ? destinoRaw : normalizarRuta(destinoRaw);
+      const clave = menuKey
+        ? `key|${menuKey}`
+        : destinoNorm
+          ? `${item.tipo}|${ctx}|${destinoNorm}`
+          : `${item.tipo}|${ctx}|${String(item.titulo || '').toLowerCase()}`;
 
       if (vistos.has(clave)) return false;
       vistos.add(clave);
       return true;
     });
 
-    // 2) Ordenar por orden y limpiar secciones/divisores huérfanos o consecutivos
+    // Orden y limpieza de secciones/divisores huérfanos
     const ordenados = [...filtrados].sort((a, b) => a.orden - b.orden);
     const limpios = [];
 
     for (let i = 0; i < ordenados.length; i++) {
       const actual = ordenados[i];
-      const siguiente = ordenados[i + 1];
 
       if (actual.tipo === 'section') {
         const hayItemDespues = ordenados

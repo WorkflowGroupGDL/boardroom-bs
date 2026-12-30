@@ -1694,7 +1694,7 @@
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
-        <script src="/assets/js/module-guard.js"></script>
+        <script src="assets/js/module-guard.js"></script>
         <script src="assets/js/menu-dinamico.js"></script>
         <script src="assets/js/dashboard-shell.js"></script>
         <script>
@@ -1906,6 +1906,41 @@
             ['curso_imagen', 'curso_imagen2', 'curso_foto_docente'].forEach((id) => {
                 document.getElementById(id).addEventListener('change', actualizarVistaPreviaImagen);
             });
+
+            async function subirImagenAGithub(file, { apiBase, headers, folder = 'uploads/control-escolar' }) {
+                const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                if (!allowed.includes(file.type)) {
+                    throw new Error('Formato no permitido (usa JPG, PNG, WEBP o GIF).');
+                }
+                const maxBytes = 4 * 1024 * 1024;
+                if (file.size > maxBytes) {
+                    throw new Error('La imagen supera el límite de 4 MB.');
+                }
+
+                const contentBase64 = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+                    reader.readAsDataURL(file);
+                });
+
+                const res = await fetch(`${apiBase}/api/admin/uploads/github`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...headers },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        contentBase64,
+                        folder,
+                    }),
+                });
+
+                const json = await res.json();
+                if (!res.ok || !json.ok) {
+                    throw new Error(json.error || 'Falló la subida a GitHub.');
+                }
+                return json; // { path, download_url, html_url, sha }
+            }
+
 
             async function cargarImagenesCarpetaCursos() {
                 try {

@@ -749,27 +749,22 @@
 
         <!-- Autenticación y sesión -->
         <script src="auth-check.js"></script>
-        <script src="/assets/js/module-guard.js"></script>
+        <script src="assets/js/module-guard.js"></script>
         <script src="assets/js/menu-dinamico.js"></script>
         <script src="assets/js/dashboard-shell.js"></script>
         <script>
-                (async () => {
-                    if (typeof requireAuth === 'function') {
-                        const ok = await requireAuth();
-                        if (ok === false) return;
-                    }
+            document.addEventListener('DOMContentLoaded', async () => {
+                if (typeof requireAuth !== 'function') return;
+                const user = await requireAuth();
+                if (!user) return;
 
-                    const user =
-                        (typeof loadCurrentSession === 'function' ? await loadCurrentSession() : null) ||
-                        window.__BBS_USER__ ||
-                        window.BBS_MENU_STATE?.user ||
-                        null;
-
-                    if (!user || !window.BoardroomModuleGuard) return;
-
-                    // Página: admin-catalogos -> clave 'admin_catalogos'
-                    window.BoardroomModuleGuard.enforceModuleRoute(user, 'admin_franquicias', '/dashboard.html');
-                })();
+                const puedeFranquicias = Boolean(
+                    window.BoardroomModuleGuard?.canAccessModule(user, 'admin_franquicias', 'read')
+                );
+                document.querySelectorAll('[data-module="admin_franquicias"]').forEach((el) => {
+                    el.classList.toggle('d-none', !puedeFranquicias);
+                });
+            });
         </script>
         <script>
             const DEFAULT_API_BASE = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
