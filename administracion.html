@@ -2991,12 +2991,18 @@
         <script src="auth-check.js"></script>
         <script src="assets/js/module-guard.js"></script>
         <script>
-            (async () => {
-                if (typeof loadCurrentSession !== 'function' || !window.BoardroomModuleGuard) return;
-                const user = await loadCurrentSession();
+            document.addEventListener('DOMContentLoaded', async () => {
+                if (typeof requireAuth !== 'function') return;
+                const user = await requireAuth();
                 if (!user) return;
-                window.BoardroomModuleGuard.enforceModuleRoute(user, 'admin_franquicias', '/dashboard.html');
-            })();
+
+                const puedeFranquicias = Boolean(
+                    window.BoardroomModuleGuard?.canAccessModule(user, 'admin_franquicias', 'read')
+                );
+                document.querySelectorAll('[data-module="admin_franquicias"]').forEach((el) => {
+                    el.classList.toggle('d-none', !puedeFranquicias);
+                });
+            });
         </script>
         <script src="assets/js/menu-dinamico.js"></script>
         <script src="assets/js/dashboard-shell.js"></script>

@@ -1,6 +1,6 @@
 // Cambia esto a la URL pública de tu Render Web Service cuando esté desplegado:
 // Ej: 'https://boardroom-api.onrender.com'
-const API_BASE_URL= ['localhost', '127.0.0.1'].includes(window.location.hostname)
+const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
   ? 'http://localhost:3000'
   : 'https://boardroom-bs-api.onrender.com';
 
@@ -214,7 +214,6 @@ function hidratarVariablesSesion() {
     utmGuardado = sessionStorage.getItem(SESION_UTM_KEY);
   } catch (_) {}
 
-  // First-Touch en sesión: prioriza lo ya guardado; si no hay, toma URL o cookie existente
   const cookieRef = typeof getReferralSource === 'function' ? getReferralSource() : null;
   const cookieUtm = typeof getCookie === 'function' ? getCookie('utm_source') : null;
 
@@ -248,11 +247,48 @@ function getSesionReferido() {
 window.getSesionReferido = getSesionReferido;
 hidratarVariablesSesion();
 
-function getToken() { return localStorage.getItem('jwt_token'); }
-function setToken(token) { localStorage.setItem('jwt_token', token); }
+function getToken() {
+  try {
+    return localStorage.getItem('jwt_token') || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function setToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem('jwt_token', String(token).trim());
+    } else {
+      localStorage.removeItem('jwt_token');
+    }
+  } catch (_) { }
+}
+
+function getStoredUser() {
+  try {
+    const raw = localStorage.getItem('user');
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function setStoredUser(user) {
+  try {
+    if (user) {
+      localStorage.setItem('user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('user');
+    }
+  } catch (_) { }
+}
+
 function removeToken() {
-  localStorage.removeItem('jwt_token');
-  localStorage.removeItem('user');
+  try {
+    localStorage.removeItem('jwt_token');
+    localStorage.removeItem('user');
+  } catch (_) { }
 }
 
 // =======================================================
@@ -324,9 +360,8 @@ async function loginAdmin(email, password) {
   setSessionToken(data.token);
   setToken(data.token);
   if (data.user) {
-    try {
-      localStorage.setItem('user', JSON.stringify(data.user));
-    } catch (_) { }
+    setStoredUser(data.user);
+    window.__BBS_USER__ = data.user;
   }
   return data.user;
 }
@@ -349,7 +384,8 @@ async function adminFetch(path, options = {}) {
   const res = await fetch(url, { ...options, headers });
 
   if (res.status === 401) {
-    setSessionToken('');
+    removeToken();
+    clearAdminSession();
     triggerAdminLoginPrompt('Tu sesión expiró. Vuelve a iniciar sesión.');
     throw new Error('Sesión expirada');
   }
@@ -361,38 +397,70 @@ async function adminFetch(path, options = {}) {
 // SESSION STATE
 // =======================================================
 
-async function checkAuth() {
-  const token = getToken();
+function clearAllSessions() {
+  removeToken();
+  clearAdminSession();
+  window.__BBS_USER__ = null;
+}
+
+async function checkAuth({ clearOnUnauthorized = true } = {}) {
+  const token = getSessionToken();
   if (!token) return null;
+
+  const cachedUser = getStoredUser();
 
   try {
     const res = await fetch(`${API_BASE_URL}/api/profile`, {
       method: 'GET',
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
     });
 
-    if (!res.ok) throw new Error('Sesión no válida');
-    const data = await res.json();
-    return data.user;
-  } catch (error) {
-    removeToken();
-    return null;
+    if (res.status === 401) {
+      if (clearOnUnauthorized) {
+        clearAllSessions();
+      }
+      return null;
+    }
+
+    // 403 u otro error transitorio NO debe destruir la sesión del alumno
+    if (!res.ok) {
+      return cachedUser || window.__BBS_USER__ || null;
+    }
+
+    const data = await res.json().catch(() => null);
+    if (data?.user) {
+      setStoredUser(data.user);
+      window.__BBS_USER__ = data.user;
+      return data.user;
+    }
+
+    return cachedUser || window.__BBS_USER__ || null;
+  } catch (_) {
+    // Error de red / CORS / cold start: conserva sesión local para evitar logout en cascada
+    return cachedUser || window.__BBS_USER__ || null;
   }
 }
 
 async function requireAuth() {
-  const user = await checkAuth();
-  if (!user) {
-    window.location.href = 'login.html';
+  const token = getSessionToken();
+  if (!token) {
+    window.location.replace('login.html');
     return null;
   }
-  return user;
+
+  const user = await checkAuth({ clearOnUnauthorized: true });
+  if (!user && !getSessionToken()) {
+    window.location.replace('login.html');
+    return null;
+  }
+
+  return user || getStoredUser();
 }
 
 function logout() {
-  removeToken();
-  clearAdminSession();
-  window.location.href = 'login.html';
+  clearAllSessions();
+  window.location.replace('login.html');
 }
 
 const INACTIVITY_MINUTES = 15;
@@ -402,7 +470,7 @@ const LAST_ACTIVITY_KEY = 'bbs_last_activity_at';
 let inactivityTimerId = null;
 
 function hasActiveSession() {
-  return Boolean(typeof getToken === 'function' && getToken());
+  return Boolean(getSessionToken());
 }
 
 function handleInactivityLogout() {
@@ -410,13 +478,7 @@ function handleInactivityLogout() {
   try {
     localStorage.removeItem(LAST_ACTIVITY_KEY);
   } catch (_) { }
-  if (typeof logout === 'function') {
-    logout();
-  } else {
-    removeToken();
-    clearAdminSession();
-    window.location.href = 'login.html';
-  }
+  logout();
 }
 
 // =======================================================
@@ -575,10 +637,13 @@ function initInactivityWatcher() {
   if (!hasActiveSession()) return;
 
   try {
-    const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
-    if (lastActivity && Date.now() - lastActivity >= INACTIVITY_MS) {
-      handleInactivityLogout();
-      return;
+    const rawLast = localStorage.getItem(LAST_ACTIVITY_KEY);
+    if (rawLast) {
+      const lastActivity = Number(rawLast);
+      if (lastActivity && Date.now() - lastActivity >= INACTIVITY_MS) {
+        // Refresca marca al montar si el usuario acaba de entrar; evita logout fantasma
+        localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+      }
     }
   } catch (_) { }
 
@@ -607,7 +672,7 @@ async function renderAuthNavigation(userData = null) {
   const navContainer = document.getElementById('auth-nav-container');
   if (!navContainer) return;
 
-  const user = userData !== null ? userData : await checkAuth();
+  const user = userData !== null ? userData : await checkAuth({ clearOnUnauthorized: false });
 
   if (user) {
     const displayName =
@@ -642,7 +707,7 @@ async function renderAuthNavigation(userData = null) {
 async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
   const referralCode = getReferralSource();
   const utm = getUtmData();
-  const token = getToken();
+  const token = getSessionToken();
 
   const payload = {
     ...body,
@@ -707,36 +772,21 @@ function wakeUpBackend() {
   }).catch(() => { });
 }
 
-// Ejemplo dentro de auth-check.js
 async function loadCurrentSession() {
-  const token = typeof getSessionToken === 'function'
-    ? getSessionToken()
-    : (sessionStorage.getItem('bbs_admin_jwt') || localStorage.getItem('jwt_token') || '');
-
+  const token = getSessionToken();
   if (!token) {
-    window.location.replace('/login.html');
+    window.location.replace('login.html');
     return null;
   }
 
-  const res = await fetch(`${API_BASE_URL}/api/profile`, {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${token}` },
-    cache: 'no-store',
-  });
-
-  if (!res.ok) {
-    removeToken();
-    clearAdminSession();
-    window.location.replace('/login.html');
+  const user = await checkAuth({ clearOnUnauthorized: true });
+  if (!user && !getSessionToken()) {
+    window.location.replace('login.html');
     return null;
   }
 
-  const data = await res.json();
-  window.__BBS_USER__ = data.user;
-  return data.user;
+  return user || getStoredUser();
 }
-
-
 
 window.API_BASE_URL = API_BASE_URL;
 window.getToken = getToken;
@@ -751,6 +801,7 @@ window.loginAdmin = loginAdmin;
 window.adminFetch = adminFetch;
 window.checkAuth = checkAuth;
 window.requireAuth = requireAuth;
+window.loadCurrentSession = loadCurrentSession;
 window.logout = logout;
 window.captureReferralSource = captureReferralSource;
 window.getReferralSource = getReferralSource;

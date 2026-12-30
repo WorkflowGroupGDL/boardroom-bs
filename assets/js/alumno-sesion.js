@@ -1,14 +1,19 @@
 // assets/js/alumno-sesion.js
+const DEFAULT_PROD_API_BASE_URL = 'https://boardroom-bs-api.onrender.com';
+const DEFAULT_LOCAL_API_BASE_URL = 'http://localhost:3000';
+
 window.BBS_API_BASE_URL =
   window.BBS_API_BASE_URL ||
+  localStorage.getItem('bbs_api_base') ||
   (['localhost', '127.0.0.1'].includes(window.location.hostname)
-    ? 'http://localhost:3000' : 'http://localhost:3000');
-    //: 'https://boardroom-bs-api.onrender.com');
+    ? DEFAULT_LOCAL_API_BASE_URL
+    : DEFAULT_PROD_API_BASE_URL);
 
 function obtenerTokenAlumno() {
   return (
     localStorage.getItem('jwt_token') ||
     sessionStorage.getItem('jwt_token') ||
+    localStorage.getItem('bbs_admin_jwt') ||
     sessionStorage.getItem('bbs_jwt') ||
     localStorage.getItem('bbs_jwt') ||
     sessionStorage.getItem('bbs_token') ||
@@ -31,8 +36,9 @@ async function cargarSesionAlumno({ token, testPersonaId, testEmail } = {}) {
     headers['x-test-email'] = testEmail;
   }
 
-  const url = `${window.BBS_API_BASE_URL}/api/alumno/sesion`;
-  const res = await fetch(url, { headers });
+  const baseUrl = String(window.BBS_API_BASE_URL || DEFAULT_PROD_API_BASE_URL).replace(/\/+$/, '');
+  const url = `${baseUrl}/api/alumno/sesion`;
+  const res = await fetch(url, { headers, cache: 'no-store' });
   const rawText = await res.text();
 
   let data;
@@ -64,4 +70,17 @@ function obtenerSesionCacheada() {
     sessionStorage.removeItem('bbs_alumno_sesion');
     return null;
   }
+}
+
+function limpiarSesionAlumno() {
+  sessionStorage.removeItem('bbs_alumno_sesion');
+  sessionStorage.removeItem('jwt_token');
+  sessionStorage.removeItem('bbs_jwt');
+  sessionStorage.removeItem('bbs_token');
+  sessionStorage.removeItem('token');
+  localStorage.removeItem('jwt_token');
+  localStorage.removeItem('bbs_admin_jwt');
+  localStorage.removeItem('bbs_jwt');
+  localStorage.removeItem('bbs_token');
+  localStorage.removeItem('token');
 }
