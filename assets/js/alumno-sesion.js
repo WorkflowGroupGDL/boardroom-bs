@@ -1,6 +1,8 @@
 // assets/js/alumno-sesion.js
 const DEFAULT_PROD_API_BASE_URL = 'https://boardroom-bs-api.onrender.com';
 const DEFAULT_LOCAL_API_BASE_URL = 'http://localhost:3000';
+const SESION_META_KEY = 'bbs_alumno_sesion_meta';
+const SESION_TTL_MS = 2 * 60 * 1000; // 2 minutos
 
 window.BBS_API_BASE_URL =
   window.BBS_API_BASE_URL ||
@@ -9,38 +11,63 @@ window.BBS_API_BASE_URL =
     ? DEFAULT_LOCAL_API_BASE_URL
     : DEFAULT_PROD_API_BASE_URL);
 
+let sesionEnMemoria = null;
+let sesionExpiraEn = 0;
+
 function obtenerTokenAlumno() {
-  return (
-    localStorage.getItem('jwt_token') ||
+  const token =
     sessionStorage.getItem('jwt_token') ||
-    localStorage.getItem('bbs_admin_jwt') ||
+    localStorage.getItem('jwt_token') ||
     sessionStorage.getItem('bbs_jwt') ||
     localStorage.getItem('bbs_jwt') ||
     sessionStorage.getItem('bbs_token') ||
     localStorage.getItem('bbs_token') ||
-    localStorage.getItem('token') ||
     sessionStorage.getItem('token') ||
-    null
-  );
+    localStorage.getItem('token') ||
+    localStorage.getItem('bbs_admin_jwt') ||
+    null;
+
+  return token ? String(token).replace(/^Bearer\s+/i, '').trim() : null;
 }
 
-async function cargarSesionAlumno({ token, testPersonaId, testEmail } = {}) {
-  const jwt = token || obtenerTokenAlumno();
-  const headers = { Accept: 'application/json' };
+function construirMetaNoSensible(data) {
+  const p = data?.persona || {};
+  return {
+    cachedAt: Date.now(),
+    es_alumno: Boolean(data?.es_alumno),
+    persona: {
+      nombre: p.nombre || '',
+      apellido_paterno: p.apellido_paterno || '',
+      apellido_materno: p.apellido_materno || '',
+      matricula: p.matricula || null,
+      franquicia_nombre: p.franquicia_nombre || null,
+      estatus_general: p.estatus_general || null,
+    },
+    resumen: data?.resumen || null,
+  };
+}
 
-  if (jwt) {
-    headers.Authorization = `Bearer ${jwt}`;
-  } else if (testPersonaId) {
-    headers['x-test-persona-id'] = testPersonaId;
-  } else if (testEmail) {
-    headers['x-test-email'] = testEmail;
+async function cargarSesionAlumno({ token } = {}) {
+  const jwt = token || obtenerTokenAlumno();
+  if (!jwt) {
+    throw new Error('Sesión no autorizada. Inicia sesión nuevamente.');
   }
+
+  const headers = {
+    Accept: 'application/json',
+    Authorization: `Bearer ${jwt}`,
+  };
 
   const baseUrl = String(window.BBS_API_BASE_URL || DEFAULT_PROD_API_BASE_URL).replace(/\/+$/, '');
   const url = `${baseUrl}/api/alumno/sesion`;
-  const res = await fetch(url, { headers, cache: 'no-store' });
-  const rawText = await res.text();
 
+  const res = await fetch(url, {
+    headers,
+    cache: 'no-store',
+    credentials: 'omit',
+  });
+
+  const rawText = await res.text();
   let data;
   try {
     data = JSON.parse(rawText);
@@ -48,39 +75,66 @@ async function cargarSesionAlumno({ token, testPersonaId, testEmail } = {}) {
     throw new Error(`HTTP ${res.status} en ${url} no devolvió JSON: ${rawText.slice(0, 120)}`);
   }
 
-  if (res.status === 401) {
-    sessionStorage.removeItem('bbs_alumno_sesion');
-    throw new Error(data.message || 'Sesión no autorizada. Inicia sesión nuevamente.');
+  if (res.status === 401 || res.status === 403) {
+    limpiarSesionAlumno();
+    throw new Error(data.message || data.error || 'Sesión no autorizada. Inicia sesión nuevamente.');
   }
 
   if (!res.ok || data.ok === false || data.success === false) {
     throw new Error(data.error || data.message || `HTTP ${res.status}`);
   }
 
-  sessionStorage.setItem('bbs_alumno_sesion', JSON.stringify(data));
+  sesionEnMemoria = data;
+  sesionExpiraEn = Date.now() + SESION_TTL_MS;
+
+  try {
+    sessionStorage.setItem(SESION_META_KEY, JSON.stringify(construirMetaNoSensible(data)));
+  } catch {
+    // Ignorar errores de cuota o modo privado
+  }
+
   return data;
 }
 
 function obtenerSesionCacheada() {
-  const raw = sessionStorage.getItem('bbs_alumno_sesion');
+  if (sesionEnMemoria && Date.now() < sesionExpiraEn) {
+    return sesionEnMemoria;
+  }
+  return null;
+}
+
+function obtenerMetaSesionCacheada() {
+  const raw = sessionStorage.getItem(SESION_META_KEY);
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed?.cachedAt || Date.now() - parsed.cachedAt > SESION_TTL_MS) {
+      sessionStorage.removeItem(SESION_META_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
-    sessionStorage.removeItem('bbs_alumno_sesion');
+    sessionStorage.removeItem(SESION_META_KEY);
     return null;
   }
 }
 
 function limpiarSesionAlumno() {
-  sessionStorage.removeItem('bbs_alumno_sesion');
-  sessionStorage.removeItem('jwt_token');
-  sessionStorage.removeItem('bbs_jwt');
-  sessionStorage.removeItem('bbs_token');
-  sessionStorage.removeItem('token');
-  localStorage.removeItem('jwt_token');
-  localStorage.removeItem('bbs_admin_jwt');
-  localStorage.removeItem('bbs_jwt');
-  localStorage.removeItem('bbs_token');
-  localStorage.removeItem('token');
+  sesionEnMemoria = null;
+  sesionExpiraEn = 0;
+
+  const keys = [
+    'bbs_alumno_sesion',
+    SESION_META_KEY,
+    'jwt_token',
+    'bbs_jwt',
+    'bbs_token',
+    'token',
+    'bbs_admin_jwt',
+  ];
+
+  keys.forEach((k) => {
+    sessionStorage.removeItem(k);
+    localStorage.removeItem(k);
+  });
 }

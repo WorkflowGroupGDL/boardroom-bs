@@ -12,6 +12,15 @@ const REF_DAYS = 30;
 const REF_PARAM_KEYS = ['codigo_referido', 'ref', 'affiliate_id', 'alianza'];
 const UTM_PARAM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
+function escapeHtmlAuth(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // =======================================================
 // ALIANZAS / REFERENCIADOS
 // =======================================================
@@ -401,6 +410,23 @@ function clearAllSessions() {
   removeToken();
   clearAdminSession();
   window.__BBS_USER__ = null;
+
+  const extraKeys = [
+    'bbs_alumno_sesion',
+    'bbs_alumno_sesion_meta',
+    'bbs_sesion_codigo_referido',
+    'bbs_sesion_utm_source',
+    'bbs_last_activity_at',
+    'bbs_db_wakeup_at',
+    'bbs_jwt',
+    'bbs_token',
+    'token',
+  ];
+
+  extraKeys.forEach((key) => {
+    try { sessionStorage.removeItem(key); } catch (_) { }
+    try { localStorage.removeItem(key); } catch (_) { }
+  });
 }
 
 async function checkAuth({ clearOnUnauthorized = true } = {}) {
@@ -675,15 +701,22 @@ async function renderAuthNavigation(userData = null) {
   const user = userData !== null ? userData : await checkAuth({ clearOnUnauthorized: false });
 
   if (user) {
-    const displayName =
+    const rawName =
       user.firstname ||
       user.nombre ||
       (user.email ? user.email.split('@')[0] : 'Mi Cuenta');
 
+    const safeDisplayName = String(rawName ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
     navContainer.innerHTML = `
       <span class="d-inline-flex align-items-center gap-2">
         <a href="dashboard.html" target="_self" class="text-white fw-bold text-decoration-none">
-          <i class="fa fa-user-circle"></i>&nbsp;&nbsp; ${displayName}
+          <i class="fa fa-user-circle"></i>&nbsp;&nbsp; ${safeDisplayName}
         </a>
         <a href="#" onclick="event.preventDefault(); logout();" class="text-white ms-2 text-decoration-none" title="Cerrar Sesión">
           <i class="fa fa-sign-out-alt"></i>&nbsp;&nbsp; Salir
@@ -703,6 +736,7 @@ async function renderAuthNavigation(userData = null) {
     navContainer.style.display = 'inline-block';
   }
 }
+
 
 async function sendWithReferral(endpoint, { method = 'POST', body = {}, extraHeaders = {} } = {}) {
   const referralCode = getReferralSource();

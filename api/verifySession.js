@@ -1,9 +1,11 @@
 // --- MIDDLEWARE DE AUTENTICACIÓN DE SESIÓN ---
 const jwt = require('jsonwebtoken');
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
-  if (!secret || typeof secret !== 'string' || secret.trim().length < 16) {
+  if (!secret || typeof secret !== 'string' || secret.trim().length < 32) {
     throw new Error('JWT_SECRET no está configurado o es inseguro en el entorno.');
   }
   return secret.trim();
@@ -22,7 +24,6 @@ function verifySession(req, res, next) {
   }
 
   const authHeader = req.headers.authorization;
-
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     res.setHeader('WWW-Authenticate', 'Bearer realm="BoardroomSession"');
     return res.status(401).json({
@@ -32,9 +33,20 @@ function verifySession(req, res, next) {
   }
 
   const token = authHeader.slice(7).trim();
+  if (!token) {
+    res.setHeader('WWW-Authenticate', 'Bearer realm="BoardroomSession", error="invalid_token"');
+    return res.status(401).json({
+      success: false,
+      message: 'Token de sesión vacío.',
+    });
+  }
 
   try {
-    const decoded = jwt.verify(token, jwtSecret);
+    const verifyOptions = { algorithms: ['HS256', 'HS384', 'HS512'] };
+    if (process.env.JWT_ISSUER) verifyOptions.issuer = process.env.JWT_ISSUER;
+    if (process.env.JWT_AUDIENCE) verifyOptions.audience = process.env.JWT_AUDIENCE;
+
+    const decoded = jwt.verify(token, jwtSecret, verifyOptions);
 
     if (!decoded || typeof decoded !== 'object' || !decoded.contactId) {
       return res.status(403).json({
@@ -50,6 +62,9 @@ function verifySession(req, res, next) {
       });
     }
 
+    const rawPersonaId = decoded.persona_id ? String(decoded.persona_id).trim() : null;
+    const personaId = rawPersonaId && UUID_RE.test(rawPersonaId) ? rawPersonaId : null;
+
     req.user = {
       contactId: String(decoded.contactId).trim(),
       email: decoded.email ? String(decoded.email).trim().toLowerCase() : null,
@@ -59,7 +74,7 @@ function verifySession(req, res, next) {
       franquicia_id: decoded.franquicia_id || null,
       rol_id: decoded.rol_id ?? null,
       usuario_id: decoded.usuario_id || null,
-      persona_id: decoded.persona_id || null,
+      persona_id: personaId,
     };
 
     return next();
